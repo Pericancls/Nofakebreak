@@ -1,8 +1,8 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=9';
-import { hoy, sumarDias } from '../util/fechas.js?v=9';
-import { CAMPOS_PLANTILLA } from './listas.js?v=9';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=10';
+import { hoy, sumarDias } from '../util/fechas.js?v=10';
+import { CAMPOS_PLANTILLA } from './listas.js?v=10';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -84,6 +84,13 @@ export function ponerHora(item, fecha, hora) {
 export function ponerDuracion(item, duracion) {
   if (item.rec) guardar(REC, item.rec, { duracion });
   else guardarPropio(item, { duracion });
+}
+
+// Lugar en la lista (orden a mano). Regresa deshacer.
+export function reordenar(item, orden) {
+  const antes = item.orden ?? null;
+  guardarPropio(item, { orden });
+  return () => guardar(COL, item.id, { orden: antes });
 }
 
 export function palomear(item) {

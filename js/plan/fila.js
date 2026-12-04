@@ -1,10 +1,10 @@
 // Una fila de actividad. Botones y datos van DEBAJO del nombre
 // (en iPhone la fila se aprieta).
-import { el } from '../util/dom.js?v=9';
-import { etiqueta } from '../util/fechas.js?v=9';
-import { describir } from './reglas.js?v=9';
-import { conCandado } from '../horario/proyeccion.js?v=9';
-import { reloj } from '../crono/tiempo.js?v=9';
+import { el } from '../util/dom.js?v=10';
+import { etiqueta } from '../util/fechas.js?v=10';
+import { describir } from './reglas.js?v=10';
+import { conCandado } from '../horario/proyeccion.js?v=10';
+import { reloj } from '../crono/tiempo.js?v=10';
 
 // derecha: texto del fondo al deslizar a la derecha.
 // conPlay: lleva ▶ (cronómetro) si no es ⚡ ni está hecha.

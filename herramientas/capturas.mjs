@@ -33,7 +33,9 @@ async function agregar(page, nombre, rapida = false) {
 }
 
 const navegador = await chromium.launch();
-const tamanos = { iphone: [393, 852], compu: [1400, 900] };
+const tamanos = {
+  iphone: [393, 852], ipad: [1180, 820], compu: [1400, 900],
+};
 let primero = true;
 for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   const page = await navegador.newPage({ viewport: { width, height } });

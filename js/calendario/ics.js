@@ -1,8 +1,8 @@
 // "Agregar al Calendario" (lógica pura): arma el .ics de una
 // actividad con hora. Alarma 30 min antes (o al salir, si es 🚗).
 // Recurrentes con RRULE y SIN UNTIL (Outlook rechaza UNTIL 9999).
-import { aFecha } from '../util/fechas.js?v=9';
-import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=9';
+import { aFecha } from '../util/fechas.js?v=10';
+import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=10';
 
 const DIAS_RR = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const dos = (n) => String(n).padStart(2, '0');

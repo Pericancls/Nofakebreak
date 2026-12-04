@@ -29,7 +29,8 @@ Lo que no ayude a eso se queda fuera. La app no debe distraer.
   directo. Gana el más reciente: lo hacen cumplir `firestore.rules`.
 - Lecciones de la v1: ver PLAN.md (no reescribir `innerHTML` cada
   segundo, toast oculto con `pointer-events:none`, etc.).
-- Probar en tamaño iPhone (393×852) y compu (1400×900).
+- Probar en tamaño iPhone (393×852), iPad horizontal (1180×820,
+  tres columnas) y compu (1400×900).
 
 ## Dónde va cada cosa
 ```
@@ -44,8 +45,11 @@ js/plan/              fase 2 Planear:
   reglas.js listas.js   lógica pura (se prueba en Node)
   acciones.js estado.js datos del plan (escriben/leen vía nucleo)
   vista.js dias.js fila.js deslizar.js editor.js   pantalla
-  soltar.js duracion.js  compu: arrastrar (backlog/día/horario)
+  soltar.js duracion.js  arrastrar (backlog/día/horario) con mouse
                         y "¿cuánto dura?" al soltar en el horario
+  levantar.js           lo mismo con el dedo (presionar y mover)
+  orden.js lugar.js     orden de la lista (pura: como el día) y
+                        dónde cae al reordenar
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")

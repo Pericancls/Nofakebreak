@@ -11,6 +11,8 @@ const REST = 'http://127.0.0.1:8080/v1/projects/demo-nofakebreak'
 
 export const IPHONE = { width: 393, height: 852 };
 export const COMPU = { width: 1400, height: 900 };
+// iPad horizontal (con pantalla táctil).
+export const IPAD = { width: 1180, height: 820, tactil: true };
 
 // Avisos normales cuando la prueba apaga el internet a propósito.
 // Cualquier otro error en consola hace fallar la prueba.
@@ -34,7 +36,8 @@ function cuentaUnica(sub, testInfo) {
 export async function abrir(browser, nombre, sub, errores, viewport,
   ruta = '/?emu') {
   sub = cuentaUnica(sub, test.info());
-  const ctx = await browser.newContext({ viewport });
+  const { tactil = false, ...tam } = viewport;
+  const ctx = await browser.newContext({ viewport: tam, hasTouch: tactil });
   const page = await ctx.newPage();
   page.on('console', (m) => {
     if (m.type() !== 'error' || esperado(m.text())) return;

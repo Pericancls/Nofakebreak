@@ -1,35 +1,39 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=9';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=9';
-import { toast } from '../ui/toast.js?v=9';
-import { ponerNube } from '../ui/nube.js?v=9';
-import * as estado from './estado.js?v=9';
+import { $, el } from '../util/dom.js?v=10';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=10';
+import { toast } from '../ui/toast.js?v=10';
+import { ponerNube } from '../ui/nube.js?v=10';
+import * as estado from './estado.js?v=10';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=9';
-import { crearFila } from './fila.js?v=9';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=9';
+} from './listas.js?v=10';
+import { crearFila } from './fila.js?v=10';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=10';
+import { activarLevantar } from './levantar.js?v=10';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=10';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
-} from './acciones.js?v=9';
-import { activarSoltar, soltando } from './soltar.js?v=9';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=9';
-import { duracionDe } from '../horario/proyeccion.js?v=9';
-import { prepararDias, pintarDias } from './dias.js?v=9';
-import { prepararEditor, abrirEditor } from './editor.js?v=9';
+  reordenar,
+} from './acciones.js?v=10';
+import { activarSoltar, soltando } from './soltar.js?v=10';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=10';
+import { duracionDe } from '../horario/proyeccion.js?v=10';
+import { prepararDias, pintarDias } from './dias.js?v=10';
+import { prepararEditor, abrirEditor } from './editor.js?v=10';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=9';
-import { conTiempo } from '../crono/tiempo.js?v=9';
-import { pedirEmpezar } from '../crono/vista.js?v=9';
-import { detener, moverRegistro } from '../crono/acciones.js?v=9';
+} from '../horario/vista.js?v=10';
+import { conTiempo } from '../crono/tiempo.js?v=10';
+import { pedirEmpezar } from '../crono/vista.js?v=10';
+import { detener, moverRegistro } from '../crono/acciones.js?v=10';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
 const ANCHA = matchMedia('(min-width: 1000px)');
-// Más ancha: además el backlog fijo a la izquierda.
-const TRES = matchMedia('(min-width: 1200px)');
+// Más ancha (o iPad horizontal): además el backlog a la izquierda.
+const TRES = matchMedia(
+  '(min-width: 1200px), (min-width: 1000px) and (orientation: landscape)');
 // Con mouse se arrastra (HTML5) en vez de deslizar.
 const MOUSE = matchMedia('(pointer: fine)');
 const OCULTAR = 'nofakebreak.ocultarHechas'; // '1' = ocultas
@@ -37,6 +41,7 @@ const OCULTAR = 'nofakebreak.ocultarHechas'; // '1' = ocultas
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
 let items = new Map(); // id → lo que se ve ahora
+let enLista = []; // la lista del día como se ve (para reordenar)
 let falta = false; // llegó un cambio mientras se deslizaba
 let rapida = false; // ⚡ prendido en "agregar"
 let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
@@ -55,6 +60,8 @@ export function prepararPlan() {
     largoDe: (id) => duracionDe(items.get(id) ?? {}),
   });
   prepararDuracion();
+  // Dedo (o mouse en pantalla angosta): presionar y mover.
+  activarLevantar($('planear'), { dia: () => sel });
   $('btn-hechas').addEventListener('click', () => {
     ocultas = !ocultas;
     localStorage.setItem(OCULTAR, ocultas ? '1' : '0');
@@ -182,7 +189,12 @@ function pintar() {
   $('ayuda').hidden = !conLista;
   if (conHorario) pintarHorario(lista, { fecha: sel, hoyT });
   const hechas = conLista ? lista.filter((i) => i.hecha).length : 0;
-  const visibles = ocultas ? lista.filter((i) => !i.hecha) : lista;
+  // La lista sigue al día: las de hora en su hora, las demás en orden.
+  const delDiaEnOrden = enBacklog ? lista
+    : comoElDia(lista, sel, sel === hoyT ? minutoAhora() : null);
+  const visibles = ocultas
+    ? delDiaEnOrden.filter((i) => !i.hecha) : delDiaEnOrden;
+  enLista = enBacklog ? [] : visibles;
   if (conLista) pintarLista(visibles, enBacklog);
   pintarBotonHechas(hechas);
   $('vacio').hidden = visibles.length > 0;
@@ -190,7 +202,8 @@ function pintar() {
     ? 'Todo hecho ✓' : 'Nada aquí todavía.';
   $('ayuda').textContent = conMouse()
     ? 'Arrastra al backlog, a otro día o al horario · clic para editar'
-    : 'Desliza → mañana · ← backlog · toca para editar';
+    : 'Desliza → mañana · ← backlog · mantén presionada para moverla'
+      + ' · toca para editar';
   $('atrasadas').hidden = atr.length === 0;
   $('n-atrasadas').textContent = String(atr.length);
   $('lista-atrasadas').replaceChildren(
@@ -220,7 +233,7 @@ function marcarArrastrables() {
 }
 
 // Soltar (compu): al backlog, a un día o en el horario a una hora.
-async function alSoltarItem({ id, a, fecha, hora, desdeHorario }) {
+async function alSoltarItem({ id, a, fecha, hora, pos, desdeHorario }) {
   const item = items.get(id);
   if (!item) return;
   if (a === 'horario') {
@@ -228,18 +241,54 @@ async function alSoltarItem({ id, a, fecha, hora, desdeHorario }) {
     return;
   }
   const destino = a === 'backlog' ? null : fecha;
+  const mismoDia = destino === (item.fecha ?? null);
   // Del horario a la lista del mismo día: se queda sin hora.
-  if (desdeHorario && destino === (item.fecha ?? null)) {
+  if (desdeHorario && mismoDia) {
     if (!item.hora) return;
     const deshacer = ponerHora(item, destino, null);
+    if (pos !== undefined) {
+      ordenarEn({ ...item, hora: null, virtual: false }, pos, true);
+    }
     toast(`${item.nombre} · sin hora`,
       { accion: 'Deshacer', alAccion: deshacer });
     return;
   }
+  if (mismoDia) {
+    if (pos !== undefined) ordenarEn(item, pos);
+    return;
+  }
   const deshacer = mover(item, destino);
   if (!deshacer) return;
+  // De otro día o del backlog: cae donde se soltó.
+  if (pos !== undefined && flotante(item)) {
+    ordenarEn({ ...item, fecha: destino, virtual: false }, pos, true);
+  }
   const texto = destino ? `→ ${etiqueta(destino, hoyT)}` : '← Backlog';
   toast(`${item.nombre} ${texto}`, { accion: 'Deshacer', alAccion: deshacer });
+}
+
+// Reordenar a mano (mouse o dedo). Solo las flotantes: las de hora se
+// acomodan por su hora y las hechas van al final.
+function ordenarEn(item, pos, callado = false) {
+  if (!item) return;
+  const ahi = enLista.findIndex((i) => i.id === item.id);
+  if (ahi === pos) return; // la dejó donde estaba
+  if (!flotante(item)) {
+    if (!callado) {
+      toast(item.hecha ? 'Las hechas van al final.'
+        : 'Tiene hora: va en su hora (muévela en el horario).');
+    }
+    return;
+  }
+  const resto = enLista.filter((i) => i.id !== item.id);
+  for (const [id, orden] of nuevoOrden(item, resto, pos)) {
+    reordenar(id === item.id ? item : items.get(id), orden);
+  }
+}
+
+function minutoAhora() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
 }
 
 // Empieza a esa hora; si no tiene duración, la pregunta enseguida.
@@ -251,7 +300,8 @@ async function soltarEnHorario(item, fecha, hora) {
     // Ya tiene su documento (si era un día 🔁 virtual).
     if (min) ponerDuracion({ ...item, virtual: false, fecha }, min);
   }
-  toast(`${item.nombre} · ${hora}`, { accion: 'Deshacer', alAccion: deshacer });
+  toast(`${item.nombre} · ${hora}`,
+    { accion: 'Deshacer', alAccion: deshacer });
 }
 
 function pintarLista(lista, enBacklog) {
