@@ -1,8 +1,8 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=12';
-import { hoy, sumarDias } from '../util/fechas.js?v=12';
-import { CAMPOS_PLANTILLA } from './listas.js?v=12';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=13';
+import { hoy, sumarDias } from '../util/fechas.js?v=13';
+import { CAMPOS_PLANTILLA } from './listas.js?v=13';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -96,6 +96,11 @@ export function ponerCategoria(item, categoria) {
   }
   guardarPropio(item, { categoria });
   return () => guardar(COL, item.id, { categoria: antes });
+}
+
+// ★ para esta semana (backlog).
+export function ponerEstrella(item, estrella) {
+  guardarPropio(item, { estrella });
 }
 
 // Lugar en la lista (orden a mano). Regresa deshacer.

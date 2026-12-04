@@ -1,7 +1,7 @@
 // Registro (lógica pura): lo que sí se hizo cada día, sacado de los
 // bloques del cronómetro. Minutos desde las 0:00 del día.
-import { aFecha, aTexto, sumarDias } from '../util/fechas.js?v=12';
-import { ponerColumnas } from '../horario/proyeccion.js?v=12';
+import { aFecha, aTexto, sumarDias } from '../util/fechas.js?v=13';
+import { ponerColumnas } from '../horario/proyeccion.js?v=13';
 
 const MIN = 60_000;
 const msDia = (fecha) => aFecha(fecha).getTime();

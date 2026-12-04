@@ -1,33 +1,33 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=12';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=12';
-import { toast } from '../ui/toast.js?v=12';
-import { ponerNube } from '../ui/nube.js?v=12';
-import * as estado from './estado.js?v=12';
+import { $, el } from '../util/dom.js?v=13';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=13';
+import { toast } from '../ui/toast.js?v=13';
+import { ponerNube } from '../ui/nube.js?v=13';
+import * as estado from './estado.js?v=13';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA,
-} from './listas.js?v=12';
-import { crearFila } from './fila.js?v=12';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=12';
-import { activarLevantar } from './levantar.js?v=12';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=12';
+} from './listas.js?v=13';
+import { crearFila } from './fila.js?v=13';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=13';
+import { activarLevantar } from './levantar.js?v=13';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=13';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
-  reordenar, ponerCategoria,
-} from './acciones.js?v=12';
-import { activarSoltar, soltando } from './soltar.js?v=12';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=12';
-import { duracionDe } from '../horario/proyeccion.js?v=12';
-import { prepararDias, pintarDias } from './dias.js?v=12';
-import { prepararEditor, abrirEditor } from './editor.js?v=12';
+  reordenar, ponerCategoria, ponerEstrella,
+} from './acciones.js?v=13';
+import { activarSoltar, soltando } from './soltar.js?v=13';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=13';
+import { duracionDe } from '../horario/proyeccion.js?v=13';
+import { prepararDias, pintarDias } from './dias.js?v=13';
+import { prepararEditor, abrirEditor } from './editor.js?v=13';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=12';
-import { conTiempo } from '../crono/tiempo.js?v=12';
-import { pedirEmpezar } from '../crono/vista.js?v=12';
-import { detener, moverRegistro } from '../crono/acciones.js?v=12';
+} from '../horario/vista.js?v=13';
+import { conTiempo } from '../crono/tiempo.js?v=13';
+import { pedirEmpezar } from '../crono/vista.js?v=13';
+import { detener, moverRegistro } from '../crono/acciones.js?v=13';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -38,6 +38,7 @@ const TRES = matchMedia(
 // Con mouse se arrastra (HTML5) en vez de deslizar.
 const MOUSE = matchMedia('(pointer: fine)');
 const OCULTAR = 'nofakebreak.ocultarHechas'; // '1' = ocultas
+const SEMANA = 'nofakebreak.soloSemana'; // '1' = backlog solo con ★
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
@@ -47,6 +48,7 @@ let falta = false; // llegó un cambio mientras se deslizaba
 let rapida = false; // ⚡ prendido en "agregar"
 let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
 let ocultas = localStorage.getItem(OCULTAR) === '1';
+let soloSemana = localStorage.getItem(SEMANA) === '1';
 
 export function prepararPlan() {
   $('form-nueva').addEventListener('submit', agregar);
@@ -63,6 +65,13 @@ export function prepararPlan() {
   prepararDuracion();
   // Dedo (o mouse en pantalla angosta): presionar y mover.
   activarLevantar($('planear'), { dia: () => sel });
+  for (const b of document.querySelectorAll('.filtro-semana')) {
+    b.addEventListener('click', () => {
+      soloSemana = !soloSemana;
+      localStorage.setItem(SEMANA, soloSemana ? '1' : '0');
+      pintar();
+    });
+  }
   $('btn-hechas').addEventListener('click', () => {
     ocultas = !ocultas;
     localStorage.setItem(OCULTAR, ocultas ? '1' : '0');
@@ -168,6 +177,8 @@ function pintar() {
   $('lado').hidden = !lado;
   $('planear').classList.toggle('tres', lado);
   if (lado) pintarLado(bl);
+  pintarFiltroSemana(enBacklog ? lista : bl);
+  $('semana-dia').hidden = !enBacklog;
 
   pintarDias({
     sel, hoyT,
@@ -193,14 +204,14 @@ function pintar() {
   // La lista sigue al día: las de hora en su hora, las demás en orden.
   const delDiaEnOrden = enBacklog ? lista
     : comoElDia(lista, sel, sel === hoyT ? minutoAhora() : null);
-  const visibles = ocultas
+  const visibles = enBacklog ? deLaSemana(lista) : ocultas
     ? delDiaEnOrden.filter((i) => !i.hecha) : delDiaEnOrden;
   enLista = enBacklog ? [] : visibles;
   if (conLista) pintarLista(visibles, enBacklog);
   pintarBotonHechas(hechas);
   $('vacio').hidden = visibles.length > 0;
-  $('vacio').textContent = lista.length
-    ? 'Todo hecho ✓' : 'Nada aquí todavía.';
+  $('vacio').textContent = !lista.length ? 'Nada aquí todavía.'
+    : enBacklog ? 'Ninguna con ★ para esta semana.' : 'Todo hecho ✓';
   $('ayuda').textContent = conMouse()
     ? 'Arrastra al backlog, a otro día o al horario · clic para editar'
     : 'Desliza → mañana · ← backlog · mantén presionada para moverla'
@@ -279,6 +290,12 @@ function alBacklog(item, categoria, pos) {
   const deshacer = [];
   if (item.fecha) deshacer.push(mover(item, null));
   const real = { ...item, fecha: null, virtual: false };
+  // Con el filtro ★ prendido, lo que cae al backlog lleva ★.
+  if (soloSemana && !item.estrella) {
+    ponerEstrella(real, true);
+    real.estrella = true;
+    deshacer.push(() => ponerEstrella(real, false));
+  }
   const actual = item.categoria?.trim() || SIN_CATEGORIA;
   const cambia = !!categoria && categoria !== actual;
   if (cambia) {
@@ -289,7 +306,9 @@ function alBacklog(item, categoria, pos) {
     const grupo = backlog(estado.leer()).filter((i) => i.id !== item.id
       && (i.categoria?.trim() || SIN_CATEGORIA) === categoria);
     const porId = new Map(grupo.map((i) => [i.id, i]));
-    for (const [id, orden] of nuevoOrden(real, grupo, pos, () => true)) {
+    // Las ★ van primero: el lugar cuenta entre las de su mismo tipo.
+    const igual = (i) => !!i.estrella === !!real.estrella;
+    for (const [id, orden] of nuevoOrden(real, grupo, pos, igual)) {
       reordenar(id === item.id ? real : porId.get(id), orden);
     }
   }
@@ -356,7 +375,9 @@ function filasBacklog(lista, derecha) {
       className: 'grupo', textContent: `${g.categoria} · ${g.items.length}`,
       dataset: { categoria: g.categoria },
     }));
-    for (const i of g.items) hijos.push(crearFila(i, { hoyT, derecha }));
+    for (const i of g.items) {
+      hijos.push(crearFila(i, { hoyT, derecha, conEstrella: true }));
+    }
   }
   return hijos;
 }
@@ -364,8 +385,26 @@ function filasBacklog(lista, derecha) {
 // Compu: backlog a la izquierda; → lo manda al día que se ve.
 function pintarLado(bl) {
   $('lado-titulo').textContent = `Backlog · ${bl.length}`;
+  const visibles = deLaSemana(bl);
   $('lista-lado').replaceChildren(
-    ...filasBacklog(bl, `${etiqueta(sel, hoyT)} →`));
+    ...filasBacklog(visibles, `${etiqueta(sel, hoyT)} →`));
+  if (!visibles.length && bl.length) {
+    $('lista-lado').append(el('li', {
+      className: 'tenue vacio',
+      textContent: 'Ninguna con ★ para esta semana.',
+    }));
+  }
+}
+
+// Filtro ★ Semana: el backlog solo con las de esta semana.
+const deLaSemana = (bl) => (soloSemana ? bl.filter((i) => i.estrella) : bl);
+
+function pintarFiltroSemana(bl) {
+  const n = bl.filter((i) => i.estrella).length;
+  for (const b of document.querySelectorAll('.filtro-semana')) {
+    b.ariaPressed = String(soloSemana);
+    b.textContent = `★ Semana · ${n}`;
+  }
 }
 
 function agregarAlLado(ev) {
@@ -373,7 +412,8 @@ function agregarAlLado(ev) {
   const txt = $('txt-lado');
   const nombre = txt.value.trim();
   if (!nombre) return;
-  crear({ nombre, fecha: null });
+  // Con el filtro ★ prendido, lo nuevo ya lleva ★ (si no, se escondería).
+  crear({ nombre, fecha: null, ...(soloSemana ? { estrella: true } : {}) });
   txt.value = '';
 }
 
@@ -396,7 +436,11 @@ function agregar(ev) {
   const txt = $('txt-nueva');
   const nombre = txt.value.trim();
   if (!nombre) return;
-  crear({ nombre, rapida, fecha: sel === 'backlog' ? null : sel });
+  const enBl = sel === 'backlog';
+  crear({
+    nombre, rapida, fecha: enBl ? null : sel,
+    ...(enBl && soloSemana ? { estrella: true } : {}),
+  });
   txt.value = '';
   ponerRapida(false);
 }
@@ -411,6 +455,10 @@ function alClic(ev) {
   }
   if (ev.target.matches('button.play')) {
     pedirEmpezar(item);
+    return;
+  }
+  if (ev.target.matches('button.estrella')) {
+    ponerEstrella(item, !item.estrella);
     return;
   }
   if (!recienDeslizado()) abrir(item);

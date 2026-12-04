@@ -232,3 +232,76 @@ test('compu: backlog largo sin barra propia; arrastrar recorre la página', asyn
     .toEqual(['Arriba · 4', 'Medio · 20']);
   expect(errores).toEqual([]);
 });
+
+test('★ en el backlog: para esta semana, sube en su categoría', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'ord7', errores, IPHONE);
+  await page.click('#dias [data-valor="backlog"]');
+  for (const n of ['Lija', 'Clavos', 'Tornillos']) await agregar(page, n);
+  await expect.poll(() => nombres(page))
+    .toEqual(['Lija', 'Clavos', 'Tornillos']);
+  const estrella = (n) => fila(page, n).locator('button.estrella');
+  await expect(estrella('Tornillos')).toHaveAttribute('aria-pressed', 'false');
+  await estrella('Tornillos').click();
+  await expect(estrella('Tornillos')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => nombres(page))
+    .toEqual(['Tornillos', 'Lija', 'Clavos']);
+  // Picar la ★ no abre el editor.
+  await expect(page.locator('#editor')).toBeHidden();
+  // Quitarla: regresa a su lugar.
+  await estrella('Tornillos').click();
+  await expect.poll(() => nombres(page))
+    .toEqual(['Lija', 'Clavos', 'Tornillos']);
+  // En el día no sale la estrella.
+  await page.locator('#dias .dia').first().click();
+  await agregar(page, 'Cortar');
+  await expect(fila(page, 'Cortar').locator('button.estrella')).toHaveCount(0);
+  expect(errores).toEqual([]);
+});
+
+test('filtro ★ Semana: el backlog solo con las de la estrella', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'ord8', errores, IPHONE);
+  await page.click('#dias [data-valor="backlog"]');
+  for (const n of ['Lija', 'Clavos']) await agregar(page, n);
+  await fila(page, 'Clavos').locator('button.estrella').click();
+  const filtro = page.locator('#semana-dia');
+  await expect(filtro).toHaveText('★ Semana · 1');
+  await filtro.click();
+  await expect(filtro).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => nombres(page)).toEqual(['Clavos']);
+  // Lo nuevo con el filtro prendido ya lleva ★.
+  await agregar(page, 'Barniz');
+  await expect.poll(() => nombres(page)).toEqual(['Clavos', 'Barniz']);
+  await expect(filtro).toHaveText('★ Semana · 2');
+  // Se recuerda al volver a abrir; apagarlo muestra todas.
+  await esperarNube(page, 'ok');
+  await page.reload();
+  await page.click('#dias [data-valor="backlog"]');
+  await expect.poll(() => nombres(page)).toEqual(['Clavos', 'Barniz']);
+  await page.click('#semana-dia');
+  await expect.poll(() => nombres(page))
+    .toEqual(['Clavos', 'Barniz', 'Lija']);
+  expect(errores).toEqual([]);
+});
+
+test('compu: filtro ★ Semana en el backlog de la izquierda', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'Compu', 'ord9', errores, COMPU);
+  for (const n of ['Mesa', 'Silla']) {
+    await page.fill('#txt-lado', n);
+    await page.press('#txt-lado', 'Enter');
+  }
+  await page.locator('#lista-lado li[data-nombre="Silla"] button.estrella')
+    .click();
+  await page.click('#lado .filtro-semana');
+  await expect.poll(() => enLista(page, '#lista-lado')).toEqual(['Silla']);
+  await expect(page.locator('#lado-titulo')).toHaveText('Backlog · 2');
+  expect(errores).toEqual([]);
+});

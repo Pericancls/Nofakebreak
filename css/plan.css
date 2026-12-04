@@ -74,11 +74,30 @@
 }
 .fila.moviendo .frente { transition: none; }
 .linea { display: flex; align-items: center; gap: 10px; }
-.nombre { font-size: 1.05rem; overflow-wrap: anywhere; }
+.nombre { flex: 1; font-size: 1.05rem; overflow-wrap: anywhere; }
 .meta { color: var(--tenue); font-size: .8rem; margin-top: 4px; }
 .palomita { width: 22px; height: 22px; flex: none; accent-color: var(--acento); }
+.estrella {
+  flex: none; background: none; border: 0; padding: 0;
+  min-width: 40px; min-height: 36px; margin: -6px -8px -6px 0;
+  font-size: 1.35rem; line-height: 1; color: var(--tenue);
+}
+.estrella[aria-pressed="true"] { color: var(--amarillo); }
 .fila.hecha .nombre { text-decoration: line-through; color: var(--tenue); }
 .fila.hecha .frente { opacity: .6; }
+
+/* Filtro ★ Semana del backlog */
+.lado-cabeza {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.filtro-semana {
+  flex: none; background: var(--tarjeta); border: 1px solid var(--borde);
+  border-radius: 999px; padding: 5px 12px; font-size: .85rem;
+}
+.filtro-semana[aria-pressed="true"] {
+  border-color: var(--amarillo); color: var(--amarillo); font-weight: 600;
+}
 
 /* Ocultar / mostrar hechas */
 .hechas-toggle {

@@ -66,6 +66,13 @@ test('backlog y atrasadas', () => {
     { id: '5', nombre: 'Hoy', fecha: HOY, orden: 1 },
   ]);
   expect(nombres(backlog(d))).toEqual(['Sin fecha']);
+  // ★ (para esta semana) primero.
+  const e = datos([
+    { id: '1', nombre: 'Uno', fecha: null, orden: 1 },
+    { id: '2', nombre: 'Dos', fecha: null, orden: 2, estrella: true },
+    { id: '3', nombre: 'Tres', fecha: null, orden: 3 },
+  ]);
+  expect(nombres(backlog(e))).toEqual(['Dos', 'Uno', 'Tres']);
   expect(nombres(atrasadas(d, HOY))).toEqual(['Ayer']);
 });
 

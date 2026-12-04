@@ -8,7 +8,7 @@
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla.
-import { cumple } from './reglas.js?v=12';
+import { cumple } from './reglas.js?v=13';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',
@@ -67,10 +67,12 @@ export function delDia(fecha, datos, hoyT) {
   return ordenar(items);
 }
 
+// ★ (para hacer esta semana) primero; luego en su orden.
 export function backlog(datos) {
   return ordenar(vivas(datos)
     .filter((a) => !a.fecha && !a.hecha)
-    .map((a) => combinar(a, datos.plantillas)));
+    .map((a) => combinar(a, datos.plantillas)))
+    .sort((a, b) => !!b.estrella - !!a.estrella);
 }
 
 // Días pasados que no se hicieron (no se mueven solas a hoy).

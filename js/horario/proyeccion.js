@@ -8,7 +8,7 @@
 //   lo ya empezado se toma como adelantado y se acomoda como uno sin
 //   hora, con lo que le falta. En los items: `corre` (ms en que
 //   arrancó el bloque abierto) y `trabajado` (ms en total).
-import { aTexto } from '../util/fechas.js?v=12';
+import { aTexto } from '../util/fechas.js?v=13';
 
 export const INICIO = 6 * 60; // 6:00 am
 export const FIN = 24 * 60; // medianoche

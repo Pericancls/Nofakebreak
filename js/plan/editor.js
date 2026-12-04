@@ -1,12 +1,12 @@
 // Editor de una actividad (hoja que sube desde abajo).
 // Los cambios se guardan solo al tocar "Guardar".
-import { $, el } from '../util/dom.js?v=12';
-import { sumarDias } from '../util/fechas.js?v=12';
-import { toast } from '../ui/toast.js?v=12';
-import { reglaDesde } from './reglas.js?v=12';
-import { conCandado } from '../horario/proyeccion.js?v=12';
-import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=12';
-import { agregarAlCalendario } from '../calendario/abrir.js?v=12';
+import { $, el } from '../util/dom.js?v=13';
+import { sumarDias } from '../util/fechas.js?v=13';
+import { toast } from '../ui/toast.js?v=13';
+import { reglaDesde } from './reglas.js?v=13';
+import { conCandado } from '../horario/proyeccion.js?v=13';
+import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=13';
+import { agregarAlCalendario } from '../calendario/abrir.js?v=13';
 
 let item = null; // lo que se está editando
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)

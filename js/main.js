@@ -1,19 +1,19 @@
 // Arranque de la app.
-import { $ } from './util/dom.js?v=12';
-import { VERSION } from './version.js?v=12';
-import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=12';
-import { alProblema } from './nucleo/datos.js?v=12';
-import { registrarServiceWorker } from './nucleo/sw-registro.js?v=12';
-import { ponerNube } from './ui/nube.js?v=12';
-import { toast, prepararToast } from './ui/toast.js?v=12';
-import { prepararPlan, abrirPlan } from './plan/vista.js?v=12';
-import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=12';
-import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=12';
-import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=12';
-import { prepararPantallas, ir } from './ui/pantallas.js?v=12';
-import { prepararSemana, abrirSemana } from './medir/vista.js?v=12';
-import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=12';
-import { prepararImportar, olvidarImportar } from './historial/importar.js?v=12';
+import { $ } from './util/dom.js?v=13';
+import { VERSION } from './version.js?v=13';
+import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=13';
+import { alProblema } from './nucleo/datos.js?v=13';
+import { registrarServiceWorker } from './nucleo/sw-registro.js?v=13';
+import { ponerNube } from './ui/nube.js?v=13';
+import { toast, prepararToast } from './ui/toast.js?v=13';
+import { prepararPlan, abrirPlan } from './plan/vista.js?v=13';
+import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=13';
+import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=13';
+import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=13';
+import { prepararPantallas, ir } from './ui/pantallas.js?v=13';
+import { prepararSemana, abrirSemana } from './medir/vista.js?v=13';
+import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=13';
+import { prepararImportar, olvidarImportar } from './historial/importar.js?v=13';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();

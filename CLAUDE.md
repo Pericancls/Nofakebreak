@@ -83,7 +83,8 @@ la misma división: lógica pura / datos / pantalla.
   rapida, hora, duracion (min), pasos [texto], hecha, hechaEn,
   categoria (texto), candado (null = automático: sí si es traslado
   o dice "traslado"), traslado (30 min antes), movidas (contador,
-  para medir), orden, creado.
+  para medir), orden, creado, estrella (★ en el backlog: para esta
+  semana; va primero en su categoría).
 - `recurrentes/{id}`: plantilla 🔁 (los `CAMPOS_PLANTILLA` de
   `js/plan/listas.js` + regla, desde). Sus días son "virtuales" hasta que se tocan;
   entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.
