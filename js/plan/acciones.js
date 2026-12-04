@@ -1,8 +1,8 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=8';
-import { hoy, sumarDias } from '../util/fechas.js?v=8';
-import { CAMPOS_PLANTILLA } from './listas.js?v=8';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=9';
+import { hoy, sumarDias } from '../util/fechas.js?v=9';
+import { CAMPOS_PLANTILLA } from './listas.js?v=9';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -57,6 +57,33 @@ export function mover(item, fecha) {
   if (antes === fecha) return null;
   guardarPropio(item, cambioDeFecha(item, fecha));
   return () => guardar(COL, item.id, { fecha: antes, movidas: sumar(-1) });
+}
+
+// Soltar en el horario: ese día a esa hora ('HH:MM'). En una 🔁 la
+// hora es de todas (igual que en el editor). Regresa deshacer.
+export function ponerHora(item, fecha, hora) {
+  const antes = { fecha: item.fecha ?? null, hora: item.hora ?? null };
+  const propio = antes.fecha === fecha ? {} : cambioDeFecha(item, fecha);
+  if (item.rec) {
+    if (antes.hora !== hora) guardar(REC, item.rec, { hora });
+    if (!vacio(propio)) guardarPropio(item, propio);
+  } else {
+    guardarPropio(item, { ...propio, hora });
+  }
+  return () => {
+    if (item.rec) guardar(REC, item.rec, { hora: antes.hora });
+    const vuelta = item.rec ? {} : { hora: antes.hora };
+    if (!vacio(propio)) {
+      Object.assign(vuelta, { fecha: antes.fecha, movidas: sumar(-1) });
+    }
+    if (!vacio(vuelta)) guardar(COL, item.id, vuelta);
+  };
+}
+
+// Duración en minutos (null = sin duración). En una 🔁, de todas.
+export function ponerDuracion(item, duracion) {
+  if (item.rec) guardar(REC, item.rec, { duracion });
+  else guardarPropio(item, { duracion });
 }
 
 export function palomear(item) {

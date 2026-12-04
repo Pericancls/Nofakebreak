@@ -1,6 +1,6 @@
 // Aviso abajo de la pantalla, opcionalmente con un botón (Deshacer).
 // Oculto lleva pointer-events:none (si no, bloquea clics en Windows).
-import { $, el } from '../util/dom.js?v=8';
+import { $, el } from '../util/dom.js?v=9';
 
 let tiempo = 0;
 let accionActual = null;

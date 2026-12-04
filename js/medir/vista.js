@@ -1,12 +1,12 @@
 // Pantalla Semana (revisión semanal): la semana en gráficas, lo que
 // más se movió y el backlog. Sirve para organizar la siguiente.
-import { $ } from '../util/dom.js?v=8';
-import { hoy, sumarDias, etiqueta, aFecha } from '../util/fechas.js?v=8';
-import * as estado from '../plan/estado.js?v=8';
-import { duracionTexto } from '../registro/dia.js?v=8';
-import { aHora } from '../horario/proyeccion.js?v=8';
-import { revision, lunes, promedio } from './calculo.js?v=8';
-import { barrasDia, puntosDia, habitoDia, barrasLista } from './graficas.js?v=8';
+import { $ } from '../util/dom.js?v=9';
+import { hoy, sumarDias, etiqueta, aFecha } from '../util/fechas.js?v=9';
+import * as estado from '../plan/estado.js?v=9';
+import { duracionTexto } from '../registro/dia.js?v=9';
+import { aHora } from '../horario/proyeccion.js?v=9';
+import { revision, lunes, promedio } from './calculo.js?v=9';
+import { barrasDia, puntosDia, habitoDia, barrasLista } from './graficas.js?v=9';
 
 const LETRAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',

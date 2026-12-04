@@ -23,6 +23,8 @@ function empezar(ev) {
   if (ev.button !== 0 || ev.target.closest('input, button')) return;
   const frente = ev.target.closest('.frente');
   if (!frente) return;
+  // Compu con mouse: esa fila se arrastra (js/plan/soltar.js).
+  if (ev.pointerType === 'mouse' && frente.closest('.fila').draggable) return;
   activo = {
     frente, li: frente.closest('.fila'), id: ev.pointerId,
     x: ev.clientX, y: ev.clientY, dx: 0, movio: false,

@@ -2,8 +2,8 @@
 // y la precarga del 4 dic.
 import { test, expect } from '@playwright/test';
 import {
-  abrir, agregar, fila, editar, guardarEditor, deslizar, elegirDia,
-  nombresEnServidor, arrastrar, IPHONE, COMPU,
+  abrir, agregar, fila, esperarNube, editar, guardarEditor, deslizar,
+  elegirDia, nombresEnServidor, arrastrar, IPHONE, COMPU,
 } from './ayuda.js';
 import { hoy, sumarDias } from '../js/util/fechas.js';
 
@@ -171,9 +171,17 @@ test('＋ registrar algo ya hecho y arrastrarlo en el horario', async ({
   expect(errores).toEqual([]);
 });
 
-test('compu: lista y horario a la vez, backlog fijo a la izquierda', async ({
-  browser,
-}) => {
+// El horario hasta arriba (6:00) y quieto: como si David lo movió,
+// ya no se recorre solo a "ahora".
+async function horarioArriba(page) {
+  await esperarNube(page, 'ok');
+  await page.locator('#horario-caja').evaluate((c) => {
+    c.dispatchEvent(new WheelEvent('wheel'));
+    c.scrollTop = 0;
+  });
+}
+
+test('compu: arrastrar entre backlog, día y horario', async ({ browser }) => {
   const errores = [];
   const { page } = await abrir(browser, 'Compu', 'hor5', errores, COMPU);
   await agregar(page, 'Revisar planos');
@@ -187,11 +195,61 @@ test('compu: lista y horario a la vez, backlog fijo a la izquierda', async ({
   await page.press('#txt-lado', 'Enter');
   const lado = page.locator('#lista-lado li[data-nombre="Pulir mesa"]');
   await expect(lado).toHaveCount(1);
-  // → la manda al día que se ve (hoy).
-  await deslizar(page, 'Pulir mesa', 150, '#lista-lado');
+
+  // Backlog → día: se arrastra a la columna del día (ya guardada, para
+  // que no se redibuje justo al agarrarla).
+  await esperarNube(page, 'ok');
+  await lado.dragTo(page.locator('#lista'));
   await expect(lado).toHaveCount(0);
   await expect(fila(page, 'Pulir mesa')).toHaveCount(1);
+
+  // Día → horario a las 10:00: pregunta la duración.
+  await horarioArriba(page);
+  await fila(page, 'Revisar planos').dragTo(page.locator('#horario-caja'), {
+    targetPosition: { x: 150, y: 1 + 8 + (600 - 360) * 1.2 },
+  });
+  await expect(page.locator('#duracion')).toBeVisible();
+  await page.click('#dur-opciones [data-min="45"]');
+  await expect(page.locator('#duracion')).toBeHidden();
+  const bloque = page.locator(
+    '#horario-bloques .bloque[data-nombre="Revisar planos"]');
+  await expect(bloque.locator('.b-hora')).toHaveText('10:00–10:45');
+  await expect(fila(page, 'Revisar planos').locator('.meta'))
+    .toContainText('10:00 · 45 min');
+
+  // Con duración ya no pregunta: del horario a las 11:30.
+  await horarioArriba(page);
+  await bloque.dragTo(page.locator('#horario-caja'), {
+    sourcePosition: { x: 20, y: 5 },
+    targetPosition: { x: 150, y: 1 + 8 + 5 + (690 - 360) * 1.2 },
+  });
+  await expect(bloque.locator('.b-hora')).toHaveText('11:30–12:15');
+  await expect(page.locator('#duracion')).toBeHidden();
+
+  // Horario → backlog.
+  await bloque.dragTo(page.locator('#lado'));
   await expect(page.locator(
-    '#horario-bloques .bloque[data-nombre="Revisar planos"]')).toHaveCount(1);
+    '#lista-lado li[data-nombre="Revisar planos"]')).toHaveCount(1);
+  await expect(fila(page, 'Revisar planos')).toHaveCount(0);
+  expect(errores).toEqual([]);
+});
+
+test('ocultar las hechas (se recuerda)', async ({ browser }) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'hor6', errores, IPHONE);
+  await agregar(page, 'Lijar');
+  await agregar(page, 'Barnizar');
+  await expect(page.locator('#btn-hechas')).toBeHidden();
+  await fila(page, 'Lijar').locator('.palomita').click();
+  await expect(page.locator('#btn-hechas')).toHaveText('Ocultar hechas (1)');
+  await page.click('#btn-hechas');
+  await expect(fila(page, 'Lijar')).toHaveCount(0);
+  await expect(fila(page, 'Barnizar')).toHaveCount(1);
+  await expect(page.locator('#btn-hechas')).toHaveText('Mostrar hechas (1)');
+  await page.reload();
+  await expect(fila(page, 'Barnizar')).toHaveCount(1);
+  await expect(fila(page, 'Lijar')).toHaveCount(0);
+  await page.click('#btn-hechas');
+  await expect(fila(page, 'Lijar')).toHaveCount(1);
   expect(errores).toEqual([]);
 });

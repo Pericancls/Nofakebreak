@@ -44,6 +44,8 @@ js/plan/              fase 2 Planear:
   reglas.js listas.js   lógica pura (se prueba en Node)
   acciones.js estado.js datos del plan (escriben/leen vía nucleo)
   vista.js dias.js fila.js deslizar.js editor.js   pantalla
+  soltar.js duracion.js  compu: arrastrar (backlog/día/horario)
+                        y "¿cuánto dura?" al soltar en el horario
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")

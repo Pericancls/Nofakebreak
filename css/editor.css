@@ -57,6 +57,11 @@
 .nota { font-size: .8rem; margin: 6px 0 0; }
 
 .ed-borrar { display: flex; gap: 16px; margin-top: 16px; }
+/* ¿Cuánto dura? (js/plan/duracion.js) */
+.dur-opciones { margin: 12px 0; }
+.dur-otra { display: flex; align-items: center; gap: 8px; }
+.dur-otra input { width: 90px; }
+
 .ed-acciones {
   display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;
 }

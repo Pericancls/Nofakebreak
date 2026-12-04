@@ -1,30 +1,38 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=8';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=8';
-import { toast } from '../ui/toast.js?v=8';
-import { ponerNube } from '../ui/nube.js?v=8';
-import * as estado from './estado.js?v=8';
+import { $, el } from '../util/dom.js?v=9';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=9';
+import { toast } from '../ui/toast.js?v=9';
+import { ponerNube } from '../ui/nube.js?v=9';
+import * as estado from './estado.js?v=9';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=8';
-import { crearFila } from './fila.js?v=8';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=8';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=8';
-import { prepararDias, pintarDias } from './dias.js?v=8';
-import { prepararEditor, abrirEditor } from './editor.js?v=8';
+} from './listas.js?v=9';
+import { crearFila } from './fila.js?v=9';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=9';
+import {
+  crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
+} from './acciones.js?v=9';
+import { activarSoltar, soltando } from './soltar.js?v=9';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=9';
+import { duracionDe } from '../horario/proyeccion.js?v=9';
+import { prepararDias, pintarDias } from './dias.js?v=9';
+import { prepararEditor, abrirEditor } from './editor.js?v=9';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=8';
-import { conTiempo } from '../crono/tiempo.js?v=8';
-import { pedirEmpezar } from '../crono/vista.js?v=8';
-import { detener, moverRegistro } from '../crono/acciones.js?v=8';
+} from '../horario/vista.js?v=9';
+import { conTiempo } from '../crono/tiempo.js?v=9';
+import { pedirEmpezar } from '../crono/vista.js?v=9';
+import { detener, moverRegistro } from '../crono/acciones.js?v=9';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
 const ANCHA = matchMedia('(min-width: 1000px)');
 // Más ancha: además el backlog fijo a la izquierda.
 const TRES = matchMedia('(min-width: 1200px)');
+// Con mouse se arrastra (HTML5) en vez de deslizar.
+const MOUSE = matchMedia('(pointer: fine)');
+const OCULTAR = 'nofakebreak.ocultarHechas'; // '1' = ocultas
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
@@ -32,6 +40,7 @@ let items = new Map(); // id → lo que se ve ahora
 let falta = false; // llegó un cambio mientras se deslizaba
 let rapida = false; // ⚡ prendido en "agregar"
 let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
+let ocultas = localStorage.getItem(OCULTAR) === '1';
 
 export function prepararPlan() {
   $('form-nueva').addEventListener('submit', agregar);
@@ -41,6 +50,16 @@ export function prepararPlan() {
     activarDeslizar(ul, { alDeslizar, puede, alSoltar: pintarSiFalta });
     ul.addEventListener('click', alClic);
   }
+  activarSoltar($('planear'), {
+    dia: () => sel, alSoltar: alSoltarItem, terminado: pintarSiFalta,
+    largoDe: (id) => duracionDe(items.get(id) ?? {}),
+  });
+  prepararDuracion();
+  $('btn-hechas').addEventListener('click', () => {
+    ocultas = !ocultas;
+    localStorage.setItem(OCULTAR, ocultas ? '1' : '0');
+    pintar();
+  });
   prepararDias(elegir);
   prepararEditor();
   prepararHorario({ alPalomear: marcar, alAbrir: abrir, alMoverHecha });
@@ -53,7 +72,7 @@ export function prepararPlan() {
     ponerNube(nube);
     pintar();
   });
-  for (const m of [ANCHA, TRES]) {
+  for (const m of [ANCHA, TRES, MOUSE]) {
     m.addEventListener('change', () => {
       pintar();
       if (ANCHA.matches) enfocarAhora();
@@ -80,8 +99,9 @@ function elegir(valor) {
 
 // Cada rato con el horario de hoy abierto (lo sin hora empieza "ahora").
 function pintarSoloHorario() {
-  if (deslizando() || sel !== hoyT) return;
+  if (deslizando() || soltando() || sel !== hoyT) return;
   pintarHorario(delHoyConTiempo(sel, estado.leer()), { fecha: sel, hoyT });
+  marcarArrastrables();
 }
 
 // Las de hoy llevan su tiempo del cronómetro (trabajado, corre).
@@ -121,7 +141,7 @@ function pintarSiFalta() {
 }
 
 function pintar() {
-  if (deslizando()) {
+  if (deslizando() || soltando()) {
     falta = true;
     return;
   }
@@ -161,12 +181,77 @@ function pintar() {
   $('lista').hidden = !conLista;
   $('ayuda').hidden = !conLista;
   if (conHorario) pintarHorario(lista, { fecha: sel, hoyT });
-  if (conLista) pintarLista(lista, enBacklog);
-  $('vacio').hidden = lista.length > 0;
+  const hechas = conLista ? lista.filter((i) => i.hecha).length : 0;
+  const visibles = ocultas ? lista.filter((i) => !i.hecha) : lista;
+  if (conLista) pintarLista(visibles, enBacklog);
+  pintarBotonHechas(hechas);
+  $('vacio').hidden = visibles.length > 0;
+  $('vacio').textContent = lista.length
+    ? 'Todo hecho ✓' : 'Nada aquí todavía.';
+  $('ayuda').textContent = conMouse()
+    ? 'Arrastra al backlog, a otro día o al horario · clic para editar'
+    : 'Desliza → mañana · ← backlog · toca para editar';
   $('atrasadas').hidden = atr.length === 0;
   $('n-atrasadas').textContent = String(atr.length);
   $('lista-atrasadas').replaceChildren(
     ...atr.map((i) => crearFila(i, { hoyT, conFecha: true })));
+  marcarArrastrables();
+}
+
+// "Ocultar hechas (3)" / "Mostrar hechas (3)": se recuerda.
+function pintarBotonHechas(n) {
+  const b = $('btn-hechas');
+  b.hidden = n === 0;
+  b.ariaPressed = String(ocultas);
+  b.textContent = `${ocultas ? 'Mostrar' : 'Ocultar'} hechas (${n})`;
+}
+
+// Compu con mouse: lo que se puede agarrar y soltar en otro lado.
+const conMouse = () => ANCHA.matches && MOUSE.matches;
+
+function marcarArrastrables() {
+  const si = conMouse();
+  const filas = $('planear').querySelectorAll(
+    '#lista .fila, #lista-lado .fila, #lista-atrasadas .fila');
+  for (const f of filas) f.draggable = si;
+  for (const b of $('horario-bloques').querySelectorAll('.bloque')) {
+    b.draggable = si && !b.matches('.arrastrable, .traslado');
+  }
+}
+
+// Soltar (compu): al backlog, a un día o en el horario a una hora.
+async function alSoltarItem({ id, a, fecha, hora, desdeHorario }) {
+  const item = items.get(id);
+  if (!item) return;
+  if (a === 'horario') {
+    await soltarEnHorario(item, fecha, hora);
+    return;
+  }
+  const destino = a === 'backlog' ? null : fecha;
+  // Del horario a la lista del mismo día: se queda sin hora.
+  if (desdeHorario && destino === (item.fecha ?? null)) {
+    if (!item.hora) return;
+    const deshacer = ponerHora(item, destino, null);
+    toast(`${item.nombre} · sin hora`,
+      { accion: 'Deshacer', alAccion: deshacer });
+    return;
+  }
+  const deshacer = mover(item, destino);
+  if (!deshacer) return;
+  const texto = destino ? `→ ${etiqueta(destino, hoyT)}` : '← Backlog';
+  toast(`${item.nombre} ${texto}`, { accion: 'Deshacer', alAccion: deshacer });
+}
+
+// Empieza a esa hora; si no tiene duración, la pregunta enseguida.
+async function soltarEnHorario(item, fecha, hora) {
+  if (item.hora === hora && item.fecha === fecha) return;
+  const deshacer = ponerHora(item, fecha, hora);
+  if (!item.duracion && !item.rapida) {
+    const min = await preguntarDuracion(item.nombre);
+    // Ya tiene su documento (si era un día 🔁 virtual).
+    if (min) ponerDuracion({ ...item, virtual: false, fecha }, min);
+  }
+  toast(`${item.nombre} · ${hora}`, { accion: 'Deshacer', alAccion: deshacer });
 }
 
 function pintarLista(lista, enBacklog) {

@@ -44,6 +44,14 @@
   width: 10px; height: 10px; border-radius: 50%; background: var(--rojo);
 }
 
+/* Marca de dónde caería al soltar (js/plan/soltar.js) */
+.sombra-hora {
+  position: absolute; left: 48px; right: 6px; z-index: 3;
+  border: 2px dashed var(--acento); border-radius: 8px;
+  background: #4fb38a33; color: var(--texto); font-size: .8rem;
+  font-weight: 600; padding: 2px 8px; pointer-events: none;
+}
+
 /* ＋ registrar algo ya hecho (js/crono/vista.js) */
 .horario-rapidos { margin-bottom: 8px; }
 .rapido.registrar { border-style: solid; }

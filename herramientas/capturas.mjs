@@ -68,7 +68,23 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   await page.mouse.move(caja.x + 90, caja.y + 20);
   await page.mouse.move(caja.x + 160, caja.y + 20);
   await page.screenshot({ path: `${SALIDA}/${nombre}-deslizar.png` });
-  await page.mouse.up();
+  if (nombre === 'compu') {
+    // Compu: se arrastra al horario (sombra con la hora) y pregunta
+    // la duración.
+    const h = await page.locator('#horario-caja').boundingBox();
+    for (let i = 1; i <= 5; i++) {
+      await page.mouse.move(h.x + h.width / 2, h.y + (h.height * i) / 10);
+    }
+    await page.screenshot({ path: `${SALIDA}/${nombre}-soltar.png` });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SALIDA}/${nombre}-duracion.png` });
+    if (await page.locator('#duracion').isVisible()) {
+      await page.keyboard.press('Escape');
+    }
+  } else {
+    await page.mouse.up();
+  }
   await page.waitForTimeout(600);
   // Horario de hoy y backlog por categoría.
   // En la compu ya se ven los dos (no hay botón Lista/Horario).

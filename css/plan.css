@@ -79,6 +79,22 @@
 .fila.hecha .nombre { text-decoration: line-through; color: var(--tenue); }
 .fila.hecha .frente { opacity: .6; }
 
+/* Ocultar / mostrar hechas */
+.hechas-toggle {
+  display: block; margin: -4px 0 8px auto; font-size: .85rem;
+}
+
+/* Compu: arrastrar y soltar (js/plan/soltar.js) */
+.fila[draggable="true"] .frente,
+.bloque[draggable="true"] { cursor: grab; }
+.levantada { opacity: .35; }
+.soltar-aqui {
+  outline: 2px dashed var(--acento); outline-offset: 4px;
+  border-radius: 12px;
+}
+.dia.soltar-aqui { outline-offset: 2px; border-radius: 999px; }
+#lista.soltar-aqui { min-height: 48px; }
+
 /* Encabezado de categoría (backlog) */
 .grupo {
   color: var(--tenue); font-size: .8rem; font-weight: 600;
