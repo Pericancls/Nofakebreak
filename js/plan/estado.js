@@ -1,7 +1,20 @@
-// Datos del plan en memoria, al día con Firestore.
-import { escuchar } from '../nucleo/datos.js?v=3';
+// Datos de la app en memoria, al día con Firestore.
+// datos = { actividades, plantillas (Map), bloques, rapidos }
+import { escuchar } from '../nucleo/datos.js?v=4';
 
-const datos = { actividades: [], plantillas: new Map() };
+// colección → cómo se guarda en `datos`.
+const COLECCIONES = {
+  actividades: (l) => ['actividades', l],
+  recurrentes: (l) => ['plantillas', new Map(l.map((t) => [t.id, t]))],
+  bloques: (l) => ['bloques', l], // cronómetro (js/crono/)
+  rapidos: (l) => ['rapidos', l], // botones rápidos (js/crono/)
+};
+
+const vacios = () => ({
+  actividades: [], plantillas: new Map(), bloques: [], rapidos: [],
+});
+
+const datos = vacios();
 const estados = {};
 const oyentes = new Set();
 
@@ -15,7 +28,8 @@ export function alCambiar(fn) {
 function nube() {
   const e = Object.values(estados);
   if (e.includes('pendiente')) return 'pendiente';
-  if (e.includes('local') || e.length < 2) return 'local';
+  const todas = e.length === Object.keys(COLECCIONES).length;
+  if (e.includes('local') || !todas) return 'local';
   return 'ok';
 }
 
@@ -26,22 +40,16 @@ function avisar() {
 
 // Empieza a escuchar; regresa la función para dejar de escuchar.
 export function empezar() {
-  const quitar = [
-    escuchar('actividades', (lista, e) => {
-      datos.actividades = lista;
-      estados.actividades = e;
+  const quitar = Object.entries(COLECCIONES).map(([col, poner]) =>
+    escuchar(col, (lista, e) => {
+      const [clave, valor] = poner(lista);
+      datos[clave] = valor;
+      estados[col] = e;
       avisar();
-    }),
-    escuchar('recurrentes', (lista, e) => {
-      datos.plantillas = new Map(lista.map((t) => [t.id, t]));
-      estados.recurrentes = e;
-      avisar();
-    }),
-  ];
+    }));
   return () => {
     quitar.forEach((fn) => fn());
-    datos.actividades = [];
-    datos.plantillas = new Map();
+    Object.assign(datos, vacios());
     for (const k of Object.keys(estados)) delete estados[k];
   };
 }

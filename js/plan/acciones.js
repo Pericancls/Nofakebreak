@@ -1,20 +1,27 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=3';
-import { hoy, sumarDias } from '../util/fechas.js?v=3';
-import { CAMPOS_PLANTILLA } from './listas.js?v=3';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=4';
+import { hoy, sumarDias } from '../util/fechas.js?v=4';
+import { CAMPOS_PLANTILLA } from './listas.js?v=4';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
 
-export function crear({ nombre, rapida = false, fecha = null }) {
+// extra: más campos (p. ej. duracion de un botón rápido).
+export function crear({ nombre, rapida = false, fecha = null, ...extra }) {
   const id = nuevoId();
   const ahora = Date.now();
   guardar(COL, id, {
     nombre, rapida, fecha, hecha: false, movidas: 0, pasos: [],
-    creado: ahora, orden: ahora,
+    creado: ahora, orden: ahora, ...extra,
   });
   return id;
+}
+
+// Que exista su documento (un día virtual de 🔁 aún no lo tiene).
+export function asegurar(item) {
+  if (item.virtual) guardarPropio(item, {});
+  return item.id;
 }
 
 // Guarda campos de esta actividad; si era un día virtual de una

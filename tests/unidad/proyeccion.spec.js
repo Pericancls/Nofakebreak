@@ -80,3 +80,19 @@ test('una fija ya hecha no aparta su lugar', () => {
   ], { fecha: HOY, ahora: aMin('10:00') });
   expect(resumen(r)).toContain('A|hueco|10:00-10:30');
 });
+
+test('cronómetro: lo que corre va desde que arrancó; lo empezado se adelanta', () => {
+  const ms = (h, m) => new Date(2026, 11, 4, h, m).getTime();
+  const r = proyectar([
+    { nombre: 'Junta', hora: '12:00', duracion: 60 },
+    // Corriendo desde las 9:00, 40 min, lleva 30 → le faltan 10.
+    { nombre: 'Correr', duracion: 40, corre: ms(9, 0), trabajado: 30 * 60_000 },
+    // Tenía hora 11:00 pero ya se empezó: se acomoda con lo que falta.
+    { nombre: 'Planos', hora: '11:00', duracion: 60, trabajado: 20 * 60_000 },
+  ], { fecha: HOY, ahora: aMin('9:30') });
+  expect(resumen(r)).toEqual([
+    'Correr|corriendo|9:00-9:40',
+    'Planos|hueco|9:40-10:20',
+    'Junta|fijo|12:00-13:00',
+  ]);
+});

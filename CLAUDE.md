@@ -47,6 +47,11 @@ js/plan/              fase 2 Planear:
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")
+js/crono/             fase 4 Cronómetro:
+  tiempo.js             lógica pura (transcurrido, +mm:ss)
+  acciones.js           empezar / pausar / terminar (bloques)
+  rapidos.js            botones rápidos y su editor
+  aviso.js vista.js     voz y alarma; pantalla (barra, pasos)
 js/semillas/          precargas de una sola vez (ids fijos, no
                       duplican ni reviven lo borrado)
 tests/                Playwright; tests/unidad/ = lógica pura
@@ -64,6 +69,12 @@ la misma división: lógica pura / datos / pantalla.
 - `recurrentes/{id}`: plantilla 🔁 (los `CAMPOS_PLANTILLA` de
   `js/plan/listas.js` + regla, desde). Sus días son "virtuales" hasta que se tocan;
   entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.
+
+- `bloques/{id}`: tramo del cronómetro: actividad, nombre, fecha,
+  inicio, fin (ms; `null` = corriendo). Solo la pausa cierra uno.
+  Lo que corre se deduce de aquí (no hay `estado/corriendo`): así se
+  recupera solo al reabrir y en otro dispositivo. Máximo 2 a la vez.
+- `rapidos/{id}`: botón rápido (nombre, duracion, orden).
 
 ## Horario (fase 3)
 Día visible 6:00–24:00 (David lo pidió así; el plan decía 5:00).

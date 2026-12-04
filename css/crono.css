@@ -1,0 +1,41 @@
+/* Cronómetro (js/crono/). */
+.corriendo { list-style: none; padding: 0; margin: 0 0 8px; }
+.corre {
+  display: flex; align-items: center; gap: 8px;
+  background: #173a2d; border: 1px solid var(--acento);
+  border-radius: 12px; padding: 6px 6px 6px 12px; margin-bottom: 6px;
+}
+.corre-nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tiempo {
+  font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 600;
+}
+.tiempo.extra { color: var(--rojo); }
+.corre button { width: 44px; height: 40px; padding: 0; flex: none; }
+
+.rapidos {
+  display: flex; gap: 6px; overflow-x: auto; padding: 0 0 6px;
+  scrollbar-width: none;
+}
+.rapidos::-webkit-scrollbar { display: none; }
+.rapido {
+  flex: none; background: none; border: 1px dashed var(--borde);
+  border-radius: 999px; padding: 5px 12px; font-size: .85rem;
+  color: var(--tenue); white-space: nowrap;
+}
+.rapido.editar { border-style: solid; }
+
+/* ▶ en las filas (debajo del nombre) */
+.meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.play {
+  background: none; border: 1px solid var(--acento); color: var(--acento);
+  border-radius: 999px; padding: 2px 10px; font-size: .8rem;
+}
+.play.corre { border-color: transparent; padding: 2px 0; }
+.bloque.corriendo { background: #173a2d; border-left-color: var(--acento); }
+
+.pasos-lista { font-size: 1.15rem; line-height: 1.6; padding-left: 24px; }
+.rap-lista { list-style: none; padding: 0; margin: 8px 0; }
+.rap-lista li { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.rap-nombre { flex: 1; min-width: 0; }
+.rap-dur { width: 64px; }
+.editor h2 { margin: 0 0 8px; }

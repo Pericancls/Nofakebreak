@@ -10,14 +10,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=3">
-<link rel="icon" href="iconos/icono.svg?v=3" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=3">
-<link rel="stylesheet" href="css/plan.css?v=3">
-<link rel="stylesheet" href="css/editor.css?v=3">
-<link rel="stylesheet" href="css/horario.css?v=3">
-<script type="module" src="js/main.js?v=3"></script>
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=4">
+<link rel="icon" href="iconos/icono.svg?v=4" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=4">
+<link rel="stylesheet" href="css/plan.css?v=4">
+<link rel="stylesheet" href="css/editor.css?v=4">
+<link rel="stylesheet" href="css/horario.css?v=4">
+<link rel="stylesheet" href="css/crono.css?v=4">
+<script type="module" src="js/main.js?v=4"></script>
 </head>
 <body>
 <header class="barra">
@@ -37,6 +38,10 @@
 
   <!-- Planear (js/plan/) -->
   <section id="app" hidden>
+    <!-- Cronómetro (js/crono/) -->
+    <ul id="corriendo" class="corriendo" aria-label="Corriendo" hidden></ul>
+    <div id="rapidos" class="rapidos" aria-label="Botones rápidos"></div>
+
     <nav id="dias" class="dias" aria-label="Días">
       <div id="dias-botones" class="dias-botones"></div>
       <label class="dia otra-fecha" title="Otra fecha">📅
@@ -118,7 +123,7 @@
       <label>Hora <input type="time" id="ed-hora"></label>
       <label>Duración
         <span class="ed-min"><input type="number" id="ed-duracion"
-          min="0" step="5" inputmode="numeric"> min</span></label>
+          min="0" step="1" inputmode="numeric"> min</span></label>
     </div>
 
     <fieldset>
@@ -182,6 +187,35 @@
 
     <div class="ed-acciones">
       <button type="button" id="ed-cancelar" class="secundario">
+        Cancelar</button>
+      <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pasos antes de ▶ (js/crono/vista.js) -->
+<dialog id="pasos" class="editor" aria-labelledby="pasos-titulo">
+  <form id="pasos-form">
+    <h2 id="pasos-titulo"></h2>
+    <p class="tenue">Dilos en voz alta antes de empezar:</p>
+    <ol id="pasos-lista" class="pasos-lista"></ol>
+    <div class="ed-acciones">
+      <button type="button" id="pasos-cancelar" class="secundario">
+        Cancelar</button>
+      <button type="submit" class="primario">▶ Empezar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Botones rápidos (js/crono/rapidos.js) -->
+<dialog id="rapidos-editor" class="editor" aria-label="Botones rápidos">
+  <form id="rap-form">
+    <h2>Botones rápidos</h2>
+    <ul id="rap-lista" class="rap-lista"></ul>
+    <button type="button" id="rap-agregar" class="enlace">
+      + Agregar botón</button>
+    <div class="ed-acciones">
+      <button type="button" id="rap-cancelar" class="secundario">
         Cancelar</button>
       <button type="submit" class="primario">Guardar</button>
     </div>

@@ -4,7 +4,11 @@
 //   en el orden de la lista, brincándose los bloques fijos.
 // - 🚗 Traslado: 30 min antes (bloque rojo) y candado.
 // - 🔒 Candado: solo hay choque si algo se encima con un candado.
-import { aTexto } from '../util/fechas.js?v=3';
+// - Con el cronómetro (fase 4): lo que corre va desde que arrancó;
+//   lo ya empezado se toma como adelantado y se acomoda como uno sin
+//   hora, con lo que le falta. En los items: `corre` (ms en que
+//   arrancó el bloque abierto) y `trabajado` (ms en total).
+import { aTexto } from '../util/fechas.js?v=4';
 
 export const INICIO = 6 * 60; // 6:00 am
 export const FIN = 24 * 60; // medianoche
@@ -38,12 +42,21 @@ const encima = (a, b) => a.ini < b.fin && b.ini < a.fin;
 // items: los del día (en orden). ahora: minuto actual si es hoy, o null.
 // Regresa { bloques, fuera }:
 //   bloque = { item, ini, fin, tipo, candado, choque, col, cols }
-//   tipo: 'fijo' | 'hueco' | 'hecha' | 'traslado'
+//   tipo: 'fijo' | 'hueco' | 'hecha' | 'traslado' | 'corriendo'
 //   fuera = las que ya no caben antes de medianoche.
 export function proyectar(items, { fecha, ahora = null } = {}) {
   const bloques = [];
   const fijos = [];
-  for (const item of items.filter((i) => i.hora)) {
+  const hoyAqui = ahora !== null;
+  const empezada = (i) => hoyAqui && !i.hecha && (i.corre || i.trabajado > 0);
+  for (const item of items.filter((i) => i.corre && empezada(i))) {
+    const ini = minutoEn(item.corre, fecha) ?? ahora;
+    const fin = Math.max(ahora + falta(item), ini + 5);
+    const b = bloque(item, ini, fin - ini, 'corriendo');
+    bloques.push(b);
+    fijos.push(b);
+  }
+  for (const item of items.filter((i) => i.hora && !empezada(i))) {
     const ini = aMin(item.hora);
     const b = bloque(item, ini, duracionDe(item), 'fijo');
     bloques.push(b);
@@ -62,10 +75,18 @@ export function proyectar(items, { fecha, ahora = null } = {}) {
     const dur = duracionDe(item);
     bloques.push(bloque(item, Math.max(0, m - dur), dur, 'hecha'));
   }
-  const fuera = llenar(items, fijos, bloques, ahora);
+  const porLlenar = items.filter((i) => !i.hecha && !i.corre
+    && (!i.hora || empezada(i)));
+  const fuera = llenar(porLlenar, fijos, bloques, ahora);
   marcarChoques(fijos);
   ponerColumnas(bloques);
   return { bloques, fuera };
+}
+
+// Minutos que le faltan (lo ya trabajado se descuenta).
+function falta(item) {
+  const trabajado = Math.floor((item.trabajado || 0) / 60_000);
+  return Math.max(0, duracionDe(item) - trabajado);
 }
 
 function bloque(item, ini, dur, tipo) {
@@ -76,12 +97,12 @@ function bloque(item, ini, dur, tipo) {
   };
 }
 
-function llenar(items, fijos, bloques, ahora) {
+function llenar(lista, fijos, bloques, ahora) {
   const ocupado = [...fijos].sort((a, b) => a.ini - b.ini);
   let cursor = Math.max(INICIO, ahora === null ? 0 : Math.ceil(ahora / 5) * 5);
   const fuera = [];
-  for (const item of items.filter((i) => !i.hora && !i.hecha)) {
-    const dur = duracionDe(item);
+  for (const item of lista) {
+    const dur = Math.max(5, falta(item));
     let ini = cursor;
     for (const o of ocupado) {
       if (encima({ ini, fin: ini + dur }, o)) ini = o.fin;

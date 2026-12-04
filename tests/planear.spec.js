@@ -74,7 +74,7 @@ test('tarea rápida ⚡ se palomea y pasos se guardan', async ({ browser }) => {
   await page.keyboard.type('Medir la pared');
   await page.fill('#ed-duracion', '45');
   await guardarEditor(page);
-  await expect(fila(page, 'Cotizar cocina').locator('.meta'))
+  await expect(fila(page, 'Cotizar cocina').locator('.meta span'))
     .toHaveText('45 min · 2 pasos');
   // Hechas al final.
   await expect(page.locator('#lista .fila').last()).toHaveClass(/hecha/);

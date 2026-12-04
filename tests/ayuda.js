@@ -142,3 +142,14 @@ export async function nombresEnServidor(uid) {
   const docs = await enServidor(uid);
   return docs.filter((d) => !d.borrado).map((d) => d.nombre);
 }
+
+// Bloques del cronómetro en el servidor: [{ nombre, abierto }].
+export async function bloquesEnServidor(uid) {
+  const url = `${REST}/v2/${uid}/bloques?pageSize=100`;
+  const r = await fetch(url, { headers: { Authorization: 'Bearer owner' } });
+  const { documents = [] } = await r.json();
+  return documents.map((d) => ({
+    nombre: d.fields.nombre?.stringValue,
+    abierto: !d.fields.fin || 'nullValue' in d.fields.fin,
+  }));
+}

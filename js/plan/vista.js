@@ -1,21 +1,24 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=3';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=3';
-import { toast } from '../ui/toast.js?v=3';
-import { ponerNube } from '../ui/nube.js?v=3';
-import * as estado from './estado.js?v=3';
+import { $, el } from '../util/dom.js?v=4';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=4';
+import { toast } from '../ui/toast.js?v=4';
+import { ponerNube } from '../ui/nube.js?v=4';
+import * as estado from './estado.js?v=4';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=3';
-import { crearFila } from './fila.js?v=3';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=3';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=3';
-import { prepararDias, pintarDias } from './dias.js?v=3';
-import { prepararEditor, abrirEditor } from './editor.js?v=3';
+} from './listas.js?v=4';
+import { crearFila } from './fila.js?v=4';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=4';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=4';
+import { prepararDias, pintarDias } from './dias.js?v=4';
+import { prepararEditor, abrirEditor } from './editor.js?v=4';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=3';
+} from '../horario/vista.js?v=4';
+import { conTiempo } from '../crono/tiempo.js?v=4';
+import { pedirEmpezar } from '../crono/vista.js?v=4';
+import { detener } from '../crono/acciones.js?v=4';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 
@@ -35,7 +38,7 @@ export function prepararPlan() {
   }
   prepararDias(elegir);
   prepararEditor();
-  prepararHorario({ alPalomear: palomear, alAbrir: abrir });
+  prepararHorario({ alPalomear: marcar, alAbrir: abrir });
   alAvanzar(pintarSoloHorario);
   $('vistas').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-vista]');
@@ -66,7 +69,21 @@ function elegir(valor) {
 // Cada rato con el horario de hoy abierto (lo sin hora empieza "ahora").
 function pintarSoloHorario() {
   if (deslizando() || sel !== hoyT) return;
-  pintarHorario(delDia(sel, estado.leer(), hoyT), { fecha: sel, hoyT });
+  pintarHorario(delHoyConTiempo(sel, estado.leer()), { fecha: sel, hoyT });
+}
+
+// Las de hoy llevan su tiempo del cronómetro (trabajado, corre).
+function delHoyConTiempo(fecha, datos) {
+  const lista = delDia(fecha, datos, hoyT);
+  if (fecha !== hoyT) return lista;
+  const ahora = Date.now();
+  return lista.map((i) => conTiempo(i, datos.bloques, ahora));
+}
+
+// Palomear; si se marca hecha, su cronómetro se detiene.
+function marcar(item) {
+  if (!item.hecha) detener(item.id, estado.leer().bloques);
+  palomear(item);
 }
 
 function revisarDia() {
@@ -88,7 +105,7 @@ function pintar() {
   falta = false;
   const datos = estado.leer();
   const enBacklog = sel === 'backlog';
-  const lista = enBacklog ? backlog(datos) : delDia(sel, datos, hoyT);
+  const lista = enBacklog ? backlog(datos) : delHoyConTiempo(sel, datos);
   const conHorario = !enBacklog && vista === 'horario';
   const atr = sel === hoyT && !conHorario ? atrasadas(datos, hoyT) : [];
   items = new Map([...lista, ...atr].map((i) => [i.id, i]));
@@ -121,7 +138,9 @@ function pintar() {
 
 function pintarLista(lista, enBacklog) {
   if (!enBacklog) {
-    $('lista').replaceChildren(...lista.map((i) => crearFila(i, { hoyT })));
+    const conPlay = sel === hoyT;
+    $('lista').replaceChildren(
+      ...lista.map((i) => crearFila(i, { hoyT, conPlay })));
     return;
   }
   // Backlog agrupado por categoría; → lo pasa a hoy.
@@ -166,7 +185,11 @@ function alClic(ev) {
   const item = li && items.get(li.dataset.id);
   if (!item) return;
   if (ev.target.matches('.palomita')) {
-    palomear(item);
+    marcar(item);
+    return;
+  }
+  if (ev.target.matches('button.play')) {
+    pedirEmpezar(item);
     return;
   }
   if (!recienDeslizado()) abrir(item);

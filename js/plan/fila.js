@@ -1,13 +1,17 @@
 // Una fila de actividad. Botones y datos van DEBAJO del nombre
 // (en iPhone la fila se aprieta).
-import { el } from '../util/dom.js?v=3';
-import { etiqueta } from '../util/fechas.js?v=3';
-import { describir } from './reglas.js?v=3';
-import { conCandado } from '../horario/proyeccion.js?v=3';
+import { el } from '../util/dom.js?v=4';
+import { etiqueta } from '../util/fechas.js?v=4';
+import { describir } from './reglas.js?v=4';
+import { conCandado } from '../horario/proyeccion.js?v=4';
+import { reloj } from '../crono/tiempo.js?v=4';
 
 // derecha: texto del fondo al deslizar a la derecha.
+// conPlay: lleva ▶ (cronómetro) si no es ⚡ ni está hecha.
 export function crearFila(item, opciones = {}) {
-  const { hoyT, conFecha = false, derecha = 'Mañana →' } = opciones;
+  const {
+    hoyT, conFecha = false, derecha = 'Mañana →', conPlay = false,
+  } = opciones;
   const li = el('li', {
     className: 'fila' + (item.hecha ? ' hecha' : ''),
     dataset: { id: item.id, nombre: item.nombre ?? '' },
@@ -17,13 +21,32 @@ export function crearFila(item, opciones = {}) {
     el('span', { className: 'nombre', textContent: item.nombre }));
   const frente = el('div', { className: 'frente' }, linea);
   const meta = textoMeta(item, hoyT, conFecha);
-  if (meta) frente.append(el('div', { className: 'meta', textContent: meta }));
+  const play = conPlay && !item.rapida && !item.hecha ? botonPlay(item) : null;
+  if (meta || play) {
+    const pie = el('div', { className: 'meta' });
+    if (play) pie.append(play);
+    if (meta) pie.append(el('span', { textContent: meta }));
+    frente.append(pie);
+  }
   li.append(
     el('div', { className: 'fondo', ariaHidden: 'true' },
       el('span', { className: 'fondo-der', textContent: derecha }),
       el('span', { className: 'fondo-izq', textContent: '← Backlog' })),
     frente);
   return li;
+}
+
+// ▶ debajo del nombre (en iPhone la fila se aprieta).
+function botonPlay(item) {
+  if (item.corre) {
+    return el('span', { className: 'play corre', textContent: '● Corriendo' });
+  }
+  const texto = item.trabajado > 0
+    ? `▶ Seguir · ${reloj(item.trabajado)}` : '▶ Empezar';
+  return el('button', {
+    type: 'button', className: 'play', textContent: texto,
+    ariaLabel: `Empezar: ${item.nombre}`,
+  });
 }
 
 // Casilla para marcar hecha sin abrir la actividad.
