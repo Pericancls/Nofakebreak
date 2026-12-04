@@ -1,0 +1,123 @@
+// Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
+// Cada función que se puede deshacer regresa la función para deshacer.
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=2';
+import { hoy, sumarDias } from '../util/fechas.js?v=2';
+import { CAMPOS_PLANTILLA } from './listas.js?v=2';
+
+const COL = 'actividades';
+const REC = 'recurrentes';
+
+export function crear({ nombre, rapida = false, fecha = null }) {
+  const id = nuevoId();
+  const ahora = Date.now();
+  guardar(COL, id, {
+    nombre, rapida, fecha, hecha: false, movidas: 0, pasos: [],
+    creado: ahora, orden: ahora,
+  });
+  return id;
+}
+
+// Guarda campos de esta actividad; si era un día virtual de una
+// repetición, primero la crea con su id fijo (así dos dispositivos
+// que la tocan sin internet escriben el mismo documento).
+function guardarPropio(item, campos) {
+  if (!item.virtual) {
+    guardar(COL, item.id, campos);
+    return;
+  }
+  guardar(COL, item.id, {
+    rec: item.rec, instancia: item.instancia, fecha: item.fecha,
+    hecha: false, movidas: 0, creado: Date.now(), orden: item.orden,
+    ...campos,
+  });
+}
+
+// Cambio de fecha (o a backlog = null). Cuenta como "movida".
+function cambioDeFecha(item, fecha) {
+  return { fecha, movidas: item.virtual ? 1 : sumar(1) };
+}
+
+// Deslizar a la derecha: mañana (o un día después si ya es futura).
+export function destinoDerecha(item, hoyT = hoy()) {
+  const base = item.fecha && item.fecha > hoyT ? item.fecha : hoyT;
+  return sumarDias(base, 1);
+}
+
+export function mover(item, fecha) {
+  const antes = item.fecha ?? null;
+  if (antes === fecha) return null;
+  guardarPropio(item, cambioDeFecha(item, fecha));
+  return () => guardar(COL, item.id, { fecha: antes, movidas: sumar(-1) });
+}
+
+export function palomear(item) {
+  const hecha = !item.hecha;
+  guardarPropio(item, { hecha, hechaEn: hecha ? Date.now() : null });
+}
+
+export function borrarItem(item) {
+  guardarPropio(item, { borrado: true });
+  return () => guardar(COL, item.id, { borrado: false });
+}
+
+// Borra esta y deja de repetir las siguientes.
+export function borrarSerie(item) {
+  guardar(REC, item.rec, { borrado: true });
+  const deshacer = borrarItem(item);
+  return () => {
+    guardar(REC, item.rec, { borrado: false });
+    deshacer();
+  };
+}
+
+function elegir(obj, claves) {
+  return Object.fromEntries(claves.map((k) => [k, obj[k] ?? null]));
+}
+
+const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+// Solo los campos que cambiaron.
+function distintos(antes, campos) {
+  return Object.fromEntries(
+    Object.entries(campos).filter(([k, v]) => !igual(antes[k], v)));
+}
+
+const vacio = (o) => Object.keys(o).length === 0;
+
+// c = { nombre, rapida, hora, duracion, pasos, fecha, regla, hecha }
+export function guardarEdicion(item, c, hoyT = hoy()) {
+  const plantilla = elegir(c, CAMPOS_PLANTILLA);
+  const propio = {};
+  if ((item.fecha ?? null) !== c.fecha) {
+    Object.assign(propio, cambioDeFecha(item, c.fecha));
+  }
+  if (!!item.hecha !== c.hecha) {
+    propio.hecha = c.hecha;
+    propio.hechaEn = c.hecha ? Date.now() : null;
+  }
+
+  if (item.rec && !c.regla) {
+    // Deja de repetir: esta se queda como actividad suelta.
+    guardar(REC, item.rec, { borrado: true });
+    guardarPropio(item, { ...plantilla, ...propio, rec: null });
+  } else if (item.rec) {
+    // Nombre, hora, duración, pasos y regla cambian en todas.
+    const deTodas = distintos(item, { ...plantilla, regla: c.regla });
+    if (!vacio(deTodas)) guardar(REC, item.rec, deTodas);
+    if (!vacio(propio)) guardarPropio(item, propio);
+  } else if (c.regla) {
+    // Se vuelve repetición a partir de su fecha.
+    const rec = nuevoId();
+    const desde = c.fecha || hoyT;
+    guardar(REC, rec, {
+      ...plantilla, regla: c.regla, desde,
+      creado: Date.now(), orden: item.orden ?? Date.now(),
+    });
+    guardar(COL, item.id, {
+      ...plantilla, ...propio, rec, instancia: desde, fecha: desde,
+    });
+  } else {
+    const cambios = { ...distintos(item, plantilla), ...propio };
+    if (!vacio(cambios)) guardar(COL, item.id, cambios);
+  }
+}

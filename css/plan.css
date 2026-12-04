@@ -1,0 +1,82 @@
+/* Pantalla Planear (js/plan/). */
+
+/* Tira de días */
+.dias {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.dias::-webkit-scrollbar { display: none; }
+.dias-botones { display: flex; gap: 6px; }
+.dia {
+  flex: none; display: flex; align-items: center; gap: 6px;
+  background: var(--tarjeta); border: 1px solid var(--borde);
+  border-radius: 999px; padding: 6px 12px; white-space: nowrap;
+  font-size: .9rem;
+}
+.dia.elegido {
+  background: var(--acento); color: #08130e; border-color: var(--acento);
+  font-weight: 600;
+}
+.dia .cuenta { font-size: .75rem; opacity: .75; }
+.dia .cuenta:empty { display: none; }
+.otra-fecha { position: relative; overflow: hidden; }
+.otra-fecha input {
+  position: absolute; inset: 0; opacity: 0; width: 100%;
+}
+
+.titulo-dia { margin: 8px 0 4px; color: var(--tenue); font-weight: 500; }
+
+/* Agregar */
+.nueva { display: flex; gap: 8px; margin: 8px 0 12px; }
+.nueva input {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--tarjeta);
+}
+.rapida-toggle {
+  flex: none; width: 44px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--tarjeta);
+  filter: grayscale(1); opacity: .6;
+}
+.rapida-toggle[aria-pressed="true"] {
+  filter: none; opacity: 1; border-color: var(--amarillo);
+}
+
+/* Filas */
+.lista { list-style: none; padding: 0; margin: 0; }
+.fila {
+  position: relative; margin-bottom: 8px; border-radius: 12px;
+  overflow: hidden; background: var(--borde);
+}
+.frente {
+  position: relative; background: var(--tarjeta);
+  border: 1px solid var(--borde); border-radius: 12px;
+  padding: 10px 12px; touch-action: pan-y; user-select: none;
+  -webkit-user-select: none; cursor: pointer;
+  transition: transform .2s;
+}
+.fila.moviendo .frente { transition: none; }
+.linea { display: flex; align-items: center; gap: 10px; }
+.nombre { font-size: 1.05rem; overflow-wrap: anywhere; }
+.meta { color: var(--tenue); font-size: .8rem; margin-top: 4px; }
+.palomita { width: 22px; height: 22px; flex: none; accent-color: var(--acento); }
+.fila.hecha .nombre { text-decoration: line-through; color: var(--tenue); }
+
+/* Fondo que se ve al deslizar */
+.fondo {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 16px; font-weight: 600;
+}
+.fondo span { opacity: 0; }
+.fila[data-dir="derecha"] { background: var(--acento); }
+.fila[data-dir="derecha"] .fondo-der { opacity: 1; color: #08130e; }
+.fila[data-dir="izquierda"] { background: #46505b; }
+.fila[data-dir="izquierda"] .fondo-izq { opacity: 1; }
+
+/* Atrasadas */
+.atrasadas { margin-bottom: 12px; }
+.atrasadas summary {
+  color: var(--amarillo); cursor: pointer; padding: 6px 0;
+}
+
+.vacio { text-align: center; padding: 24px 0; }
+.ayuda { font-size: .75rem; text-align: center; }

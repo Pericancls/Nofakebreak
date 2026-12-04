@@ -1,19 +1,17 @@
 // Arranque de la app.
-import { $, toast } from './dom.js?v=1';
-import { VERSION } from './version.js?v=1';
-import { entrar, salir, alCambiarUsuario } from './sesion.js?v=1';
-import { alProblema } from './datos.js?v=1';
-import { ponerNube } from './nube.js?v=1';
-import {
-  prepararActividades,
-  mostrarActividades,
-  limpiarActividades,
-} from './actividades.js?v=1';
-import { registrarServiceWorker } from './sw-registro.js?v=1';
+import { $ } from './util/dom.js?v=2';
+import { VERSION } from './version.js?v=2';
+import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=2';
+import { alProblema } from './nucleo/datos.js?v=2';
+import { registrarServiceWorker } from './nucleo/sw-registro.js?v=2';
+import { ponerNube } from './ui/nube.js?v=2';
+import { toast, prepararToast } from './ui/toast.js?v=2';
+import { prepararPlan, abrirPlan } from './plan/vista.js?v=2';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();
-prepararActividades();
+prepararToast();
+prepararPlan();
 
 $('btn-entrar').addEventListener('click', async () => {
   $('msg-entrar').innerHTML = await entrar();
@@ -22,22 +20,22 @@ $('btn-salir').addEventListener('click', salir);
 
 alProblema((texto) => {
   ponerNube('error');
-  toast(texto, 6000);
+  toast(texto, { ms: 6000 });
 });
 
-let dejarDeEscuchar = null;
+let cerrarPlan = null;
 
 alCambiarUsuario((usuario) => {
-  dejarDeEscuchar?.();
-  dejarDeEscuchar = null;
-  limpiarActividades();
+  cerrarPlan?.();
+  cerrarPlan = null;
   $('entrada').hidden = !!usuario;
   $('app').hidden = !usuario;
+  $('cuenta').hidden = !usuario;
   if (!usuario) {
     ponerNube('fuera');
     return;
   }
   $('correo').textContent = usuario.email || '';
   ponerNube('pendiente');
-  dejarDeEscuchar = mostrarActividades();
+  cerrarPlan = abrirPlan();
 });

@@ -20,6 +20,7 @@ body {
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 main { max-width: 640px; margin: 0 auto; padding: 0 16px 80px; }
+h2 { font-size: 1rem; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 
@@ -43,6 +44,12 @@ button { cursor: pointer; }
   background: var(--acento); color: #08130e; border: 0;
   border-radius: 10px; padding: 10px 16px; font-weight: 600;
 }
+.secundario {
+  background: var(--tarjeta); border: 1px solid var(--borde);
+  border-radius: 10px; padding: 10px 16px;
+}
+.peligro, .enlace.peligro { color: var(--rojo); }
+[hidden] { display: none !important; }
 .enlace {
   background: none; border: 0; color: var(--acento); padding: 4px;
 }
@@ -51,24 +58,6 @@ button { cursor: pointer; }
 .aviso ol { padding-left: 20px; margin: 6px 0; }
 .tenue { color: var(--tenue); }
 .usuario { color: var(--tenue); font-size: .9rem; }
-
-.nueva { display: flex; gap: 8px; margin: 12px 0; }
-.nueva input {
-  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--borde); background: var(--tarjeta);
-}
-
-.lista { list-style: none; padding: 0; margin: 0; }
-.lista li {
-  background: var(--tarjeta); border: 1px solid var(--borde);
-  border-radius: 12px; padding: 8px 12px; margin-bottom: 8px;
-}
-.lista .nombre {
-  width: 100%; background: none; border: 0; padding: 4px 0;
-  font-size: 1.05rem;
-}
-.lista .acciones { display: flex; justify-content: flex-end; }
-.lista .borrar { color: var(--rojo); }
 
 .pie {
   text-align: center; color: var(--tenue); font-size: .75rem;
@@ -83,3 +72,9 @@ button { cursor: pointer; }
   pointer-events: none;
 }
 .toast.visible { opacity: 1; }
+.toast { display: flex; align-items: center; gap: 12px; }
+.toast-accion {
+  background: none; border: 0; color: var(--acento); font-weight: 600;
+  padding: 4px;
+}
+.toast.visible .toast-accion { pointer-events: auto; }

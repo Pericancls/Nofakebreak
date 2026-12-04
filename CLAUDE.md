@@ -31,11 +31,39 @@ Lo que no ayude a eso se queda fuera. La app no debe distraer.
   segundo, toast oculto con `pointer-events:none`, etc.).
 - Probar en tamaño iPhone (393×852) y compu (1400×900).
 
+## Dónde va cada cosa
+```
+index.html            estructura de pantallas (sin lógica)
+css/base.css          colores, botones, barra, toast
+css/<pantalla>.css    un archivo por pantalla (plan, editor…)
+js/main.js            arranque: sesión → abre las pantallas
+js/nucleo/            Firebase, login, datos (sync), service worker
+js/util/              DOM y fechas (sin pantalla)
+js/ui/                piezas comunes: nube (sync), toast
+js/plan/              fase 2 Planear:
+  reglas.js listas.js   lógica pura (se prueba en Node)
+  acciones.js estado.js datos del plan (escriben/leen vía nucleo)
+  vista.js dias.js fila.js deslizar.js editor.js   pantalla
+tests/                Playwright; tests/unidad/ = lógica pura
+herramientas/         probar, versión, íconos, capturas
+```
+Cada fase nueva va en su carpeta (`js/horario/`, `js/crono/`…) con
+la misma división: lógica pura / datos / pantalla.
+
+## Datos (Firestore `v2/{uid}/…`)
+- `actividades/{id}`: nombre, fecha (`AAAA-MM-DD` o null = backlog),
+  rapida, hora, duracion (min), pasos [texto], hecha, hechaEn,
+  movidas (contador, para medir), orden, creado.
+- `recurrentes/{id}`: plantilla 🔁 (nombre, rapida, hora, duracion,
+  pasos, regla, desde). Sus días son "virtuales" hasta que se tocan;
+  entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.
+
 ## Pruebas (obligatorias antes de publicar)
 ```
 powershell -ExecutionPolicy Bypass -File herramientas/probar.ps1
 ```
-Usa Node y Java portátiles en `%LOCALAPPDATA%\nofakebreak-tools` y los
+Capturas para revisar a ojo: `herramientas/capturas.mjs` (ver
+cabecera). Usa Node y Java portátiles en `%LOCALAPPDATA%\nofakebreak-tools` y los
 emuladores de Firebase (Firestore + Auth). Si falta: `npm install` y
 `npx playwright install chromium` con ese Node en el PATH.
 

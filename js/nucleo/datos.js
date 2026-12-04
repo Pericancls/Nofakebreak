@@ -10,8 +10,9 @@ import {
   onSnapshot,
   getDocFromServer,
   waitForPendingWrites,
+  increment,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { auth, db } from './firebase.js?v=1';
+import { auth, db } from './firebase.js?v=2';
 
 const avisos = new Set();
 
@@ -41,6 +42,10 @@ function uid() {
 
 export const nuevoId = () => crypto.randomUUID();
 
+// Para contadores: guardar(col, id, { movidas: sumar(1) }).
+// Se suma en el servidor, así dos dispositivos no se pisan la cuenta.
+export const sumar = (n) => increment(n);
+
 // Guarda solo los campos dados (los demás se quedan como están).
 // No espera al servidor: sin internet queda en la caché y se sube luego.
 export function guardar(col, id, campos) {
@@ -69,15 +74,15 @@ async function revisarRechazo(ref, hora, error) {
 }
 
 // Llama fn(lista, estado) cada vez que cambia la colección.
-// lista: documentos sin borrar. estado: 'pendiente' | 'local' | 'ok'.
+// lista: todos los documentos, también los de `borrado: true`
+// (quien los usa decide; p. ej. una repetición borrada no se revive).
+// estado: 'pendiente' | 'local' | 'ok'.
 // Regresa la función para dejar de escuchar.
 export function escuchar(col, fn) {
   const ref = collection(db, 'v2', uid(), col);
   const opciones = { includeMetadataChanges: true };
   return onSnapshot(ref, opciones, (snap) => {
-    const lista = snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .filter((x) => !x.borrado);
+    const lista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const m = snap.metadata;
     const estado = m.hasPendingWrites ? 'pendiente'
       : m.fromCache ? 'local' : 'ok';

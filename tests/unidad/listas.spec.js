@@ -1,0 +1,70 @@
+// Cómo se arman las listas del día, backlog y atrasadas.
+import { test, expect } from '@playwright/test';
+import { delDia, backlog, atrasadas } from '../../js/plan/listas.js';
+
+const HOY = '2026-12-07'; // lunes
+const nombres = (items) => items.map((i) => i.nombre);
+
+function datos(actividades, plantillas = []) {
+  return {
+    actividades,
+    plantillas: new Map(plantillas.map((t) => [t.id, t])),
+  };
+}
+
+const gym = {
+  id: 'gym', nombre: 'Gym', regla: { tipo: 'semana', dias: [1, 3] },
+  desde: HOY, orden: 5,
+};
+
+test('día: suyas + repeticiones virtuales, hechas al final', () => {
+  const d = datos([
+    { id: 'a', nombre: 'A', fecha: HOY, orden: 1, hecha: true },
+    { id: 'b', nombre: 'B', fecha: HOY, orden: 9 },
+    { id: 'c', nombre: 'C', fecha: HOY, orden: 2, borrado: true },
+  ], [gym]);
+  const lista = delDia(HOY, d, HOY);
+  expect(nombres(lista)).toEqual(['Gym', 'B', 'A']);
+  expect(lista[0]).toMatchObject({ virtual: true, id: `gym_${HOY}` });
+  expect(nombres(delDia('2026-12-08', d, HOY))).toEqual([]);
+});
+
+test('repetición tocada: no se duplica y usa datos de la plantilla', () => {
+  const d = datos([{
+    id: `gym_${HOY}`, rec: 'gym', instancia: HOY, fecha: '2026-12-08',
+    nombre: 'viejo', orden: 5,
+  }], [gym]);
+  expect(nombres(delDia(HOY, d, HOY))).toEqual([]);
+  const martes = delDia('2026-12-08', d, HOY);
+  expect(nombres(martes)).toEqual(['Gym']);
+  expect(martes[0].virtual).toBeUndefined();
+});
+
+test('repetición borrada solo ese día, o la serie completa', () => {
+  const solo = datos([{
+    id: `gym_${HOY}`, rec: 'gym', instancia: HOY, fecha: HOY, borrado: true,
+  }], [gym]);
+  expect(nombres(delDia(HOY, solo, HOY))).toEqual([]);
+  expect(nombres(delDia('2026-12-09', solo, HOY))).toEqual(['Gym']);
+  const serie = datos([], [{ ...gym, borrado: true }]);
+  expect(nombres(delDia('2026-12-09', serie, HOY))).toEqual([]);
+});
+
+test('no se proyectan repeticiones al pasado ni antes de "desde"', () => {
+  const d = datos([], [{ ...gym, desde: '2026-12-09' }]);
+  expect(nombres(delDia('2026-11-30', d, HOY))).toEqual([]);
+  expect(nombres(delDia(HOY, d, HOY))).toEqual([]);
+  expect(nombres(delDia('2026-12-09', d, HOY))).toEqual(['Gym']);
+});
+
+test('backlog y atrasadas', () => {
+  const d = datos([
+    { id: '1', nombre: 'Sin fecha', fecha: null, orden: 1 },
+    { id: '2', nombre: 'Hecha sin fecha', fecha: null, hecha: true },
+    { id: '3', nombre: 'Ayer', fecha: '2026-12-06', orden: 1 },
+    { id: '4', nombre: 'Ayer hecha', fecha: '2026-12-06', hecha: true },
+    { id: '5', nombre: 'Hoy', fecha: HOY, orden: 1 },
+  ]);
+  expect(nombres(backlog(d))).toEqual(['Sin fecha']);
+  expect(nombres(atrasadas(d, HOY))).toEqual(['Ayer']);
+});

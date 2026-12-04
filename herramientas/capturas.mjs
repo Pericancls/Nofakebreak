@@ -1,0 +1,72 @@
+// Capturas de pantalla para revisar a ojo (iPhone y compu).
+// Uso: npx firebase emulators:exec --only firestore,auth
+//        --project demo-nofakebreak "node herramientas/capturas.mjs"
+// Salen en test-results/capturas/ (no se suben al repo).
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { hoy, sumarDias } from '../js/util/fechas.js';
+
+const SALIDA = 'test-results/capturas';
+const VERSION = (await import('../js/version.js')).VERSION;
+mkdirSync(SALIDA, { recursive: true });
+const servidor = spawn(process.execPath, ['tests/servidor.mjs']);
+await new Promise((ok) => setTimeout(ok, 800));
+
+async function entrar(page) {
+  await page.goto('http://localhost:5173/?emu');
+  await page.waitForSelector('#entrada:not([hidden])');
+  await page.evaluate(async (v) => {
+    const { auth } = await import(`/js/nucleo/firebase.js?v=${v}`);
+    const m = await import(
+      'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+    const token = JSON.stringify({ sub: 'capturas', email: 'david@prueba.mx' });
+    await m.signInWithCredential(auth, m.GoogleAuthProvider.credential(token));
+  }, VERSION);
+  await page.waitForSelector('#app:not([hidden])');
+}
+
+async function agregar(page, nombre, rapida = false) {
+  if (rapida) await page.click('#btn-rapida');
+  await page.fill('#txt-nueva', nombre);
+  await page.press('#txt-nueva', 'Enter');
+}
+
+const navegador = await chromium.launch();
+const tamanos = { iphone: [393, 852], compu: [1400, 900] };
+let primero = true;
+for (const [nombre, [width, height]] of Object.entries(tamanos)) {
+  const page = await navegador.newPage({ viewport: { width, height } });
+  await entrar(page);
+  if (primero) {
+    primero = false;
+    await agregar(page, 'Cotizar cocina de la Sra. López');
+    await agregar(page, 'Pagar luz', true);
+    await agregar(page, 'Traslado a obra Polanco');
+    await agregar(page, 'Leer artículo maestría');
+    await page.click('#lista .fila:nth-child(2) .palomita');
+    await page.click('#dias [data-valor="' + sumarDias(hoy(), 2) + '"]');
+    await agregar(page, 'Entregar avance tesis');
+    await page.click(`#dias [data-valor="${hoy()}"]`);
+  }
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-plan.png` });
+  await page.click('#lista .fila:first-child .frente');
+  await page.click('#ed-agregar-paso');
+  await page.keyboard.type('Abrir plano');
+  await page.selectOption('#ed-repetir', 'semana');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-editor.png` });
+  await page.click('#ed-cancelar');
+  // Deslizando a medias para ver el fondo.
+  const caja = await page.locator('#lista .fila:first-child .frente').boundingBox();
+  await page.mouse.move(caja.x + 50, caja.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 90, caja.y + 20);
+  await page.mouse.move(caja.x + 160, caja.y + 20);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-deslizar.png` });
+  await page.mouse.up();
+}
+await navegador.close();
+servidor.kill();
+console.log(`Capturas en ${SALIDA}/`);

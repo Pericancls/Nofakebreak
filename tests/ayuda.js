@@ -1,5 +1,5 @@
 // Utilidades para las pruebas (emuladores de Firebase en 127.0.0.1).
-import { expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 export const VERSION = Number(
@@ -20,8 +20,19 @@ const ESPERADOS_SIN_RED = [
 ];
 const esperado = (texto) => ESPERADOS_SIN_RED.some((t) => texto.includes(t));
 
+// Cada prueba usa su propia cuenta (también al repetirla).
+const corrida = Date.now().toString(36);
+const cuentas = new Map();
+function cuentaUnica(sub, testInfo) {
+  const clave = `${sub}-${testInfo?.repeatEachIndex ?? 0}`;
+  if (!cuentas.has(clave)) cuentas.set(clave, `${clave}-${corrida}`);
+  return cuentas.get(clave);
+}
+
 // Abre la app en un "dispositivo" nuevo y entra como `sub`.
+// Dos "dispositivos" con el mismo `sub` son la misma cuenta.
 export async function abrir(browser, nombre, sub, errores, viewport) {
+  sub = cuentaUnica(sub, test.info());
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
   page.on('console', (m) => {
@@ -41,7 +52,7 @@ export async function abrir(browser, nombre, sub, errores, viewport) {
 // Corre dentro de la página: login con una cuenta falsa de Google
 // en el emulador (mismo módulo que usa la app, por eso el ?v=).
 async function entrarComoPrueba({ v, sub, SDK }) {
-  const { auth } = await import(`/js/firebase.js?v=${v}`);
+  const { auth } = await import(`/js/nucleo/firebase.js?v=${v}`);
   const m = await import(`${SDK}/firebase-auth.js`);
   const token = JSON.stringify({
     sub, email: `${sub}@prueba.mx`, email_verified: true,
@@ -63,29 +74,65 @@ export async function agregar(page, nombre) {
   await expect(fila(page, nombre)).toHaveCount(1);
 }
 
+// Abre el editor de una fila.
+export async function editar(page, nombre) {
+  await fila(page, nombre).locator('.frente').click();
+  await expect(page.locator('#editor')).toBeVisible();
+}
+
+export async function guardarEditor(page) {
+  await page.click('#ed-form button[type=submit]');
+  await expect(page.locator('#editor')).toBeHidden();
+}
+
 export async function renombrar(page, de, a) {
-  const input = fila(page, de).locator('.nombre');
-  await input.fill(a);
-  await input.press('Enter');
+  await editar(page, de);
+  await page.fill('#ed-nombre', a);
+  await guardarEditor(page);
   await expect(fila(page, a)).toHaveCount(1);
 }
 
 export async function borrarFila(page, nombre) {
-  await fila(page, nombre).locator('.borrar').click();
+  await editar(page, nombre);
+  await page.click('#ed-borrar');
   await expect(fila(page, nombre)).toHaveCount(0);
 }
+
+// Desliza una fila con el mouse (dx > 0 derecha, < 0 izquierda).
+export async function deslizar(page, nombre, dx) {
+  // La fila se redibuja cuando el servidor confirma; reintenta.
+  const frente = fila(page, nombre).locator('.frente');
+  let caja = null;
+  for (let i = 0; i < 20 && !caja; i++) {
+    await expect(frente).toBeVisible();
+    caja = await frente.boundingBox();
+  }
+  const y = caja.y + caja.height / 2;
+  const x = caja.x + caja.width / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x + (dx * i) / 8, y);
+  await page.mouse.up();
+}
+
+export const elegirDia = (page, valor) =>
+  page.click(`#dias [data-valor="${valor}"]`);
 
 export const nombres = (page) => page.locator('#lista li')
   .evaluateAll((lis) => lis.map((li) => li.dataset.nombre));
 
 // Lo que de verdad hay en el servidor (salta las reglas: "owner").
-export async function enServidor(uid) {
-  const url = `${REST}/v2/${uid}/actividades?pageSize=100`;
+export async function enServidor(uid, col = 'actividades') {
+  const url = `${REST}/v2/${uid}/${col}?pageSize=100`;
   const r = await fetch(url, { headers: { Authorization: 'Bearer owner' } });
   const { documents = [] } = await r.json();
   return documents.map((d) => ({
     nombre: d.fields.nombre?.stringValue,
     borrado: d.fields.borrado?.booleanValue ?? false,
+    fecha: d.fields.fecha?.stringValue ?? null,
+    movidas: Number(d.fields.movidas?.integerValue ?? 0),
+    hecha: d.fields.hecha?.booleanValue ?? false,
+    rec: d.fields.rec?.stringValue ?? null,
     creado: Number(d.fields.creado?.integerValue ?? 0),
   })).sort((a, b) => a.creado - b.creado);
 }

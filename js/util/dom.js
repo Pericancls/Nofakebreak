@@ -10,13 +10,3 @@ export function el(tag, props = {}, ...hijos) {
   nodo.append(...hijos);
   return nodo;
 }
-
-let tiempoToast = 0;
-
-export function toast(texto, ms = 3000) {
-  const t = $('toast');
-  t.textContent = texto;
-  t.classList.add('visible');
-  clearTimeout(tiempoToast);
-  tiempoToast = setTimeout(() => t.classList.remove('visible'), ms);
-}

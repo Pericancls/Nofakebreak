@@ -10,11 +10,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=1">
-<link rel="icon" href="iconos/icono.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=1">
-<script type="module" src="js/main.js?v=1"></script>
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=2">
+<link rel="icon" href="iconos/icono.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=2">
+<link rel="stylesheet" href="css/plan.css?v=2">
+<link rel="stylesheet" href="css/editor.css?v=2">
+<script type="module" src="js/main.js?v=2"></script>
 </head>
 <body>
 <header class="barra">
@@ -23,6 +25,7 @@
 </header>
 
 <main>
+  <!-- Sin sesión -->
   <section id="entrada" hidden>
     <p>Entra con Google para guardar y sincronizar
       entre iPhone, iPad y compu.</p>
@@ -31,22 +34,138 @@
     <div id="msg-entrar" class="aviso" role="alert"></div>
   </section>
 
+  <!-- Planear (js/plan/) -->
   <section id="app" hidden>
-    <p class="usuario">
-      <span id="correo"></span>
-      <button id="btn-salir" class="enlace" type="button">Salir</button>
-    </p>
+    <nav id="dias" class="dias" aria-label="Días">
+      <div id="dias-botones" class="dias-botones"></div>
+      <label class="dia otra-fecha" title="Otra fecha">📅
+        <input id="otra-fecha" type="date" aria-label="Otra fecha">
+      </label>
+    </nav>
+
+    <h2 id="titulo-dia" class="titulo-dia"></h2>
+
     <form id="form-nueva" class="nueva">
-      <input id="txt-nueva" placeholder="Nueva actividad"
+      <button id="btn-rapida" class="rapida-toggle" type="button"
+        aria-pressed="false" aria-label="Tarea rápida">⚡</button>
+      <input id="txt-nueva" placeholder="Agregar a hoy"
         autocomplete="off" enterkeyhint="done" required>
       <button class="primario">Agregar</button>
     </form>
+
+    <details id="atrasadas" class="atrasadas" hidden>
+      <summary>Atrasadas (<span id="n-atrasadas"></span>)</summary>
+      <ul id="lista-atrasadas" class="lista"></ul>
+    </details>
+
     <ul id="lista" class="lista"></ul>
-    <p id="vacio" class="tenue" hidden>Sin actividades.</p>
+    <p id="vacio" class="tenue vacio" hidden>Nada aquí todavía.</p>
+    <p class="tenue ayuda">Desliza → mañana · ← backlog ·
+      toca para editar</p>
   </section>
 </main>
 
-<footer class="pie">Nofakebreak <span id="version"></span></footer>
+<!-- Editor de actividad (js/plan/editor.js) -->
+<dialog id="editor" class="editor" aria-label="Editar actividad">
+  <form id="ed-form">
+    <input id="ed-nombre" class="ed-nombre" placeholder="Nombre"
+      autocomplete="off" required aria-label="Nombre">
+
+    <div class="ed-switches">
+      <label><input type="checkbox" id="ed-rapida">
+        ⚡ Tarea rápida</label>
+      <label><input type="checkbox" id="ed-hecha"> ✓ Hecha</label>
+    </div>
+
+    <fieldset>
+      <legend>Fecha</legend>
+      <div id="ed-fechas" class="chips">
+        <button type="button" data-fecha="hoy">Hoy</button>
+        <button type="button" data-fecha="manana">Mañana</button>
+        <button type="button" data-fecha="backlog">Backlog</button>
+        <input type="date" id="ed-fecha" aria-label="Fecha">
+      </div>
+    </fieldset>
+
+    <div class="ed-dos">
+      <label>Hora <input type="time" id="ed-hora"></label>
+      <label>Duración
+        <span class="ed-min"><input type="number" id="ed-duracion"
+          min="0" step="5" inputmode="numeric"> min</span></label>
+    </div>
+
+    <fieldset>
+      <legend>🔁 Repetir</legend>
+      <select id="ed-repetir" aria-label="Repetir">
+        <option value="">No se repite</option>
+        <option value="semana">Días de la semana</option>
+        <option value="mes">Un día del mes</option>
+        <option value="nesimo">1er / 2º / último … del mes</option>
+      </select>
+      <div id="ed-semana" class="chips semana" hidden>
+        <button type="button" data-dia="1">L</button>
+        <button type="button" data-dia="2">M</button>
+        <button type="button" data-dia="3">M</button>
+        <button type="button" data-dia="4">J</button>
+        <button type="button" data-dia="5">V</button>
+        <button type="button" data-dia="6">S</button>
+        <button type="button" data-dia="0">D</button>
+      </div>
+      <label id="ed-mes" hidden>Día
+        <input type="number" id="ed-dia-mes" min="1" max="31"
+          inputmode="numeric"></label>
+      <div id="ed-nesimo" class="ed-dos" hidden>
+        <select id="ed-n" aria-label="Cuál">
+          <option value="1">1er</option>
+          <option value="2">2º</option>
+          <option value="3">3er</option>
+          <option value="4">4º</option>
+          <option value="-1">último</option>
+        </select>
+        <select id="ed-dia-n" aria-label="Día">
+          <option value="1">lunes</option>
+          <option value="2">martes</option>
+          <option value="3">miércoles</option>
+          <option value="4">jueves</option>
+          <option value="5">viernes</option>
+          <option value="6">sábado</option>
+          <option value="0">domingo</option>
+        </select>
+      </div>
+      <p id="ed-nota-rec" class="tenue nota" hidden>Nombre, hora,
+        duración y pasos cambian en todas las repeticiones.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pasos</legend>
+      <ol id="ed-pasos" class="ed-pasos"></ol>
+      <button type="button" id="ed-agregar-paso" class="enlace">
+        + Agregar paso</button>
+    </fieldset>
+
+    <p id="ed-movidas" class="tenue nota"></p>
+
+    <div class="ed-borrar">
+      <button type="button" id="ed-borrar" class="enlace peligro">
+        Borrar</button>
+      <button type="button" id="ed-borrar-serie" class="enlace peligro"
+        hidden>Borrar esta y las siguientes</button>
+    </div>
+
+    <div class="ed-acciones">
+      <button type="button" id="ed-cancelar" class="secundario">
+        Cancelar</button>
+      <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="pie">
+  <span id="cuenta" hidden><span id="correo"></span> ·
+    <button id="btn-salir" class="enlace" type="button">Salir</button> ·
+  </span>
+  Nofakebreak <span id="version"></span>
+</footer>
 <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

@@ -1,29 +1,42 @@
 // Service worker: la app abre sin internet y se actualiza sola.
 // `npm run version` cambia VERSION y los ?v=N de abajo.
-const VERSION = 1;
+// Si agregas un archivo .js o .css, agrégalo aquí (la prueba
+// tests/archivos.spec.js avisa si falta).
+const VERSION = 2;
 const CACHE = `nofakebreak-v${VERSION}`;
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 const ARCHIVOS = [
   './',
-  'manifest.webmanifest?v=1',
-  'css/app.css?v=1',
-  'iconos/icono.svg?v=1',
-  'iconos/icono-180.png?v=1',
-  'js/main.js?v=1',
-  'js/version.js?v=1',
-  'js/firebase.js?v=1',
-  'js/sesion.js?v=1',
-  'js/datos.js?v=1',
-  'js/dom.js?v=1',
-  'js/nube.js?v=1',
-  'js/actividades.js?v=1',
-  'js/sw-registro.js?v=1',
+  'manifest.webmanifest?v=2',
+  'iconos/icono.svg?v=2',
+  'iconos/icono-180.png?v=2',
+  'css/base.css?v=2',
+  'css/plan.css?v=2',
+  'css/editor.css?v=2',
+  'js/main.js?v=2',
+  'js/version.js?v=2',
+  'js/nucleo/firebase.js?v=2',
+  'js/nucleo/sesion.js?v=2',
+  'js/nucleo/datos.js?v=2',
+  'js/nucleo/sw-registro.js?v=2',
+  'js/util/dom.js?v=2',
+  'js/util/fechas.js?v=2',
+  'js/ui/nube.js?v=2',
+  'js/ui/toast.js?v=2',
+  'js/plan/acciones.js?v=2',
+  'js/plan/deslizar.js?v=2',
+  'js/plan/dias.js?v=2',
+  'js/plan/editor.js?v=2',
+  'js/plan/estado.js?v=2',
+  'js/plan/fila.js?v=2',
+  'js/plan/listas.js?v=2',
+  'js/plan/reglas.js?v=2',
+  'js/plan/vista.js?v=2',
   `${SDK}firebase-app.js`,
   `${SDK}firebase-auth.js`,
   `${SDK}firebase-firestore.js`,
 ];
-
 self.addEventListener('install', (ev) => {
   const pedidos = ARCHIVOS.map((u) => new Request(u, { cache: 'reload' }));
   ev.waitUntil(
