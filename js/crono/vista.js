@@ -3,18 +3,18 @@
 // (lección de la v1: no redibujar lo que tiene clics).
 // Si la app se cierra con algo corriendo, al abrir sigue solo: el
 // bloque abierto está en Firestore (también en otro dispositivo).
-import { $, el } from '../util/dom.js?v=7';
-import { toast } from '../ui/toast.js?v=7';
-import * as estado from '../plan/estado.js?v=7';
-import { combinar } from '../plan/listas.js?v=7';
-import { corriendo, transcurrido, pantalla, seAcabo } from './tiempo.js?v=7';
+import { $, el } from '../util/dom.js?v=8';
+import { toast } from '../ui/toast.js?v=8';
+import * as estado from '../plan/estado.js?v=8';
+import { combinar } from '../plan/listas.js?v=8';
+import { corriendo, transcurrido, pantalla, seAcabo } from './tiempo.js?v=8';
 import {
   empezar, pausar, terminar, empezarRapido, registrarRapido,
-} from './acciones.js?v=7';
-import { prepararAviso, alarma } from './aviso.js?v=7';
+} from './acciones.js?v=8';
+import { prepararAviso, alarma } from './aviso.js?v=8';
 import {
   vivos, ponerDeInicio, prepararEditorRapidos, abrirEditorRapidos,
-} from './rapidos.js?v=7';
+} from './rapidos.js?v=8';
 
 const AVISO_TARDE = 90_000; // si ya se pasó hace más, no suena (al reabrir)
 

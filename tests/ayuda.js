@@ -100,9 +100,9 @@ export async function borrarFila(page, nombre) {
 }
 
 // Desliza una fila con el mouse (dx > 0 derecha, < 0 izquierda).
-export async function deslizar(page, nombre, dx) {
+export async function deslizar(page, nombre, dx, lista = '#lista') {
   // La fila se redibuja cuando el servidor confirma; reintenta.
-  const frente = fila(page, nombre).locator('.frente');
+  const frente = page.locator(`${lista} li[data-nombre="${nombre}"] .frente`);
   let caja = null;
   for (let i = 0; i < 20 && !caja; i++) {
     await expect(frente).toBeVisible();

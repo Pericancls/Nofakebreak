@@ -10,18 +10,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=7">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=7">
-<link rel="icon" href="iconos/icono.svg?v=7" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=7">
-<link rel="stylesheet" href="css/plan.css?v=7">
-<link rel="stylesheet" href="css/editor.css?v=7">
-<link rel="stylesheet" href="css/horario.css?v=7">
-<link rel="stylesheet" href="css/crono.css?v=7">
-<link rel="stylesheet" href="css/registro.css?v=7">
-<link rel="stylesheet" href="css/historial.css?v=7">
-<link rel="stylesheet" href="css/medir.css?v=7">
-<script type="module" src="js/main.js?v=7"></script>
+<link rel="manifest" href="manifest.webmanifest?v=8">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=8">
+<link rel="icon" href="iconos/icono.svg?v=8" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=8">
+<link rel="stylesheet" href="css/plan.css?v=8">
+<link rel="stylesheet" href="css/editor.css?v=8">
+<link rel="stylesheet" href="css/horario.css?v=8">
+<link rel="stylesheet" href="css/crono.css?v=8">
+<link rel="stylesheet" href="css/registro.css?v=8">
+<link rel="stylesheet" href="css/historial.css?v=8">
+<link rel="stylesheet" href="css/medir.css?v=8">
+<script type="module" src="js/main.js?v=8"></script>
 </head>
 <body>
 <header class="barra">
@@ -54,6 +54,16 @@
     <div id="rapidos" class="rapidos" aria-label="Botones rápidos"></div>
 
     <div id="planear">
+    <!-- Compu ancha: el backlog siempre a la izquierda -->
+    <aside id="lado" class="lado" aria-label="Backlog" hidden>
+      <h2 id="lado-titulo" class="titulo-dia">Backlog</h2>
+      <form id="form-lado" class="nueva">
+        <input id="txt-lado" placeholder="Agregar al backlog"
+          autocomplete="off" required aria-label="Agregar al backlog">
+        <button class="primario">+</button>
+      </form>
+      <ul id="lista-lado" class="lista"></ul>
+    </aside>
     <nav id="dias" class="dias" aria-label="Días">
       <div id="dias-botones" class="dias-botones"></div>
       <label class="dia otra-fecha" title="Otra fecha">📅

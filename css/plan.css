@@ -120,4 +120,26 @@
     grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 8px;
   }
   #planear.dos .horario-caja { height: calc(100dvh - 140px); }
+  /* Con mouse no hay deslizar de lado: los días van en renglones
+     (si no, "Backlog" se sale de la vista). */
+  .dias { overflow: visible; align-items: flex-start; }
+  .dias-botones { flex: 1; flex-wrap: wrap; }
+  .rapidos { flex-wrap: wrap; overflow: visible; }
+}
+
+/* Compu más ancha (≥ 1200 px): backlog | día | horario. */
+@media (min-width: 1200px) {
+  main, .barra { max-width: 1600px; }
+  #planear.tres {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #planear.tres > * { grid-column: 2; }
+  #planear.tres > #horario { grid-column: 3; }
+  #planear.tres > #lado {
+    grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 8px;
+    max-height: calc(100dvh - 24px); overflow-y: auto;
+    border-right: 1px solid var(--borde); padding-right: 12px;
+  }
+  #planear.tres #dias [data-valor="backlog"] { display: none; }
+  .lado .titulo-dia { margin: 8px 0 4px; }
 }

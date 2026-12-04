@@ -1,10 +1,10 @@
 // Medir (lógica pura): los números de la revisión semanal. Todo sale
 // solo de lo que ya se guarda (sin botones extra). Solo datos de la
 // v2: el registro viejo (historial) no cuenta.
-import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=7';
-import { cumple } from '../plan/reglas.js?v=7';
-import { combinar } from '../plan/listas.js?v=7';
-import { tramos, minutos } from '../registro/dia.js?v=7';
+import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=8';
+import { cumple } from '../plan/reglas.js?v=8';
+import { combinar } from '../plan/listas.js?v=8';
+import { tramos, minutos } from '../registro/dia.js?v=8';
 
 export const DESDE = 5 * 60; // tiempo registrado: 5:00–23:00
 export const HASTA = 23 * 60;

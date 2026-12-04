@@ -79,7 +79,10 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-horario.png` });
-  await page.click('#dias [data-valor="backlog"]');
+  // En la compu ancha el backlog ya está a la izquierda.
+  if (await page.locator('#dias [data-valor="backlog"]').isVisible()) {
+    await page.click('#dias [data-valor="backlog"]');
+  }
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SALIDA}/${nombre}-backlog.png` });
   await page.click(`#dias [data-valor="${hoy()}"]`);

@@ -82,14 +82,9 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
   browser,
 }) => {
   const errores = [];
-  const { page } = await abrir(browser, 'Compu', 'hor2', errores, COMPU);
+  const { page } = await abrir(browser, 'iPhone', 'hor2', errores, IPHONE);
 
   await agregar(page, 'Revisar planos');
-  // En la compu se ven lista y horario a la vez (sin el botón).
-  await expect(page.locator('#horario')).toBeVisible();
-  await expect(page.locator('#vistas')).toBeHidden();
-  await expect(page.locator(
-    '#horario-bloques .bloque[data-nombre="Revisar planos"]')).toHaveCount(1);
   const palomita = fila(page, 'Revisar planos').locator('.palomita');
   await palomita.check();
   await expect(fila(page, 'Revisar planos')).toHaveClass(/hecha/);
@@ -173,5 +168,30 @@ test('＋ registrar algo ya hecho y arrastrarlo en el horario', async ({
   await arrastrar(page, b, 120);
   await expect(page.locator('#toast')).toContainText('después de ahora');
   await expect(b).toHaveAttribute('data-ini', String(ini - 30));
+  expect(errores).toEqual([]);
+});
+
+test('compu: lista y horario a la vez, backlog fijo a la izquierda', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'Compu', 'hor5', errores, COMPU);
+  await agregar(page, 'Revisar planos');
+  // En la compu se ven lista y horario a la vez (sin el botón).
+  await expect(page.locator('#horario')).toBeVisible();
+  await expect(page.locator('#vistas')).toBeHidden();
+  // Compu ancha: el backlog fijo a la izquierda (sin botón Backlog).
+  await expect(page.locator('#lado')).toBeVisible();
+  await expect(page.locator('#dias [data-valor="backlog"]')).toBeHidden();
+  await page.fill('#txt-lado', 'Pulir mesa');
+  await page.press('#txt-lado', 'Enter');
+  const lado = page.locator('#lista-lado li[data-nombre="Pulir mesa"]');
+  await expect(lado).toHaveCount(1);
+  // → la manda al día que se ve (hoy).
+  await deslizar(page, 'Pulir mesa', 150, '#lista-lado');
+  await expect(lado).toHaveCount(0);
+  await expect(fila(page, 'Pulir mesa')).toHaveCount(1);
+  await expect(page.locator(
+    '#horario-bloques .bloque[data-nombre="Revisar planos"]')).toHaveCount(1);
   expect(errores).toEqual([]);
 });

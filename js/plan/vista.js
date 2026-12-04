@@ -1,28 +1,30 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=7';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=7';
-import { toast } from '../ui/toast.js?v=7';
-import { ponerNube } from '../ui/nube.js?v=7';
-import * as estado from './estado.js?v=7';
+import { $, el } from '../util/dom.js?v=8';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=8';
+import { toast } from '../ui/toast.js?v=8';
+import { ponerNube } from '../ui/nube.js?v=8';
+import * as estado from './estado.js?v=8';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=7';
-import { crearFila } from './fila.js?v=7';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=7';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=7';
-import { prepararDias, pintarDias } from './dias.js?v=7';
-import { prepararEditor, abrirEditor } from './editor.js?v=7';
+} from './listas.js?v=8';
+import { crearFila } from './fila.js?v=8';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=8';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=8';
+import { prepararDias, pintarDias } from './dias.js?v=8';
+import { prepararEditor, abrirEditor } from './editor.js?v=8';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=7';
-import { conTiempo } from '../crono/tiempo.js?v=7';
-import { pedirEmpezar } from '../crono/vista.js?v=7';
-import { detener, moverRegistro } from '../crono/acciones.js?v=7';
+} from '../horario/vista.js?v=8';
+import { conTiempo } from '../crono/tiempo.js?v=8';
+import { pedirEmpezar } from '../crono/vista.js?v=8';
+import { detener, moverRegistro } from '../crono/acciones.js?v=8';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
 const ANCHA = matchMedia('(min-width: 1000px)');
+// Más ancha: además el backlog fijo a la izquierda.
+const TRES = matchMedia('(min-width: 1200px)');
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
@@ -34,7 +36,8 @@ let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
 export function prepararPlan() {
   $('form-nueva').addEventListener('submit', agregar);
   $('btn-rapida').addEventListener('click', () => ponerRapida(!rapida));
-  for (const ul of [$('lista'), $('lista-atrasadas')]) {
+  $('form-lado').addEventListener('submit', agregarAlLado);
+  for (const ul of [$('lista'), $('lista-atrasadas'), $('lista-lado')]) {
     activarDeslizar(ul, { alDeslizar, puede, alSoltar: pintarSiFalta });
     ul.addEventListener('click', alClic);
   }
@@ -50,10 +53,12 @@ export function prepararPlan() {
     ponerNube(nube);
     pintar();
   });
-  ANCHA.addEventListener('change', () => {
-    pintar();
-    if (ANCHA.matches) enfocarAhora();
-  });
+  for (const m of [ANCHA, TRES]) {
+    m.addEventListener('change', () => {
+      pintar();
+      if (ANCHA.matches) enfocarAhora();
+    });
+  }
   setInterval(revisarDia, 60_000);
   document.addEventListener('visibilitychange', revisarDia);
 }
@@ -122,13 +127,19 @@ function pintar() {
   }
   falta = false;
   const datos = estado.leer();
+  const lado = TRES.matches; // backlog fijo a la izquierda
+  if (lado && sel === 'backlog') sel = hoyT;
   const enBacklog = sel === 'backlog';
   const lista = enBacklog ? backlog(datos) : delHoyConTiempo(sel, datos);
   const dos = !enBacklog && ANCHA.matches; // lista + horario
   const conHorario = dos || (!enBacklog && vista === 'horario');
   const conLista = dos || !conHorario;
   const atr = sel === hoyT && conLista ? atrasadas(datos, hoyT) : [];
-  items = new Map([...lista, ...atr].map((i) => [i.id, i]));
+  const bl = lado ? backlog(datos) : [];
+  items = new Map([...lista, ...atr, ...bl].map((i) => [i.id, i]));
+  $('lado').hidden = !lado;
+  $('planear').classList.toggle('tres', lado);
+  if (lado) pintarLado(bl);
 
   pintarDias({
     sel, hoyT,
@@ -165,17 +176,35 @@ function pintarLista(lista, enBacklog) {
       ...lista.map((i) => crearFila(i, { hoyT, conPlay })));
     return;
   }
-  // Backlog agrupado por categoría; → lo pasa a hoy.
+  $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));
+}
+
+// Backlog agrupado por categoría; → lo pasa al día (hoy).
+function filasBacklog(lista, derecha) {
   const hijos = [];
   for (const g of porCategoria(lista, estado.leer())) {
     hijos.push(el('li', {
       className: 'grupo', textContent: `${g.categoria} · ${g.items.length}`,
     }));
-    for (const i of g.items) {
-      hijos.push(crearFila(i, { hoyT, derecha: 'Hoy →' }));
-    }
+    for (const i of g.items) hijos.push(crearFila(i, { hoyT, derecha }));
   }
-  $('lista').replaceChildren(...hijos);
+  return hijos;
+}
+
+// Compu: backlog a la izquierda; → lo manda al día que se ve.
+function pintarLado(bl) {
+  $('lado-titulo').textContent = `Backlog · ${bl.length}`;
+  $('lista-lado').replaceChildren(
+    ...filasBacklog(bl, `${etiqueta(sel, hoyT)} →`));
+}
+
+function agregarAlLado(ev) {
+  ev.preventDefault();
+  const txt = $('txt-lado');
+  const nombre = txt.value.trim();
+  if (!nombre) return;
+  crear({ nombre, fecha: null });
+  txt.value = '';
 }
 
 function ponerVista(v) {
@@ -225,7 +254,10 @@ function puede(dir, li) {
 function alDeslizar(dir, li) {
   const item = items.get(li.dataset.id);
   if (!item) return;
-  const destino = dir === 'derecha' ? destinoDerecha(item, hoyT) : null;
+  // Del backlog de la izquierda (compu) va al día que se ve.
+  const alDia = !item.fecha && TRES.matches && sel !== 'backlog';
+  const destino = dir !== 'derecha' ? null
+    : alDia ? sel : destinoDerecha(item, hoyT);
   const deshacer = mover(item, destino);
   if (!deshacer) return;
   const texto = destino ? `→ ${etiqueta(destino, hoyT)}` : '← Backlog';
