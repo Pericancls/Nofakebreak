@@ -11,6 +11,7 @@ import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=4';
 import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=4';
 import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=4';
 import { prepararPantallas, ir } from './ui/pantallas.js?v=4';
+import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=4';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();
@@ -20,6 +21,7 @@ prepararSemillas();
 prepararCrono();
 prepararRegistro();
 prepararPantallas({ registro: abrirRegistro });
+prepararAvisos();
 
 $('btn-entrar').addEventListener('click', async () => {
   $('msg-entrar').innerHTML = await entrar();
@@ -50,4 +52,5 @@ alCambiarUsuario((usuario) => {
   $('correo').textContent = usuario.email || '';
   ponerNube('pendiente');
   cerrarPlan = abrirPlan();
+  revisarAvisos().catch(() => {});
 });

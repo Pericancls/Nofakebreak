@@ -6,6 +6,7 @@ import { toast } from '../ui/toast.js?v=4';
 import { reglaDesde } from './reglas.js?v=4';
 import { conCandado } from '../horario/proyeccion.js?v=4';
 import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=4';
+import { agregarAlCalendario } from '../calendario/abrir.js?v=4';
 
 let item = null; // lo que se está editando
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)
@@ -31,7 +32,19 @@ export function prepararEditor() {
   $('ed-traslado').addEventListener('change', (ev) => {
     if (ev.target.checked) $('ed-candado').checked = true;
   });
+  $('ed-calendario').addEventListener('click', alCalendario);
   $('editor').addEventListener('close', () => { item = null; });
+}
+
+// 📅 con lo que está en el editor (aunque no se haya guardado).
+function alCalendario() {
+  if (!item) return;
+  const c = leerCambios();
+  const regla = c.regla || null;
+  const listo = agregarAlCalendario({
+    ...item, ...c, regla, rec: regla ? (item.rec || item.id) : null,
+  });
+  if (!listo) toast('Ponle fecha y hora primero.');
 }
 
 // categorias: las que ya existen, para sugerirlas.

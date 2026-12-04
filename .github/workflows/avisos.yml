@@ -1,0 +1,30 @@
+# Robot de avisos de Nofakebreak (robot/avisos.mjs).
+# Necesita los secretos FIREBASE_SA y VAPID_PRIVATE (los pone David en
+# GitHub → Settings → Secrets and variables → Actions).
+name: Avisos
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: America/Mexico_City
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: robot/package-lock.json
+      - run: npm ci
+        working-directory: robot
+      - run: node robot/avisos.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}

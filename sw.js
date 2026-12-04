@@ -49,6 +49,11 @@ const ARCHIVOS = [
   'js/registro/dia.js?v=4',
   'js/registro/vista.js?v=4',
   'js/registro/editor.js?v=4',
+  'js/calendario/ics.js?v=4',
+  'js/calendario/abrir.js?v=4',
+  'js/avisos/cuales.js?v=4',
+  'js/avisos/llave.js?v=4',
+  'js/avisos/suscribir.js?v=4',
   `${SDK}firebase-app.js`,
   `${SDK}firebase-auth.js`,
   `${SDK}firebase-firestore.js`,
@@ -109,3 +114,25 @@ function conLimite(promesa, ms) {
   const tope = new Promise((_, no) => setTimeout(no, ms));
   return Promise.race([promesa, tope]);
 }
+
+// Avisos (robot/avisos.mjs manda { titulo, cuerpo, id }).
+self.addEventListener('push', (ev) => {
+  let d = {};
+  try {
+    d = ev.data ? ev.data.json() : {};
+  } catch {
+    d = { titulo: ev.data?.text() };
+  }
+  ev.waitUntil(self.registration.showNotification(d.titulo || 'Nofakebreak', {
+    body: d.cuerpo || '', tag: d.id || 'nofakebreak',
+    icon: 'iconos/icono-180.png?v=4',
+  }));
+});
+
+self.addEventListener('notificationclick', (ev) => {
+  ev.notification.close();
+  ev.waitUntil(self.clients.matchAll({ type: 'window' }).then((ws) => {
+    const w = ws[0];
+    return w ? w.focus() : self.clients.openWindow('./');
+  }));
+});
