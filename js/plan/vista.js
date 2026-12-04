@@ -1,32 +1,33 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=10';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=10';
-import { toast } from '../ui/toast.js?v=10';
-import { ponerNube } from '../ui/nube.js?v=10';
-import * as estado from './estado.js?v=10';
+import { $, el } from '../util/dom.js?v=11';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=11';
+import { toast } from '../ui/toast.js?v=11';
+import { ponerNube } from '../ui/nube.js?v=11';
+import * as estado from './estado.js?v=11';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=10';
-import { crearFila } from './fila.js?v=10';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=10';
-import { activarLevantar } from './levantar.js?v=10';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=10';
+  SIN_CATEGORIA,
+} from './listas.js?v=11';
+import { crearFila } from './fila.js?v=11';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=11';
+import { activarLevantar } from './levantar.js?v=11';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=11';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
-  reordenar,
-} from './acciones.js?v=10';
-import { activarSoltar, soltando } from './soltar.js?v=10';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=10';
-import { duracionDe } from '../horario/proyeccion.js?v=10';
-import { prepararDias, pintarDias } from './dias.js?v=10';
-import { prepararEditor, abrirEditor } from './editor.js?v=10';
+  reordenar, ponerCategoria,
+} from './acciones.js?v=11';
+import { activarSoltar, soltando } from './soltar.js?v=11';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=11';
+import { duracionDe } from '../horario/proyeccion.js?v=11';
+import { prepararDias, pintarDias } from './dias.js?v=11';
+import { prepararEditor, abrirEditor } from './editor.js?v=11';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=10';
-import { conTiempo } from '../crono/tiempo.js?v=10';
-import { pedirEmpezar } from '../crono/vista.js?v=10';
-import { detener, moverRegistro } from '../crono/acciones.js?v=10';
+} from '../horario/vista.js?v=11';
+import { conTiempo } from '../crono/tiempo.js?v=11';
+import { pedirEmpezar } from '../crono/vista.js?v=11';
+import { detener, moverRegistro } from '../crono/acciones.js?v=11';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -233,9 +234,15 @@ function marcarArrastrables() {
 }
 
 // Soltar (compu): al backlog, a un día o en el horario a una hora.
-async function alSoltarItem({ id, a, fecha, hora, pos, desdeHorario }) {
+async function alSoltarItem({
+  id, a, fecha, hora, pos, categoria, desdeHorario,
+}) {
   const item = items.get(id);
   if (!item) return;
+  if (a === 'backlog') {
+    alBacklog(item, categoria, pos);
+    return;
+  }
   if (a === 'horario') {
     await soltarEnHorario(item, fecha, hora);
     return;
@@ -265,6 +272,33 @@ async function alSoltarItem({ id, a, fecha, hora, pos, desdeHorario }) {
   }
   const texto = destino ? `→ ${etiqueta(destino, hoyT)}` : '← Backlog';
   toast(`${item.nombre} ${texto}`, { accion: 'Deshacer', alAccion: deshacer });
+}
+
+// Al backlog. Si cayó en un grupo: toma esa categoría y ese lugar.
+function alBacklog(item, categoria, pos) {
+  const deshacer = [];
+  if (item.fecha) deshacer.push(mover(item, null));
+  const real = { ...item, fecha: null, virtual: false };
+  const actual = item.categoria?.trim() || SIN_CATEGORIA;
+  const cambia = !!categoria && categoria !== actual;
+  if (cambia) {
+    const nueva = categoria === SIN_CATEGORIA ? null : categoria;
+    deshacer.push(ponerCategoria(real, nueva));
+  }
+  if (categoria && pos !== undefined) {
+    const grupo = backlog(estado.leer()).filter((i) => i.id !== item.id
+      && (i.categoria?.trim() || SIN_CATEGORIA) === categoria);
+    const porId = new Map(grupo.map((i) => [i.id, i]));
+    for (const [id, orden] of nuevoOrden(real, grupo, pos, () => true)) {
+      reordenar(id === item.id ? real : porId.get(id), orden);
+    }
+  }
+  if (!deshacer.length) return;
+  const texto = item.fecha ? '← Backlog' : '→';
+  toast(`${item.nombre} ${texto}${cambia ? ` ${categoria}` : ''}`, {
+    accion: 'Deshacer',
+    alAccion: () => deshacer.forEach((fn) => fn?.()),
+  });
 }
 
 // Reordenar a mano (mouse o dedo). Solo las flotantes: las de hora se
@@ -320,6 +354,7 @@ function filasBacklog(lista, derecha) {
   for (const g of porCategoria(lista, estado.leer())) {
     hijos.push(el('li', {
       className: 'grupo', textContent: `${g.categoria} · ${g.items.length}`,
+      dataset: { categoria: g.categoria },
     }));
     for (const i of g.items) hijos.push(crearFila(i, { hoyT, derecha }));
   }

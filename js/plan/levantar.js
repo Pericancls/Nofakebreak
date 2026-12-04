@@ -3,7 +3,7 @@
 // dedo y se suelta igual que con el mouse (js/plan/soltar.js): en otro
 // lugar de la lista, en el backlog, en un día de la tira o en el
 // horario. Si se mueve antes de tiempo, es scroll o deslizar.
-import { levantar, sobre, soltarEn, cancelarArrastre } from './soltar.js?v=10';
+import { levantar, sobre, soltarEn, cancelarArrastre } from './soltar.js?v=11';
 
 const ESPERA = 400; // ms presionada antes de agarrarla
 const ARRANQUE = 8; // px: moverse antes = scroll o deslizar

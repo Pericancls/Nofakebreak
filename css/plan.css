@@ -92,12 +92,13 @@
 
 /* Reordenar: línea donde cae (mouse y dedo) */
 .fila.va-antes, .fila.va-despues { overflow: visible; }
-.fila.va-antes::before, .fila.va-despues::after {
+.grupo { position: relative; }
+.fila.va-antes::before, .va-despues::after {
   content: ""; position: absolute; left: 0; right: 0; height: 3px;
   border-radius: 2px; background: var(--acento); z-index: 2;
 }
 .fila.va-antes::before { top: -6px; }
-.fila.va-despues::after { bottom: -6px; }
+.va-despues::after { bottom: -6px; }
 /* Con el dedo: la copia que sigue al dedo (js/plan/levantar.js) */
 .fantasma {
   z-index: 50; pointer-events: none; list-style: none; opacity: .92;

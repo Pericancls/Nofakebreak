@@ -12,7 +12,7 @@ import {
   waitForPendingWrites,
   increment,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { auth, db } from './firebase.js?v=10';
+import { auth, db } from './firebase.js?v=11';
 
 const avisos = new Set();
 

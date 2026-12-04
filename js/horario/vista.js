@@ -1,11 +1,11 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
 // con la hora actual que avanza sola y se mantiene a la vista.
-import { $, el } from '../util/dom.js?v=10';
-import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=10';
-import { palomita } from '../plan/fila.js?v=10';
+import { $, el } from '../util/dom.js?v=11';
+import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=11';
+import { palomita } from '../plan/fila.js?v=11';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=10';
+} from '../ui/arrastrar.js?v=11';
 
 export const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo

@@ -4,7 +4,7 @@
 //   horario). Las hechas al final.
 // - Al reordenar a mano solo cuentan las "flotantes" (sin hora ni
 //   hechas): las de hora se acomodan solas.
-import { proyectar } from '../horario/proyeccion.js?v=10';
+import { proyectar } from '../horario/proyeccion.js?v=11';
 
 export const flotante = (i) => !i.hecha && !i.hora;
 
@@ -31,9 +31,11 @@ export function comoElDia(items, fecha, ahora = null) {
 // Meter `item` en la posición `pos` de `vista` (como se ve, sin él).
 // Regresa Map(id → orden) con lo que hay que guardar (casi siempre
 // solo él; si hay empate, se renumeran las flotantes del día).
-export function nuevoOrden(item, vista, pos) {
-  const antes = vista.slice(0, pos).filter(flotante);
-  const despues = vista.slice(pos).filter(flotante);
+// cuenta(i): cuáles cuentan (en el día, las flotantes; en un grupo
+// del backlog, todas).
+export function nuevoOrden(item, vista, pos, cuenta = flotante) {
+  const antes = vista.slice(0, pos).filter(cuenta);
+  const despues = vista.slice(pos).filter(cuenta);
   const a = antes.at(-1)?.orden ?? null;
   const d = despues[0]?.orden ?? null;
   let orden = null;

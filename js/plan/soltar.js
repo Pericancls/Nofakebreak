@@ -2,10 +2,10 @@
 // lugar de la lista), en un día de la tira o en el horario (a una
 // hora). Con mouse en la compu: HTML5 drag & drop (aquí). Con el dedo:
 // js/plan/levantar.js usa levantar / sobre / soltarEn.
-import { $, el } from '../util/dom.js?v=10';
-import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=10';
-import { PX } from '../horario/vista.js?v=10';
-import { lugarEnLista, marcarLugar } from './lugar.js?v=10';
+import { $, el } from '../util/dom.js?v=11';
+import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=11';
+import { PX } from '../horario/vista.js?v=11';
+import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=11';
 
 const TIPO = 'application/x-nofakebreak';
 const PASO = 5; // min
@@ -21,10 +21,11 @@ let largoDe = () => 0;
 export const soltando = () => !!arrastre;
 
 // opciones: dia() → fecha que se ve; largoDe(id) → min del bloque;
-// alSoltar({ id, a, fecha, hora, pos, desdeHorario }) con
+// alSoltar({ id, a, fecha, hora, pos, categoria, desdeHorario }) con
 // a = 'backlog' | 'dia' | 'horario' (hora 'HH:MM'; pos = lugar en la
-// lista del día, si se soltó sobre ella); terminado() al acabar (para
-// redibujar lo que llegó mientras).
+// lista del día o en su grupo del backlog; categoria = grupo del
+// backlog donde cayó); terminado() al acabar (para redibujar lo que
+// llegó mientras).
 export function activarSoltar(caja, op) {
   alTerminar = op.terminado;
   alSoltarCosa = op.alSoltar;
@@ -79,8 +80,8 @@ export function soltarEn(t, y, fecha) {
   if (!arrastre) return;
   const d = destino(t, y, fecha);
   const datos = { id: arrastre.id, desdeHorario: arrastre.desdeHorario };
-  const { a, hora, pos } = d ?? {};
-  if (d) alSoltarCosa({ ...datos, a, fecha: d.fecha, hora, pos });
+  const { a, hora, pos, categoria } = d ?? {};
+  if (d) alSoltarCosa({ ...datos, a, fecha: d.fecha, hora, pos, categoria });
   cancelarArrastre();
 }
 
@@ -92,8 +93,16 @@ function destino(t, y, fecha) {
     return v === 'backlog' ? { a: 'backlog', zona: chip }
       : { a: 'dia', fecha: v, zona: chip };
   }
-  if (t.closest?.('#lado')) return { a: 'backlog', zona: $('lado') };
-  if (fecha === 'backlog') return null;
+  // Al backlog: en la categoría y el lugar donde cae.
+  if (t.closest?.('#lado')) {
+    const lugar = lugarEnBacklog($('lista-lado'), y, arrastre.id);
+    return { a: 'backlog', zona: $('lado'), ...lugar };
+  }
+  if (fecha === 'backlog') {
+    if (!t.closest?.('#lista')) return null;
+    const lugar = lugarEnBacklog($('lista'), y, arrastre.id);
+    return { a: 'backlog', zona: $('lista'), ...lugar };
+  }
   if (t.closest?.('#horario-caja')) {
     const top = $('horario-dia').getBoundingClientRect().top;
     const min = INICIO + (y - top) / PX - arrastre.agarre;

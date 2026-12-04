@@ -1,8 +1,8 @@
 // Botones rápidos (bañarme, comida, ejercicio, descanso): un toque
 // crea la actividad de hoy y arranca el cronómetro. Se editan con ✎
 // (agregar, cambiar, borrar). Se guardan en v2/{uid}/rapidos/{id}.
-import { $, el } from '../util/dom.js?v=10';
-import { guardar, borrar, nuevoId } from '../nucleo/datos.js?v=10';
+import { $, el } from '../util/dom.js?v=11';
+import { guardar, borrar, nuevoId } from '../nucleo/datos.js?v=11';
 
 const COL = 'rapidos';
 
