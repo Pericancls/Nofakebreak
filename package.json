@@ -1,0 +1,13 @@
+{
+  "name": "nofakebreak",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore,auth --project demo-nofakebreak \"playwright test\"",
+    "version": "node herramientas/version.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "firebase-tools": "15.38.1"
+  }
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nofakebreak</title>
+<meta name="theme-color" content="#14181d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nofakebreak">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=1">
+<link rel="icon" href="iconos/icono.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=1">
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body>
+<header class="barra">
+  <h1>Nofakebreak</h1>
+  <span id="nube" class="nube" data-estado="cargando">…</span>
+</header>
+
+<main>
+  <section id="entrada" hidden>
+    <p>Entra con Google para guardar y sincronizar
+      entre iPhone, iPad y compu.</p>
+    <button id="btn-entrar" class="primario" type="button">
+      Entrar con Google</button>
+    <div id="msg-entrar" class="aviso" role="alert"></div>
+  </section>
+
+  <section id="app" hidden>
+    <p class="usuario">
+      <span id="correo"></span>
+      <button id="btn-salir" class="enlace" type="button">Salir</button>
+    </p>
+    <form id="form-nueva" class="nueva">
+      <input id="txt-nueva" placeholder="Nueva actividad"
+        autocomplete="off" enterkeyhint="done" required>
+      <button class="primario">Agregar</button>
+    </form>
+    <ul id="lista" class="lista"></ul>
+    <p id="vacio" class="tenue" hidden>Sin actividades.</p>
+  </section>
+</main>
+
+<footer class="pie">Nofakebreak <span id="version"></span></footer>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Reglas de Nofakebreak (v2). Pegar en la consola de Firebase:
+// Firestore Database → Reglas. Ver CLAUDE.md → "Reglas de Firestore".
+// IMPORTANTE: el bloque de la v1 (Temporizador) se queda como está;
+// esto se AGREGA dentro de `match /databases/{database}/documents`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo el dueño lee y escribe lo suyo.
+    // Gana el cambio más reciente: no se acepta un cambio con
+    // `actualizado` más viejo que el que ya está guardado.
+    // Nunca se eliminan documentos (borrado suave: borrado = true).
+    match /v2/{uid}/{ruta=**} {
+      function esDueno() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function horaValida() {
+        return request.resource.data.actualizado is int;
+      }
+
+      allow read: if esDueno();
+      allow create: if esDueno() && horaValida();
+      allow update: if esDueno() && horaValida()
+        && request.resource.data.actualizado
+          >= resource.data.get('actualizado', 0);
+      allow delete: if false;
+    }
+  }
+}
