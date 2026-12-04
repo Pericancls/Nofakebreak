@@ -1,0 +1,145 @@
+// Fase 3: horario del día, palomita en la lista, backlog por categoría
+// y la precarga del 4 dic.
+import { test, expect } from '@playwright/test';
+import {
+  abrir, agregar, fila, editar, guardarEditor, deslizar, elegirDia,
+  nombresEnServidor, IPHONE, COMPU,
+} from './ayuda.js';
+import { hoy, sumarDias } from '../js/util/fechas.js';
+
+const HOY = hoy();
+const MANANA = sumarDias(HOY, 1);
+
+const bloque = (page, nombre, tipo = '') => page.locator(
+  `#horario-bloques .bloque[data-nombre="${nombre}"]${tipo}`);
+
+async function ponerHora(page, nombre, hora, duracion) {
+  await editar(page, nombre);
+  await page.fill('#ed-hora', hora);
+  if (duracion) await page.fill('#ed-duracion', String(duracion));
+  await guardarEditor(page);
+}
+
+const verComo = (page, vista) => page.click(`#vistas [data-vista="${vista}"]`);
+
+test('horario: fijas a su hora, sin hora en los huecos, 🚗 y choque', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'hor1', errores, IPHONE);
+
+  // Mañana: lo sin hora empieza a las 6:00.
+  await elegirDia(page, MANANA);
+  await agregar(page, 'Junta');
+  await ponerHora(page, 'Junta', '06:30', 60);
+  await agregar(page, 'Correo');
+  await agregar(page, 'Cotizar');
+  await editar(page, 'Cotizar');
+  await page.fill('#ed-duracion', '20');
+  await guardarEditor(page);
+
+  await verComo(page, 'horario');
+  await expect(page.locator('#horario')).toBeVisible();
+  await expect(page.locator('#lista')).toBeHidden();
+  await expect(bloque(page, 'Junta').locator('.b-hora')).toHaveText('6:30–7:30');
+  // Correo (40 min) no cabe antes de la junta → después.
+  await expect(bloque(page, 'Correo').locator('.b-hora')).toHaveText('7:30–8:10');
+  await expect(bloque(page, 'Cotizar').locator('.b-hora')).toHaveText('8:10–8:30');
+
+  // Palomear desde el bloque.
+  await bloque(page, 'Junta').locator('.palomita').check();
+  await expect(bloque(page, 'Junta')).toHaveClass(/hecha/);
+
+  // Tocar el bloque abre el editor: 🚗 traslado.
+  await bloque(page, 'Cotizar').locator('.b-nombre').click();
+  await expect(page.locator('#editor')).toBeVisible();
+  await page.fill('#ed-hora', '12:00');
+  await page.check('#ed-traslado');
+  await expect(page.locator('#ed-candado')).toBeChecked();
+  await guardarEditor(page);
+  await expect(bloque(page, 'Cotizar', '[data-tipo="traslado"]')
+    .locator('.b-hora')).toHaveText('11:30–12:00');
+
+  // Algo a la misma hora que un 🔒 → choque en rojo.
+  await verComo(page, 'lista');
+  await agregar(page, 'Llamada');
+  await ponerHora(page, 'Llamada', '11:45', 10);
+  await verComo(page, 'horario');
+  await expect(bloque(page, 'Llamada')).toHaveClass(/choque/);
+
+  // Hoy: la línea de la hora actual (si estamos entre 6:00 y 24:00).
+  await elegirDia(page, HOY);
+  const h = new Date().getHours();
+  if (h >= 6) await expect(page.locator('#horario-ahora')).toBeVisible();
+
+  // La vista elegida se recuerda.
+  await page.reload();
+  await expect(page.locator('#horario')).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'Compu', 'hor2', errores, COMPU);
+
+  await agregar(page, 'Revisar planos');
+  const palomita = fila(page, 'Revisar planos').locator('.palomita');
+  await palomita.check();
+  await expect(fila(page, 'Revisar planos')).toHaveClass(/hecha/);
+  await palomita.uncheck();
+  await expect(fila(page, 'Revisar planos')).not.toHaveClass(/hecha/);
+
+  await elegirDia(page, 'backlog');
+  for (const [nombre, cat] of [['Anillos', 'Boda'], ['Escritorio Iván',
+    'PICUM – Clientes'], ['Suelta', ''], ['Confesarse', 'Boda']]) {
+    await agregar(page, nombre);
+    if (!cat) continue;
+    await editar(page, nombre);
+    await page.fill('#ed-categoria', cat);
+    await guardarEditor(page);
+  }
+  await expect(page.locator('#lista .grupo')).toHaveText([
+    'Boda · 2', 'PICUM – Clientes · 1', 'Sin categoría · 1',
+  ]);
+  // El editor sugiere las categorías que ya existen.
+  await editar(page, 'Suelta');
+  await expect(page.locator('#ed-categorias option')).toHaveCount(2);
+  await page.click('#ed-cancelar');
+
+  // En el backlog, → la pasa a hoy (y se quita del backlog).
+  await deslizar(page, 'Anillos', 150);
+  await expect(page.locator('#toast')).toContainText('Anillos → Hoy');
+  await expect(fila(page, 'Anillos')).toHaveCount(0);
+  await expect(page.locator('#lista .grupo').first()).toHaveText('Boda · 1');
+  await elegirDia(page, HOY);
+  await expect(fila(page, 'Anillos')).toHaveCount(1);
+  expect(errores).toEqual([]);
+});
+
+test('precarga del 4 dic: una sola vez, sin duplicar', async ({ browser }) => {
+  const errores = [];
+  const { page, uid } = await abrir(browser, 'iPhone', 'semilla', errores,
+    IPHONE, '/?emu&semilla');
+  await elegirDia(page, 'backlog');
+  await expect(page.locator('#lista .grupo')).toHaveText([
+    'Boda · 5', 'PICUM – Clientes · 5', 'PICUM – Ventas y negocio · 2',
+    'Casa · 3', 'Personal · 1',
+  ]);
+  const esperadas = 16 + (HOY <= '2026-12-04' ? 5 : 0);
+  await expect.poll(async () => (await nombresEnServidor(uid)).length)
+    .toBe(esperadas);
+
+  // Borrar una y recargar: no regresa ni se duplica nada.
+  await editar(page, 'Confesarse');
+  await page.click('#ed-borrar');
+  await expect.poll(async () => (await nombresEnServidor(uid)).length)
+    .toBe(esperadas - 1);
+  await page.reload();
+  await elegirDia(page, 'backlog');
+  await expect(page.locator('#lista .grupo').first()).toHaveText('Boda · 4');
+  await page.waitForTimeout(1500);
+  expect((await nombresEnServidor(uid)).length).toBe(esperadas - 1);
+  expect(errores).toEqual([]);
+});

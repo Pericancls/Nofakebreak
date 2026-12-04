@@ -24,7 +24,24 @@
   position: absolute; inset: 0; opacity: 0; width: 100%;
 }
 
-.titulo-dia { margin: 8px 0 4px; color: var(--tenue); font-weight: 500; }
+.cabeza-dia {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin: 8px 0 4px;
+}
+.titulo-dia { margin: 0; color: var(--tenue); font-weight: 500; }
+
+/* Lista | Horario */
+.vistas {
+  display: flex; flex: none; border: 1px solid var(--borde);
+  border-radius: 999px; overflow: hidden;
+}
+.vistas button {
+  background: var(--tarjeta); border: 0; padding: 5px 12px;
+  font-size: .85rem;
+}
+.vistas button[aria-pressed="true"] {
+  background: var(--acento); color: #08130e; font-weight: 600;
+}
 
 /* Agregar */
 .nueva { display: flex; gap: 8px; margin: 8px 0 12px; }
@@ -60,6 +77,14 @@
 .meta { color: var(--tenue); font-size: .8rem; margin-top: 4px; }
 .palomita { width: 22px; height: 22px; flex: none; accent-color: var(--acento); }
 .fila.hecha .nombre { text-decoration: line-through; color: var(--tenue); }
+.fila.hecha .frente { opacity: .6; }
+
+/* Encabezado de categoría (backlog) */
+.grupo {
+  color: var(--tenue); font-size: .8rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 6px;
+}
+.grupo:first-child { margin-top: 4px; }
 
 /* Fondo que se ve al deslizar */
 .fondo {

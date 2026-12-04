@@ -68,3 +68,16 @@ test('backlog y atrasadas', () => {
   expect(nombres(backlog(d))).toEqual(['Sin fecha']);
   expect(nombres(atrasadas(d, HOY))).toEqual(['Ayer']);
 });
+
+test('backlog por categoría: orden fijo aunque se muevan', async () => {
+  const { porCategoria } = await import('../../js/plan/listas.js');
+  const d = datos([
+    { id: 'a', nombre: 'Anillos', categoria: 'Boda', creado: 1, fecha: HOY },
+    { id: 'b', nombre: 'Iván', categoria: 'PICUM', creado: 2 },
+    { id: 'c', nombre: 'Suelta', creado: 3 },
+    { id: 'd', nombre: 'Confesarse', categoria: 'Boda', creado: 4 },
+  ]);
+  const enBacklog = d.actividades.filter((a) => !a.fecha);
+  expect(porCategoria(enBacklog, d).map((g) => g.categoria))
+    .toEqual(['Boda', 'PICUM', 'Sin categoría']);
+});

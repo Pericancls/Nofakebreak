@@ -1,5 +1,5 @@
 // Datos del plan en memoria, al día con Firestore.
-import { escuchar } from '../nucleo/datos.js?v=2';
+import { escuchar } from '../nucleo/datos.js?v=3';
 
 const datos = { actividades: [], plantillas: new Map() };
 const estados = {};

@@ -31,7 +31,8 @@ function cuentaUnica(sub, testInfo) {
 
 // Abre la app en un "dispositivo" nuevo y entra como `sub`.
 // Dos "dispositivos" con el mismo `sub` son la misma cuenta.
-export async function abrir(browser, nombre, sub, errores, viewport) {
+export async function abrir(browser, nombre, sub, errores, viewport,
+  ruta = '/?emu') {
   sub = cuentaUnica(sub, test.info());
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
@@ -40,7 +41,7 @@ export async function abrir(browser, nombre, sub, errores, viewport) {
     errores.push(`${nombre}: ${m.text()}`);
   });
   page.on('pageerror', (e) => errores.push(`${nombre}: ${e.message}`));
-  await page.goto('/?emu');
+  await page.goto(ruta);
   await expect(page.locator('#entrada')).toBeVisible();
   await expect(page.locator('#version')).toHaveText(`v${VERSION}`);
   const uid = await page.evaluate(entrarComoPrueba, { v: VERSION, sub, SDK });
@@ -118,7 +119,7 @@ export async function deslizar(page, nombre, dx) {
 export const elegirDia = (page, valor) =>
   page.click(`#dias [data-valor="${valor}"]`);
 
-export const nombres = (page) => page.locator('#lista li')
+export const nombres = (page) => page.locator('#lista li.fila')
   .evaluateAll((lis) => lis.map((li) => li.dataset.nombre));
 
 // Lo que de verdad hay en el servidor (salta las reglas: "owner").

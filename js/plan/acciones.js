@@ -1,8 +1,8 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=2';
-import { hoy, sumarDias } from '../util/fechas.js?v=2';
-import { CAMPOS_PLANTILLA } from './listas.js?v=2';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=3';
+import { hoy, sumarDias } from '../util/fechas.js?v=3';
+import { CAMPOS_PLANTILLA } from './listas.js?v=3';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -37,8 +37,10 @@ function cambioDeFecha(item, fecha) {
   return { fecha, movidas: item.virtual ? 1 : sumar(1) };
 }
 
-// Deslizar a la derecha: mañana (o un día después si ya es futura).
+// Deslizar a la derecha: del backlog → hoy; si no, mañana
+// (o un día después si ya es futura).
 export function destinoDerecha(item, hoyT = hoy()) {
+  if (!item.fecha) return hoyT;
   const base = item.fecha && item.fecha > hoyT ? item.fecha : hoyT;
   return sumarDias(base, 1);
 }
@@ -84,7 +86,7 @@ function distintos(antes, campos) {
 
 const vacio = (o) => Object.keys(o).length === 0;
 
-// c = { nombre, rapida, hora, duracion, pasos, fecha, regla, hecha }
+// c = { ...CAMPOS_PLANTILLA, fecha, regla, hecha }
 export function guardarEdicion(item, c, hoyT = hoy()) {
   const plantilla = elegir(c, CAMPOS_PLANTILLA);
   const propio = {};

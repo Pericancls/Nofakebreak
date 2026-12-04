@@ -10,13 +10,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=2">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=2">
-<link rel="icon" href="iconos/icono.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=2">
-<link rel="stylesheet" href="css/plan.css?v=2">
-<link rel="stylesheet" href="css/editor.css?v=2">
-<script type="module" src="js/main.js?v=2"></script>
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=3">
+<link rel="icon" href="iconos/icono.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/plan.css?v=3">
+<link rel="stylesheet" href="css/editor.css?v=3">
+<link rel="stylesheet" href="css/horario.css?v=3">
+<script type="module" src="js/main.js?v=3"></script>
 </head>
 <body>
 <header class="barra">
@@ -43,7 +44,13 @@
       </label>
     </nav>
 
-    <h2 id="titulo-dia" class="titulo-dia"></h2>
+    <div class="cabeza-dia">
+      <h2 id="titulo-dia" class="titulo-dia"></h2>
+      <div id="vistas" class="vistas" role="group" aria-label="Ver como">
+        <button type="button" data-vista="lista">Lista</button>
+        <button type="button" data-vista="horario">Horario</button>
+      </div>
+    </div>
 
     <form id="form-nueva" class="nueva">
       <button id="btn-rapida" class="rapida-toggle" type="button"
@@ -59,8 +66,21 @@
     </details>
 
     <ul id="lista" class="lista"></ul>
+
+    <!-- Horario del día (js/horario/) -->
+    <section id="horario" class="horario" hidden>
+      <div id="horario-caja" class="horario-caja">
+        <div id="horario-dia" class="horario-dia">
+          <div id="horario-horas"></div>
+          <div id="horario-bloques" class="horario-bloques"></div>
+          <div id="horario-ahora" class="horario-ahora" hidden></div>
+        </div>
+      </div>
+      <p id="horario-fuera" class="aviso" hidden></p>
+    </section>
+
     <p id="vacio" class="tenue vacio" hidden>Nada aquí todavía.</p>
-    <p class="tenue ayuda">Desliza → mañana · ← backlog ·
+    <p id="ayuda" class="tenue ayuda">Desliza → mañana · ← backlog ·
       toca para editar</p>
   </section>
 </main>
@@ -70,11 +90,18 @@
   <form id="ed-form">
     <input id="ed-nombre" class="ed-nombre" placeholder="Nombre"
       autocomplete="off" required aria-label="Nombre">
+    <input id="ed-categoria" class="ed-categoria" list="ed-categorias"
+      placeholder="Categoría (ej. PICUM – Clientes)" autocomplete="off"
+      aria-label="Categoría">
+    <datalist id="ed-categorias"></datalist>
 
     <div class="ed-switches">
       <label><input type="checkbox" id="ed-rapida">
         ⚡ Tarea rápida</label>
       <label><input type="checkbox" id="ed-hecha"> ✓ Hecha</label>
+      <label><input type="checkbox" id="ed-candado"> 🔒 Candado</label>
+      <label><input type="checkbox" id="ed-traslado">
+        🚗 Traslado (30 min antes)</label>
     </div>
 
     <fieldset>
@@ -133,7 +160,8 @@
         </select>
       </div>
       <p id="ed-nota-rec" class="tenue nota" hidden>Nombre, hora,
-        duración y pasos cambian en todas las repeticiones.</p>
+        duración, pasos, categoría, 🔒 y 🚗 cambian en todas las
+        repeticiones.</p>
     </fieldset>
 
     <fieldset>

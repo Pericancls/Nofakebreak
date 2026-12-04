@@ -1,0 +1,45 @@
+/* Horario del día (js/horario/). 1 min = 1.2 px (ver vista.js). */
+.horario-caja {
+  height: calc(100dvh - 250px); min-height: 320px; overflow-y: auto;
+  border: 1px solid var(--borde); border-radius: 12px;
+  background: var(--tarjeta); -webkit-overflow-scrolling: touch;
+}
+.horario-dia { position: relative; margin: 8px 0; }
+.hora {
+  position: absolute; left: 0; right: 0; height: 0;
+  border-top: 1px solid var(--borde); color: var(--tenue);
+  font-size: .7rem; padding-left: 6px;
+}
+.horario-bloques { position: absolute; inset: 0 6px 0 48px; }
+
+.bloque {
+  position: absolute; overflow: hidden; border-radius: 8px;
+  background: #24493b; border-left: 4px solid var(--acento);
+  padding: 4px 8px; display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: 2px 8px; cursor: pointer; font-size: .9rem; line-height: 1.25;
+}
+.bloque.fijo { background: #263b52; border-left-color: #6aa7e8; }
+.bloque.traslado {
+  background: #4a2626; border-left-color: var(--rojo);
+  color: #f2c6c3;
+}
+.bloque.hecha { opacity: .5; }
+.bloque.hecha .b-nombre { text-decoration: line-through; }
+.bloque.choque { outline: 2px solid var(--rojo); outline-offset: -2px; }
+.bloque .palomita { width: 18px; height: 18px; margin: 0; }
+.b-nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.b-hora { width: 100%; color: var(--tenue); font-size: .75rem; }
+.bloque.corto { flex-wrap: nowrap; align-items: center; }
+.bloque.corto .b-nombre {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bloque.corto .b-hora { width: auto; flex: none; }
+
+.horario-ahora {
+  position: absolute; left: 40px; right: 0; height: 2px;
+  background: var(--rojo); pointer-events: none; z-index: 2;
+}
+.horario-ahora::before {
+  content: ""; position: absolute; left: -5px; top: -4px;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--rojo);
+}

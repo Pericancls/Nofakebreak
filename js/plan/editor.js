@@ -1,10 +1,11 @@
 // Editor de una actividad (hoja que sube desde abajo).
 // Los cambios se guardan solo al tocar "Guardar".
-import { $, el } from '../util/dom.js?v=2';
-import { sumarDias } from '../util/fechas.js?v=2';
-import { toast } from '../ui/toast.js?v=2';
-import { reglaDesde } from './reglas.js?v=2';
-import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=2';
+import { $, el } from '../util/dom.js?v=3';
+import { sumarDias } from '../util/fechas.js?v=3';
+import { toast } from '../ui/toast.js?v=3';
+import { reglaDesde } from './reglas.js?v=3';
+import { conCandado } from '../horario/proyeccion.js?v=3';
+import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=3';
 
 let item = null; // lo que se está editando
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)
@@ -26,13 +27,23 @@ export function prepararEditor() {
   $('ed-pasos').addEventListener('keydown', enterEnPaso);
   $('ed-borrar').addEventListener('click', () => borrar(borrarItem));
   $('ed-borrar-serie').addEventListener('click', () => borrar(borrarSerie));
+  // 🚗 siempre lleva 🔒.
+  $('ed-traslado').addEventListener('change', (ev) => {
+    if (ev.target.checked) $('ed-candado').checked = true;
+  });
   $('editor').addEventListener('close', () => { item = null; });
 }
 
-export function abrirEditor(it, hoyActual) {
+// categorias: las que ya existen, para sugerirlas.
+export function abrirEditor(it, hoyActual, categorias = []) {
   item = it;
   hoyT = hoyActual;
   $('ed-nombre').value = it.nombre ?? '';
+  $('ed-categoria').value = it.categoria ?? '';
+  $('ed-categorias').replaceChildren(
+    ...categorias.map((c) => el('option', { value: c })));
+  $('ed-candado').checked = conCandado(it);
+  $('ed-traslado').checked = !!it.traslado;
   $('ed-rapida').checked = !!it.rapida;
   $('ed-hecha').checked = !!it.hecha;
   $('ed-hora').value = it.hora ?? '';
@@ -143,8 +154,16 @@ function leerCambios() {
   const pasos = [...$('ed-pasos').querySelectorAll('.ed-paso')]
     .map((i) => i.value.trim()).filter(Boolean);
   const duracion = parseInt($('ed-duracion').value, 10);
+  const nombre = $('ed-nombre').value.trim();
+  const traslado = $('ed-traslado').checked;
+  // 🔒 se guarda solo si no es lo de siempre (null = automático).
+  const candado = $('ed-candado').checked;
+  const auto = conCandado({ nombre, traslado });
   return {
-    nombre: $('ed-nombre').value.trim(),
+    nombre,
+    categoria: $('ed-categoria').value.trim() || null,
+    candado: candado === auto ? null : candado,
+    traslado,
     rapida: $('ed-rapida').checked,
     hecha: $('ed-hecha').checked,
     hora: $('ed-hora').value || null,

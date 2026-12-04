@@ -44,6 +44,11 @@ js/plan/              fase 2 Planear:
   reglas.js listas.js   lógica pura (se prueba en Node)
   acciones.js estado.js datos del plan (escriben/leen vía nucleo)
   vista.js dias.js fila.js deslizar.js editor.js   pantalla
+js/horario/           fase 3 Horario del día:
+  proyeccion.js         lógica pura (dónde cae cada bloque)
+  vista.js              pantalla (bloques, línea de "ahora")
+js/semillas/          precargas de una sola vez (ids fijos, no
+                      duplican ni reviven lo borrado)
 tests/                Playwright; tests/unidad/ = lógica pura
 herramientas/         probar, versión, íconos, capturas
 ```
@@ -53,10 +58,17 @@ la misma división: lógica pura / datos / pantalla.
 ## Datos (Firestore `v2/{uid}/…`)
 - `actividades/{id}`: nombre, fecha (`AAAA-MM-DD` o null = backlog),
   rapida, hora, duracion (min), pasos [texto], hecha, hechaEn,
-  movidas (contador, para medir), orden, creado.
-- `recurrentes/{id}`: plantilla 🔁 (nombre, rapida, hora, duracion,
-  pasos, regla, desde). Sus días son "virtuales" hasta que se tocan;
+  categoria (texto), candado (null = automático: sí si es traslado
+  o dice "traslado"), traslado (30 min antes), movidas (contador,
+  para medir), orden, creado.
+- `recurrentes/{id}`: plantilla 🔁 (los `CAMPOS_PLANTILLA` de
+  `js/plan/listas.js` + regla, desde). Sus días son "virtuales" hasta que se tocan;
   entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.
+
+## Horario (fase 3)
+Día visible 6:00–24:00 (David lo pidió así; el plan decía 5:00).
+Sin duración = 40 min (⚡ = 15). Solo para acomodar: no se guarda.
+Constantes en `js/horario/proyeccion.js`.
 
 ## Pruebas (obligatorias antes de publicar)
 ```

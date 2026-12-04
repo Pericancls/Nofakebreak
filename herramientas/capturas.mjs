@@ -14,7 +14,7 @@ const servidor = spawn(process.execPath, ['tests/servidor.mjs']);
 await new Promise((ok) => setTimeout(ok, 800));
 
 async function entrar(page) {
-  await page.goto('http://localhost:5173/?emu');
+  await page.goto('http://localhost:5173/?emu&semilla');
   await page.waitForSelector('#entrada:not([hidden])');
   await page.evaluate(async (v) => {
     const { auth } = await import(`/js/nucleo/firebase.js?v=${v}`);
@@ -66,6 +66,16 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   await page.mouse.move(caja.x + 160, caja.y + 20);
   await page.screenshot({ path: `${SALIDA}/${nombre}-deslizar.png` });
   await page.mouse.up();
+  await page.waitForTimeout(600);
+  // Horario de hoy y backlog por categoría.
+  await page.click('#vistas [data-vista="horario"]');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-horario.png` });
+  await page.click('#dias [data-valor="backlog"]');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-backlog.png` });
+  await page.click(`#dias [data-valor="${hoy()}"]`);
+  await page.click('#vistas [data-vista="lista"]');
 }
 await navegador.close();
 servidor.kill();

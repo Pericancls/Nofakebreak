@@ -3,7 +3,7 @@
 //   { tipo: 'semana', dias: [1, 3, 5] }   días de la semana (0 = dom)
 //   { tipo: 'mes', dia: 15 }               día del mes (31 → último)
 //   { tipo: 'nesimo', n: 1, dia: 1 }       1er lunes; n = -1 → último
-import { aFecha, diasDelMes, DIAS, DIAS_LARGOS } from '../util/fechas.js?v=2';
+import { aFecha, diasDelMes, DIAS, DIAS_LARGOS } from '../util/fechas.js?v=3';
 
 export function cumple(regla, t) {
   if (!regla) return false;

@@ -6,11 +6,14 @@
 // - Repetición 🔁: una plantilla en `recurrentes` + su regla. Sus días
 //   se muestran "virtuales" (sin documento) hasta que se tocan; al
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
-//   { rec, instancia }. Nombre, hora, duración y pasos salen siempre
-//   de la plantilla.
-import { cumple } from './reglas.js?v=2';
+//   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
+//   plantilla.
+import { cumple } from './reglas.js?v=3';
 
-export const CAMPOS_PLANTILLA = ['nombre', 'rapida', 'hora', 'duracion', 'pasos'];
+export const CAMPOS_PLANTILLA = [
+  'nombre', 'rapida', 'hora', 'duracion', 'pasos',
+  'categoria', 'candado', 'traslado',
+];
 
 export const idInstancia = (rec, fecha) => `${rec}_${fecha}`;
 
@@ -79,3 +82,38 @@ export function atrasadas(datos, hoyT) {
 }
 
 export const pendientes = (items) => items.filter((i) => !i.hecha).length;
+
+export const SIN_CATEGORIA = 'Sin categoría';
+
+// Grupos [{ categoria, items }]. Orden fijo: cuándo se creó la primera
+// actividad de esa categoría (aunque ya no esté aquí); "Sin categoría"
+// al final.
+const catDe = (i) => i.categoria?.trim() || SIN_CATEGORIA;
+
+export function porCategoria(items, datos) {
+  const primera = new Map();
+  for (const a of [...items, ...vivas(datos)]) {
+    const c = catDe(a);
+    const t = a.creado ?? a.orden ?? 0;
+    if (!primera.has(c) || t < primera.get(c)) primera.set(c, t);
+  }
+  const grupos = new Map();
+  for (const i of items) {
+    const c = catDe(i);
+    if (!grupos.has(c)) grupos.set(c, []);
+    grupos.get(c).push(i);
+  }
+  const sin = (g) => g.categoria === SIN_CATEGORIA;
+  return [...grupos]
+    .map(([categoria, lista]) => ({ categoria, items: lista }))
+    .sort((a, b) => sin(a) - sin(b)
+      || primera.get(a.categoria) - primera.get(b.categoria));
+}
+
+// Todas las categorías usadas (para sugerirlas en el editor).
+export function categorias(datos) {
+  const todas = [...vivas(datos), ...datos.plantillas.values()]
+    .filter((a) => !a.borrado)
+    .map((a) => a.categoria?.trim()).filter(Boolean);
+  return [...new Set(todas)].sort((a, b) => a.localeCompare(b, 'es'));
+}

@@ -1,21 +1,30 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
-import { $ } from '../util/dom.js?v=2';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=2';
-import { toast } from '../ui/toast.js?v=2';
-import { ponerNube } from '../ui/nube.js?v=2';
-import * as estado from './estado.js?v=2';
-import { delDia, backlog, atrasadas, pendientes } from './listas.js?v=2';
-import { crearFila } from './fila.js?v=2';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=2';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=2';
-import { prepararDias, pintarDias } from './dias.js?v=2';
-import { prepararEditor, abrirEditor } from './editor.js?v=2';
+// Un día se ve como Lista o como Horario (js/horario/).
+import { $, el } from '../util/dom.js?v=3';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=3';
+import { toast } from '../ui/toast.js?v=3';
+import { ponerNube } from '../ui/nube.js?v=3';
+import * as estado from './estado.js?v=3';
+import {
+  delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
+} from './listas.js?v=3';
+import { crearFila } from './fila.js?v=3';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=3';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=3';
+import { prepararDias, pintarDias } from './dias.js?v=3';
+import { prepararEditor, abrirEditor } from './editor.js?v=3';
+import {
+  prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
+} from '../horario/vista.js?v=3';
+
+const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
 let items = new Map(); // id → lo que se ve ahora
 let falta = false; // llegó un cambio mientras se deslizaba
 let rapida = false; // ⚡ prendido en "agregar"
+let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
 
 export function prepararPlan() {
   $('form-nueva').addEventListener('submit', agregar);
@@ -26,6 +35,12 @@ export function prepararPlan() {
   }
   prepararDias(elegir);
   prepararEditor();
+  prepararHorario({ alPalomear: palomear, alAbrir: abrir });
+  alAvanzar(pintarSoloHorario);
+  $('vistas').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-vista]');
+    if (b) ponerVista(b.dataset.vista);
+  });
   estado.alCambiar((_, nube) => {
     ponerNube(nube);
     pintar();
@@ -45,6 +60,13 @@ export function abrirPlan() {
 function elegir(valor) {
   sel = valor;
   pintar();
+  if (vista === 'horario') enfocarAhora();
+}
+
+// Cada rato con el horario de hoy abierto (lo sin hora empieza "ahora").
+function pintarSoloHorario() {
+  if (deslizando() || sel !== hoyT) return;
+  pintarHorario(delDia(sel, estado.leer(), hoyT), { fecha: sel, hoyT });
 }
 
 function revisarDia() {
@@ -65,8 +87,10 @@ function pintar() {
   }
   falta = false;
   const datos = estado.leer();
-  const lista = sel === 'backlog' ? backlog(datos) : delDia(sel, datos, hoyT);
-  const atr = sel === hoyT ? atrasadas(datos, hoyT) : [];
+  const enBacklog = sel === 'backlog';
+  const lista = enBacklog ? backlog(datos) : delDia(sel, datos, hoyT);
+  const conHorario = !enBacklog && vista === 'horario';
+  const atr = sel === hoyT && !conHorario ? atrasadas(datos, hoyT) : [];
   items = new Map([...lista, ...atr].map((i) => [i.id, i]));
 
   pintarDias({
@@ -74,18 +98,53 @@ function pintar() {
     conteo: (v) => (v === 'backlog' ? backlog(datos).length
       : pendientes(delDia(v, datos, hoyT))),
   });
-  $('titulo-dia').textContent = sel === 'backlog' ? 'Backlog · sin fecha'
+  $('titulo-dia').textContent = enBacklog ? 'Backlog · sin fecha'
     : `${etiqueta(sel, hoyT)} · ${titulo(sel)}`;
-  $('txt-nueva').placeholder = sel === 'backlog'
+  $('txt-nueva').placeholder = enBacklog
     ? 'Agregar al backlog' : `Agregar a ${etiqueta(sel, hoyT).toLowerCase()}`;
+  $('vistas').hidden = enBacklog;
+  for (const b of $('vistas').querySelectorAll('[data-vista]')) {
+    b.ariaPressed = String(b.dataset.vista === vista);
+  }
 
-  $('lista').replaceChildren(...lista.map((i) => crearFila(i, { hoyT })));
+  $('horario').hidden = !conHorario;
+  $('lista').hidden = conHorario;
+  $('ayuda').hidden = conHorario;
+  if (conHorario) pintarHorario(lista, { fecha: sel, hoyT });
+  else pintarLista(lista, enBacklog);
   $('vacio').hidden = lista.length > 0;
   $('atrasadas').hidden = atr.length === 0;
   $('n-atrasadas').textContent = String(atr.length);
   $('lista-atrasadas').replaceChildren(
     ...atr.map((i) => crearFila(i, { hoyT, conFecha: true })));
 }
+
+function pintarLista(lista, enBacklog) {
+  if (!enBacklog) {
+    $('lista').replaceChildren(...lista.map((i) => crearFila(i, { hoyT })));
+    return;
+  }
+  // Backlog agrupado por categoría; → lo pasa a hoy.
+  const hijos = [];
+  for (const g of porCategoria(lista, estado.leer())) {
+    hijos.push(el('li', {
+      className: 'grupo', textContent: `${g.categoria} · ${g.items.length}`,
+    }));
+    for (const i of g.items) {
+      hijos.push(crearFila(i, { hoyT, derecha: 'Hoy →' }));
+    }
+  }
+  $('lista').replaceChildren(...hijos);
+}
+
+function ponerVista(v) {
+  vista = v;
+  localStorage.setItem(GUARDADA, v);
+  pintar();
+  if (v === 'horario') enfocarAhora();
+}
+
+const abrir = (item) => abrirEditor(item, hoyT, categorias(estado.leer()));
 
 function ponerRapida(valor) {
   rapida = valor;
@@ -110,7 +169,7 @@ function alClic(ev) {
     palomear(item);
     return;
   }
-  if (!recienDeslizado()) abrirEditor(item, hoyT);
+  if (!recienDeslizado()) abrir(item);
 }
 
 // En el backlog no se puede deslizar a la izquierda.
