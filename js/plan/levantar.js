@@ -3,12 +3,12 @@
 // dedo y se suelta igual que con el mouse (js/plan/soltar.js): en otro
 // lugar de la lista, en el backlog, en un día de la tira o en el
 // horario. Si se mueve antes de tiempo, es scroll o deslizar.
-import { levantar, sobre, soltarEn, cancelarArrastre } from './soltar.js?v=11';
+import {
+  levantar, sobre, soltarEn, cancelarArrastre, seguir,
+} from './soltar.js?v=12';
 
 const ESPERA = 400; // ms presionada antes de agarrarla
 const ARRANQUE = 8; // px: moverse antes = scroll o deslizar
-const BORDE = 48; // px: cerca del borde, la lista o el horario se recorren
-const PASO = 10; // px por cuadro al recorrer
 
 const SELECTOR = '#lista .fila, #lista-lado .fila, #lista-atrasadas .fila,'
   + ' #horario-bloques .bloque:not(.arrastrable):not(.traslado)';
@@ -58,7 +58,6 @@ function agarrar() {
   navigator.vibrate?.(15);
   levantar(cosa, activo.y);
   activo.copia = copiar(cosa);
-  activo.cuadro = requestAnimationFrame(recorrer);
 }
 
 // Copia que sigue al dedo (fuera de las cajas con scroll: no se corta).
@@ -90,6 +89,10 @@ function mover(ev) {
   const dy = activo.py - activo.y;
   activo.copia.style.transform = `translate(${dx}px, ${dy}px)`;
   sobre(debajo(), activo.py, dia());
+  // Cerca de la orilla se recorre (soltar.js); luego vuelve a marcar.
+  seguir(activo.px, activo.py, () => {
+    if (activo?.listo) sobre(debajo(), activo.py, dia());
+  });
 }
 
 // Lo que está bajo el dedo (sin contar la copia ni lo agarrado).
@@ -100,27 +103,9 @@ function debajo() {
     ?? document.body;
 }
 
-// Con el dedo cerca del borde, recorre el horario, el backlog o la
-// página (para poder soltar a una hora que no se ve).
-function recorrer() {
-  if (!activo?.listo) return;
-  const { py } = activo;
-  const caja = debajo().closest('#horario-caja, #lado');
-  const r = caja ? caja.getBoundingClientRect()
-    : { top: 0, bottom: innerHeight };
-  const paso = py < r.top + BORDE ? -PASO : py > r.bottom - BORDE ? PASO : 0;
-  if (paso) {
-    if (caja) caja.scrollTop += paso;
-    else scrollBy(0, paso);
-    sobre(debajo(), py, dia());
-  }
-  activo.cuadro = requestAnimationFrame(recorrer);
-}
-
 function terminar() {
   if (!activo) return;
   clearTimeout(activo.espera);
-  cancelAnimationFrame(activo.cuadro);
   activo.copia?.remove();
   activo = null;
 }

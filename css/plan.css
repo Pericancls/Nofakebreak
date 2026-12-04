@@ -147,6 +147,9 @@
   #planear.dos {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 24px; align-items: start;
+    /* La última fila absorbe lo alto del backlog y del horario (si no,
+       se abren huecos entre las piezas del día). */
+    grid-template-rows: repeat(19, auto) 1fr;
   }
   #planear.dos > * { grid-column: 1; }
   #planear.dos > #horario {
@@ -170,9 +173,9 @@
 }
 #planear.tres > * { grid-column: 2; }
 #planear.tres > #horario { grid-column: 3; }
+/* Sin barra propia: crece con la página. */
 #planear.tres > #lado {
-  grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 8px;
-  max-height: calc(100dvh - 24px); overflow-y: auto;
+  grid-column: 1; grid-row: 1 / span 20; align-self: stretch;
   border-right: 1px solid var(--borde); padding-right: 12px;
 }
 #planear.tres #dias [data-valor="backlog"] { display: none; }

@@ -56,6 +56,9 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-plan.png` });
+  await page.screenshot({
+    path: `${SALIDA}/${nombre}-plan-completa.png`, fullPage: true,
+  });
   await page.click('#lista .fila:first-child .frente');
   await page.click('#ed-agregar-paso');
   await page.keyboard.type('Abrir plano');

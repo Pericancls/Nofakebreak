@@ -4,13 +4,13 @@
 // copia como archivo (v2/{uid}/historial/{fecha}): se ve en el
 // Registro, no cuenta en métricas. Al terminar se anota en
 // v2/{uid}/importacion/v1 y ya no vuelve a salir.
-import { $, el } from '../util/dom.js?v=11';
-import { hoy } from '../util/fechas.js?v=11';
-import { guardar } from '../nucleo/datos.js?v=11';
-import { leerV1, leerDoc } from '../nucleo/v1.js?v=11';
-import { toast } from '../ui/toast.js?v=11';
-import * as estado from '../plan/estado.js?v=11';
-import { historialV1, pendientesV1, yaEsta } from './v1.js?v=11';
+import { $, el } from '../util/dom.js?v=12';
+import { hoy } from '../util/fechas.js?v=12';
+import { guardar } from '../nucleo/datos.js?v=12';
+import { leerV1, leerDoc } from '../nucleo/v1.js?v=12';
+import { toast } from '../ui/toast.js?v=12';
+import * as estado from '../plan/estado.js?v=12';
+import { historialV1, pendientesV1, yaEsta } from './v1.js?v=12';
 
 let revisado = false;
 let lista = [];

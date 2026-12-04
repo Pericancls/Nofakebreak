@@ -227,7 +227,10 @@ test('compu: arrastrar entre backlog, día y horario', async ({ browser }) => {
   await expect(page.locator('#duracion')).toBeHidden();
 
   // Horario → backlog.
-  await bloque.dragTo(page.locator('#lado'));
+  // (arriba del backlog: ahora crece con la página)
+  await bloque.dragTo(page.locator('#lado'), {
+    targetPosition: { x: 60, y: 20 },
+  });
   await expect(page.locator(
     '#lista-lado li[data-nombre="Revisar planos"]')).toHaveCount(1);
   await expect(fila(page, 'Revisar planos')).toHaveCount(0);

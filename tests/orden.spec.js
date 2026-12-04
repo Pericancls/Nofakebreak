@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, esperarNube, nombres,
-  IPHONE, COMPU, IPAD,
+  IPHONE, COMPU, IPAD, VERSION,
 } from './ayuda.js';
 
 async function conHora(page, nombre, hora) {
@@ -188,5 +188,47 @@ test('iPhone: en el backlog, presionar y llevar a otra categoría', async ({
   await page.mouse.up();
   await expect.poll(() => grupos(page, '#lista')).toEqual(['Compras · 2']);
   await expect.poll(() => nombres(page)).toEqual(['Lija', 'Clavos']);
+  expect(errores).toEqual([]);
+});
+
+test('compu: backlog largo sin barra propia; arrastrar recorre la página', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'Compu', 'ord6', errores, COMPU);
+  // Backlog largo: Arriba (3), Medio (20) y Abajo (1).
+  await page.evaluate(async (v) => {
+    const { guardar } = await import(`/js/nucleo/datos.js?v=${v}`);
+    const una = (id, categoria, n) => guardar('actividades', id, {
+      nombre: id, fecha: null, hecha: false, categoria, pasos: [],
+      movidas: 0, creado: n, orden: n,
+    });
+    for (let i = 1; i <= 3; i++) una(`A${i}`, 'Arriba', i);
+    for (let i = 1; i <= 20; i++) una(`M${i}`, 'Medio', 10 + i);
+    una('Z', 'Abajo', 100);
+  }, VERSION);
+  await expect.poll(() => grupos(page, '#lista-lado'))
+    .toEqual(['Arriba · 3', 'Medio · 20', 'Abajo · 1']);
+  // El backlog no tiene barra propia: crece con la página.
+  const lado = page.locator('#lado');
+  expect(await lado.evaluate((l) => l.scrollHeight - l.clientHeight)).toBe(0);
+  await esperarNube(page, 'ok');
+
+  // Z (hasta abajo) se arrastra hacia arriba: la página se recorre sola.
+  const z = page.locator('#lista-lado li[data-nombre="Z"]');
+  await z.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  const caja = await z.boundingBox();
+  await page.mouse.move(caja.x + 60, caja.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 60, caja.y + 40);
+  await page.mouse.move(caja.x + 60, 300);
+  await page.mouse.move(caja.x + 60, 10);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  const titulo = await page.locator('#lista-lado .grupo').first().boundingBox();
+  await page.mouse.move(titulo.x + 40, titulo.y + titulo.height / 2);
+  await page.mouse.up();
+  await expect.poll(() => grupos(page, '#lista-lado'))
+    .toEqual(['Arriba · 4', 'Medio · 20']);
   expect(errores).toEqual([]);
 });

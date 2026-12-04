@@ -2,18 +2,22 @@
 // lugar de la lista), en un día de la tira o en el horario (a una
 // hora). Con mouse en la compu: HTML5 drag & drop (aquí). Con el dedo:
 // js/plan/levantar.js usa levantar / sobre / soltarEn.
-import { $, el } from '../util/dom.js?v=11';
-import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=11';
-import { PX } from '../horario/vista.js?v=11';
-import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=11';
+import { $, el } from '../util/dom.js?v=12';
+import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=12';
+import { PX } from '../horario/vista.js?v=12';
+import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=12';
 
 const TIPO = 'application/x-nofakebreak';
 const PASO = 5; // min
+const BORDE = 70; // px: cerca del borde se recorre la página o el horario
+const RAPIDO = 22; // px por cuadro, ya en la orilla
 
 let arrastre = null; // { id, desdeHorario, agarre (min), largo (min) }
 let zona = null; // elemento iluminado
 let sombra = null; // marca de la hora en el horario
 let alTerminar = null;
+let punto = null; // { x, y, alRecorrer } último lugar del puntero
+let cuadro = 0;
 let alSoltarCosa = null;
 let largoDe = () => 0;
 
@@ -51,6 +55,38 @@ export function activarSoltar(caja, op) {
     soltarEn(ev.target, ev.clientY, dia());
   });
   caja.addEventListener('dragend', cancelarArrastre);
+  // Arrastrando cerca de la orilla (aunque sea sobre la barra de
+  // arriba) se recorre la página.
+  document.addEventListener('dragover', (ev) => {
+    if (arrastre) seguir(ev.clientX, ev.clientY);
+  });
+}
+
+// Dónde va el puntero. Cerca de la orilla de la ventana (o del horario)
+// se recorre solo; más rápido mientras más a la orilla. alRecorrer()
+// después de recorrer (con el dedo, para volver a marcar dónde cae).
+export function seguir(x, y, alRecorrer) {
+  punto = { x, y, alRecorrer };
+  if (!cuadro) cuadro = requestAnimationFrame(recorrer);
+}
+
+function recorrer() {
+  cuadro = 0;
+  if (!arrastre || !punto) return;
+  const { x, y, alRecorrer } = punto;
+  const caja = document.elementFromPoint(x, y)?.closest('#horario-caja');
+  const r = caja ? caja.getBoundingClientRect()
+    : { top: 0, bottom: innerHeight };
+  const arriba = r.top + BORDE - y;
+  const abajo = y - (r.bottom - BORDE);
+  const fuerza = (d) => Math.ceil(RAPIDO * Math.min(1, d / BORDE));
+  const paso = arriba > 0 ? -fuerza(arriba) : abajo > 0 ? fuerza(abajo) : 0;
+  if (paso) {
+    if (caja) caja.scrollTop += paso;
+    else scrollBy(0, paso);
+    alRecorrer?.();
+  }
+  cuadro = requestAnimationFrame(recorrer);
 }
 
 // Agarra `cosa` (fila o bloque del horario); y = donde está el puntero.
@@ -158,6 +194,9 @@ function quitarSombra() {
 export function cancelarArrastre() {
   if (!arrastre) return;
   arrastre = null;
+  punto = null;
+  cancelAnimationFrame(cuadro);
+  cuadro = 0;
   apagar();
   for (const x of document.querySelectorAll('.levantada')) {
     x.classList.remove('levantada');
