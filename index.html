@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/horario.css?v=4">
 <link rel="stylesheet" href="css/crono.css?v=4">
 <link rel="stylesheet" href="css/registro.css?v=4">
+<link rel="stylesheet" href="css/historial.css?v=4">
 <script type="module" src="js/main.js?v=4"></script>
 </head>
 <body>
@@ -282,6 +283,22 @@
       <button type="button" id="be-cancelar" class="secundario">
         Cancelar</button>
       <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Traer de la v1 (js/historial/importar.js) -->
+<dialog id="importar" class="editor" aria-labelledby="imp-titulo">
+  <form id="imp-form">
+    <h2 id="imp-titulo">Traer de la app vieja</h2>
+    <p class="tenue">Palomea lo que sigue vivo. Lo demás se queda
+      archivado en la app vieja (no se borra).</p>
+    <p id="imp-registro" class="tenue"></p>
+    <ul id="imp-lista" class="imp-lista"></ul>
+    <div class="ed-acciones">
+      <button type="button" id="imp-luego" class="secundario">
+        Ahora no</button>
+      <button type="submit" id="imp-pasar" class="primario">Pasar</button>
     </div>
   </form>
 </dialog>

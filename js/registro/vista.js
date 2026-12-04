@@ -7,7 +7,7 @@ import * as estado from '../plan/estado.js?v=4';
 import { delDia } from '../plan/listas.js?v=4';
 import { aHora } from '../horario/proyeccion.js?v=4';
 import {
-  tramos, minutos, porDia, semanas, duracionTexto,
+  tramos, minutos, porDia, semanas, duracionTexto, bloquesV1,
 } from './dia.js?v=4';
 import { prepararEditorBloque, abrirEditorBloque } from './editor.js?v=4';
 
@@ -72,16 +72,19 @@ function pintar() {
   const datos = estado.leer();
   const ahora = Date.now();
   const hoyT = hoy();
-  pintarCalendario(porDia(datos.bloques, ahora), hoyT);
+  const viejos = bloquesV1(datos.historial);
+  pintarCalendario(porDia(datos.bloques, ahora), porDia(viejos, ahora), hoyT);
 
-  const lista = tramos(datos.bloques, sel, ahora);
+  const lista = tramos([...datos.bloques, ...viejos], sel, ahora);
   const plan = delDia(sel, datos, hoyT);
   const hechas = plan.filter((i) => i.hecha);
   const no = plan.filter((i) => !i.hecha);
-  porId = new Map(lista.map((t) => [t.bloque.id, t.bloque]));
+  porId = new Map(lista.filter((t) => !t.bloque.v1)
+    .map((t) => [t.bloque.id, t.bloque]));
 
   $('reg-titulo').textContent = `${etiqueta(sel, hoyT)} · ${titulo(sel)}`;
-  pintarResumen(minutos(lista), hechas.length, plan.length);
+  pintarResumen(minutos(lista), hechas.length, plan.length,
+    lista.some((t) => t.bloque.v1));
 
   const conBloque = new Set(lista.map((t) => t.bloque.actividad));
   const marcas = hechas.filter((i) => !conBloque.has(i.id))
@@ -107,7 +110,7 @@ const minAhora = () => {
   return d.getHours() * 60 + d.getMinutes();
 };
 
-function pintarCalendario(minPorDia, hoyT) {
+function pintarCalendario(minPorDia, minV1, hoyT) {
   const [anio, m] = mes;
   $('reg-mes-titulo').textContent = `${MESES[m]} ${anio}`;
   const d = aFecha(hoyT);
@@ -115,8 +118,10 @@ function pintarCalendario(minPorDia, hoyT) {
     || (anio === d.getFullYear() && m >= d.getMonth());
   const celdas = semanas(anio, m).flat().map((f) => {
     if (!f) return el('span', { className: 'reg-celda vacia' });
-    const min = minPorDia.get(f) || 0;
+    const v2 = minPorDia.get(f) || 0;
+    const min = v2 || minV1.get(f) || 0;
     const clases = ['reg-celda'];
+    if (!v2 && min) clases.push('v1');
     if (f === sel) clases.push('elegido');
     if (f === hoyT) clases.push('hoy');
     return el('button', {
@@ -131,10 +136,11 @@ function pintarCalendario(minPorDia, hoyT) {
   $('reg-cal').replaceChildren(...celdas);
 }
 
-function pintarResumen(min, hechas, total) {
+function pintarResumen(min, hechas, total, conV1) {
   const pct = total ? Math.round((hechas / total) * 100) : 0;
+  const v1 = conV1 ? ' (v1, no cuenta)' : '';
   $('reg-resumen').replaceChildren(
-    el('span', { textContent: `⏱ ${duracionTexto(min)}` }),
+    el('span', { textContent: `⏱ ${duracionTexto(min)}${v1}` }),
     el('span', { textContent: `✓ ${hechas} de ${total}` }),
     el('span', { className: 'reg-avance' },
       el('span', { style: `width:${pct}%` })));
@@ -150,6 +156,7 @@ function crearTramo(t) {
   const ancho = 100 / t.cols;
   const clases = ['bloque', 'registrado'];
   if (t.corre) clases.push('corriendo');
+  if (t.bloque.v1) clases.push('v1');
   if (alto < 40) clases.push('corto');
   return el('div', {
     className: clases.join(' '),

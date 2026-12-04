@@ -12,6 +12,7 @@ import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=4';
 import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=4';
 import { prepararPantallas, ir } from './ui/pantallas.js?v=4';
 import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=4';
+import { prepararImportar, olvidarImportar } from './historial/importar.js?v=4';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();
@@ -22,6 +23,7 @@ prepararCrono();
 prepararRegistro();
 prepararPantallas({ registro: abrirRegistro });
 prepararAvisos();
+prepararImportar();
 
 $('btn-entrar').addEventListener('click', async () => {
   $('msg-entrar').innerHTML = await entrar();
@@ -39,6 +41,7 @@ alCambiarUsuario((usuario) => {
   cerrarPlan?.();
   cerrarPlan = null;
   olvidarSemillas();
+  olvidarImportar();
   reiniciarCrono();
   $('entrada').hidden = !!usuario;
   $('app').hidden = !usuario;

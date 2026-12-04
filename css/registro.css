@@ -68,3 +68,10 @@
   background: var(--tarjeta); border: 1px solid var(--borde);
   color: var(--tenue);
 }
+
+/* Registro de la v1: solo se ve, no cuenta */
+.bloque.v1 {
+  background: #2a3038; border-left-color: var(--tenue); cursor: default;
+  color: var(--tenue);
+}
+.reg-celda.v1 .reg-barra { background: var(--tenue); }

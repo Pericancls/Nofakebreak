@@ -112,3 +112,10 @@ export function nuevasHoras(bloque, { inicio, fin }, ahora) {
   }
   return { campos };
 }
+
+// Registro de la v1 (v2/{uid}/historial/{fecha}) como bloques que solo
+// se ven: { id, nombre, inicio, fin, v1: true }.
+export function bloquesV1(historial = []) {
+  return historial.filter((h) => !h.borrado).flatMap((h) =>
+    (h.bloques || []).map((b, i) => ({ ...b, id: `v1-${h.id}-${i}`, v1: true })));
+}
