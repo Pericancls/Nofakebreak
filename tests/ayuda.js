@@ -153,3 +153,16 @@ export async function bloquesEnServidor(uid) {
     abierto: !d.fields.fin || 'nullValue' in d.fields.fin,
   }));
 }
+
+// Arrastra un bloque con el mouse dy px (arriba < 0 < abajo).
+export async function arrastrar(page, loc, dy) {
+  const c = await loc.boundingBox();
+  const x = c.x + c.width / 2;
+  const y = c.y + Math.min(10, c.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x, y + (dy * i) / 6);
+  await page.mouse.up();
+  // Justo después de soltar, un clic se ignora (no abre el editor).
+  await page.waitForTimeout(450);
+}

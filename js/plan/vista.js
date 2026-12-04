@@ -1,24 +1,24 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=6';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=6';
-import { toast } from '../ui/toast.js?v=6';
-import { ponerNube } from '../ui/nube.js?v=6';
-import * as estado from './estado.js?v=6';
+import { $, el } from '../util/dom.js?v=7';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=7';
+import { toast } from '../ui/toast.js?v=7';
+import { ponerNube } from '../ui/nube.js?v=7';
+import * as estado from './estado.js?v=7';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=6';
-import { crearFila } from './fila.js?v=6';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=6';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=6';
-import { prepararDias, pintarDias } from './dias.js?v=6';
-import { prepararEditor, abrirEditor } from './editor.js?v=6';
+} from './listas.js?v=7';
+import { crearFila } from './fila.js?v=7';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=7';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=7';
+import { prepararDias, pintarDias } from './dias.js?v=7';
+import { prepararEditor, abrirEditor } from './editor.js?v=7';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=6';
-import { conTiempo } from '../crono/tiempo.js?v=6';
-import { pedirEmpezar } from '../crono/vista.js?v=6';
-import { detener } from '../crono/acciones.js?v=6';
+} from '../horario/vista.js?v=7';
+import { conTiempo } from '../crono/tiempo.js?v=7';
+import { pedirEmpezar } from '../crono/vista.js?v=7';
+import { detener, moverRegistro } from '../crono/acciones.js?v=7';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -40,7 +40,7 @@ export function prepararPlan() {
   }
   prepararDias(elegir);
   prepararEditor();
-  prepararHorario({ alPalomear: marcar, alAbrir: abrir });
+  prepararHorario({ alPalomear: marcar, alAbrir: abrir, alMoverHecha });
   alAvanzar(pintarSoloHorario);
   $('vistas').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-vista]');
@@ -85,6 +85,17 @@ function delHoyConTiempo(fecha, datos) {
   if (fecha !== hoyT) return lista;
   const ahora = Date.now();
   return lista.map((i) => conTiempo(i, datos.bloques, ahora));
+}
+
+// Arrastrar en el horario algo ya hecho: cambia cuándo fue.
+function alMoverHecha(item, deltaMin) {
+  if (!item?.hechaEn) return false;
+  if (item.hechaEn + deltaMin * 60_000 > Date.now() + 60_000) {
+    toast('No puede ser después de ahora.');
+    return false;
+  }
+  moverRegistro(item, estado.leer().bloques, deltaMin);
+  return true;
 }
 
 // Palomear; si se marca hecha, su cronómetro se detiene.
@@ -135,6 +146,7 @@ function pintar() {
   }
 
   $('horario').hidden = !conHorario;
+  $('horario-rapidos').hidden = sel !== hoyT;
   $('lista').hidden = !conLista;
   $('ayuda').hidden = !conLista;
   if (conHorario) pintarHorario(lista, { fecha: sel, hoyT });

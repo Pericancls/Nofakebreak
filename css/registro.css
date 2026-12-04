@@ -53,8 +53,28 @@
   overflow: hidden;
 }
 .reg-avance span { display: block; height: 100%; background: var(--acento); }
-.reg-caja { height: calc(100dvh - 220px); }
+.reg-caja { height: auto; min-height: 0; overflow: visible; }
+.reg-tira {
+  position: relative; height: 14px; border-radius: 4px;
+  background: var(--tarjeta); border: 1px solid var(--borde); overflow: hidden;
+}
+.reg-tira i { position: absolute; top: 0; bottom: 0; }
+.reg-eje {
+  display: flex; justify-content: space-between; font-size: .7rem;
+  margin: 2px 0 8px;
+}
+.reg-leyenda { display: grid; gap: 4px; margin-bottom: 10px; font-size: .85rem; }
+.reg-ley { display: flex; align-items: center; gap: 8px; }
+.reg-ley i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.reg-ley span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-ley b { font-weight: 500; color: var(--tenue); }
 .bloque.registrado { background: #24493b; }
+.bloque.arrastrable { -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }
+.bloque.agarrado {
+  outline: 2px solid var(--amarillo); z-index: 3; cursor: grabbing;
+  box-shadow: 0 4px 14px #0008;
+}
 .bloque.corriendo { border-left-color: var(--amarillo); }
 .reg-marca {
   position: absolute; left: 0; right: 0; height: 0;

@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, deslizar, elegirDia,
-  nombresEnServidor, IPHONE, COMPU,
+  nombresEnServidor, arrastrar, IPHONE, COMPU,
 } from './ayuda.js';
 import { hoy, sumarDias } from '../js/util/fechas.js';
 
@@ -146,5 +146,32 @@ test('precarga del 4 dic: una sola vez, sin duplicar', async ({ browser }) => {
   await expect(page.locator('#lista .grupo').first()).toHaveText('Boda · 4');
   await page.waitForTimeout(1500);
   expect((await nombresEnServidor(uid)).length).toBe(esperadas - 1);
+  expect(errores).toEqual([]);
+});
+
+test('＋ registrar algo ya hecho y arrastrarlo en el horario', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'hor4', errores, IPHONE);
+  await page.click('#vistas [data-vista="horario"]');
+  const boton = page.locator('#horario-rapidos [data-id="rapido-banarme"]');
+  await expect(boton).toHaveText('＋ Bañarme 30′');
+  await boton.click();
+  const b = page.locator('#horario-bloques .bloque.hecha[data-nombre="Bañarme"]');
+  await expect(b).toHaveCount(1);
+  await expect(b).toHaveClass(/arrastrable/);
+  const ini = Number(await b.getAttribute('data-ini'));
+  const fin = Number(await b.getAttribute('data-fin'));
+  expect(fin - ini).toBe(30);
+  await expect(page.locator('#corriendo')).toBeHidden(); // no arranca nada
+
+  // 1.2 px por min: 36 px = 30 min antes.
+  await arrastrar(page, b, -36);
+  await expect(b).toHaveAttribute('data-ini', String(ini - 30));
+  // Hacia el futuro no se puede: regresa.
+  await arrastrar(page, b, 120);
+  await expect(page.locator('#toast')).toContainText('después de ahora');
+  await expect(b).toHaveAttribute('data-ini', String(ini - 30));
   expect(errores).toEqual([]);
 });

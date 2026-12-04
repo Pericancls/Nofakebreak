@@ -1,8 +1,11 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
 // con la hora actual que avanza sola y se mantiene a la vista.
-import { $, el } from '../util/dom.js?v=6';
-import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=6';
-import { palomita } from '../plan/fila.js?v=6';
+import { $, el } from '../util/dom.js?v=7';
+import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=7';
+import { palomita } from '../plan/fila.js?v=7';
+import {
+  activarArrastrar, arrastrando, recienArrastrado,
+} from '../ui/arrastrar.js?v=7';
 
 const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo
@@ -19,8 +22,9 @@ const minAhora = () => {
 };
 const y = (min) => (Math.min(Math.max(min, INICIO), FIN) - INICIO) * PX;
 
-// alPalomear(item), alAbrir(item): los pone la pantalla Planear.
-export function prepararHorario({ alPalomear, alAbrir }) {
+// alPalomear(item), alAbrir(item), alMoverHecha(item, deltaMin) → false
+// si no se pudo: los pone la pantalla Planear.
+export function prepararHorario({ alPalomear, alAbrir, alMoverHecha }) {
   const dia = $('horario-dia');
   dia.style.height = `${(FIN - INICIO) * PX}px`;
   const horas = [];
@@ -33,9 +37,18 @@ export function prepararHorario({ alPalomear, alAbrir }) {
   $('horario-bloques').addEventListener('click', (ev) => {
     const b = ev.target.closest('.bloque');
     const item = b && items.get(b.dataset.id);
-    if (!item) return;
+    if (!item || recienArrastrado()) return;
     if (ev.target.matches('.palomita')) alPalomear(item);
     else alAbrir(item);
+  });
+  // Lo ya hecho (sin hora) se arrastra para acomodar cuándo fue.
+  activarArrastrar($('horario-bloques'), {
+    selector: '.bloque.arrastrable', px: PX, paso: 5,
+    alMover: (b, d) => {
+      b.querySelector('.b-hora').textContent =
+        `${aHora(+b.dataset.ini + d)}–${aHora(+b.dataset.fin + d)}`;
+    },
+    alSoltar: (b, d) => alMoverHecha(items.get(b.dataset.id), d),
   });
   const caja = $('horario-caja');
   for (const tipo of ['pointerdown', 'wheel', 'touchstart']) {
@@ -53,7 +66,7 @@ export function pintarHorario(lista, { fecha, hoyT }) {
   items = new Map(lista.map((i) => [i.id, i]));
   const nueva = JSON.stringify([fecha, bloques.map(firma),
     fuera.map((i) => i.id)]);
-  if (nueva !== llave) {
+  if (nueva !== llave && !arrastrando()) {
     llave = nueva;
     $('horario-bloques').replaceChildren(...bloques.map(crearBloque));
     pintarFuera(fuera);
@@ -81,10 +94,14 @@ function crearBloque(b) {
   if (b.item.hecha && b.tipo !== 'traslado') clases.push('hecha');
   if (b.candado) clases.push('candado');
   if (b.choque) clases.push('choque');
+  if (b.tipo === 'hecha') clases.push('arrastrable');
   if (alto < CORTO) clases.push('corto');
   const div = el('div', {
     className: clases.join(' '),
-    dataset: { id: b.item.id, nombre: b.item.nombre ?? '', tipo: b.tipo },
+    dataset: {
+      id: b.item.id, nombre: b.item.nombre ?? '', tipo: b.tipo,
+      ini: String(b.ini), fin: String(b.fin),
+    },
     style: `top:${y(b.ini)}px;height:${alto - 2}px;`
       + `left:${b.col * ancho}%;width:calc(${ancho}% - 4px)`,
   });
@@ -128,7 +145,7 @@ let alTic = null;
 export const alAvanzar = (fn) => { alTic = fn; };
 
 function tic() {
-  if (!hoyAqui || !$('horario-caja').offsetParent) return;
+  if (arrastrando() || !hoyAqui || !$('horario-caja').offsetParent) return;
   if (alTic) alTic();
   else ponerLinea();
 }

@@ -3,16 +3,18 @@
 // (lección de la v1: no redibujar lo que tiene clics).
 // Si la app se cierra con algo corriendo, al abrir sigue solo: el
 // bloque abierto está en Firestore (también en otro dispositivo).
-import { $, el } from '../util/dom.js?v=6';
-import { toast } from '../ui/toast.js?v=6';
-import * as estado from '../plan/estado.js?v=6';
-import { combinar } from '../plan/listas.js?v=6';
-import { corriendo, transcurrido, pantalla, seAcabo } from './tiempo.js?v=6';
-import { empezar, pausar, terminar, empezarRapido } from './acciones.js?v=6';
-import { prepararAviso, alarma } from './aviso.js?v=6';
+import { $, el } from '../util/dom.js?v=7';
+import { toast } from '../ui/toast.js?v=7';
+import * as estado from '../plan/estado.js?v=7';
+import { combinar } from '../plan/listas.js?v=7';
+import { corriendo, transcurrido, pantalla, seAcabo } from './tiempo.js?v=7';
+import {
+  empezar, pausar, terminar, empezarRapido, registrarRapido,
+} from './acciones.js?v=7';
+import { prepararAviso, alarma } from './aviso.js?v=7';
 import {
   vivos, ponerDeInicio, prepararEditorRapidos, abrirEditorRapidos,
-} from './rapidos.js?v=6';
+} from './rapidos.js?v=7';
 
 const AVISO_TARDE = 90_000; // si ya se pasó hace más, no suena (al reabrir)
 
@@ -26,6 +28,7 @@ export function prepararCrono() {
   prepararEditorRapidos();
   $('corriendo').addEventListener('click', alClicCorriendo);
   $('rapidos').addEventListener('click', alClicRapido);
+  $('horario-rapidos').addEventListener('click', alClicRegistrar);
   $('pasos-form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     $('pasos').close();
@@ -89,6 +92,11 @@ function pintar(datos) {
       type: 'button', className: 'rapido editar', textContent: '✎',
       ariaLabel: 'Editar botones rápidos',
     }));
+    $('horario-rapidos').replaceChildren(...rapidos.map((r) => el('button', {
+      type: 'button', className: 'rapido registrar', dataset: { id: r.id },
+      textContent: `＋ ${r.nombre}${r.duracion ? ` ${r.duracion}′` : ''}`,
+      title: 'Ya lo hice: queda terminando ahora',
+    })));
   }
   $('corriendo').hidden = abiertos.length === 0;
   tic();
@@ -150,6 +158,15 @@ function alClicCorriendo(ev) {
     terminar(a.item, estado.leer().bloques);
     toast(`✓ ${a.item.nombre}`);
   }
+}
+
+// ＋ (en el horario): registrar algo que ya se hizo, terminando ahora.
+function alClicRegistrar(ev) {
+  const b = ev.target.closest('.rapido.registrar');
+  const r = b && vivos(estado.leer().rapidos).find((x) => x.id === b.dataset.id);
+  if (!r) return;
+  registrarRapido(r);
+  toast(`✓ ${r.nombre} registrado · arrástralo para acomodarlo`);
 }
 
 function alClicRapido(ev) {

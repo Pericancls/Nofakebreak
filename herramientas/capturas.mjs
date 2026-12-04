@@ -74,6 +74,9 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   // En la compu ya se ven los dos (no hay botón Lista/Horario).
   const conBoton = await page.locator('#vistas').isVisible();
   if (conBoton) await page.click('#vistas [data-vista="horario"]');
+  if (primero === false && nombre === 'iphone') {
+    await page.click('#horario-rapidos [data-id="rapido-comida"]');
+  }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-horario.png` });
   await page.click('#dias [data-valor="backlog"]');
@@ -90,8 +93,14 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
     guardar('bloques', 'cap-1', { actividad: 'x', nombre: 'Ejercicio', inicio: t(7, 0), fin: t(7, 50) });
     guardar('bloques', 'cap-2', { actividad: 'y', nombre: 'Cotizar cocina', inicio: t(9, 10), fin: t(11, 0) });
     guardar('bloques', 'cap-3', { actividad: 'z', nombre: 'Tesis', inicio: t(21, 0), fin: t(23, 20) });
+    guardar('bloques', 'cap-4', { actividad: 'y', nombre: 'Cotizar cocina', inicio: t(16, 0), fin: t(17, 15) });
+    guardar('bloques', 'cap-5', { actividad: 'w', nombre: 'Comida', inicio: t(14, 0), fin: t(14, 45) });
   }, VERSION);
   await page.click('#pantallas [data-pantalla="registro"]');
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  if (d.getDate() > new Date().getDate()) await page.click('#reg-antes');
+  await page.click(`#reg-cal [data-fecha="${sumarDias(hoy(), -1)}"]`);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-registro.png`, fullPage: true });
   await page.click('#pantallas [data-pantalla="semana"]');

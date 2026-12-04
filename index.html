@@ -10,18 +10,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=6">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=6">
-<link rel="icon" href="iconos/icono.svg?v=6" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=6">
-<link rel="stylesheet" href="css/plan.css?v=6">
-<link rel="stylesheet" href="css/editor.css?v=6">
-<link rel="stylesheet" href="css/horario.css?v=6">
-<link rel="stylesheet" href="css/crono.css?v=6">
-<link rel="stylesheet" href="css/registro.css?v=6">
-<link rel="stylesheet" href="css/historial.css?v=6">
-<link rel="stylesheet" href="css/medir.css?v=6">
-<script type="module" src="js/main.js?v=6"></script>
+<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=7">
+<link rel="icon" href="iconos/icono.svg?v=7" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=7">
+<link rel="stylesheet" href="css/plan.css?v=7">
+<link rel="stylesheet" href="css/editor.css?v=7">
+<link rel="stylesheet" href="css/horario.css?v=7">
+<link rel="stylesheet" href="css/crono.css?v=7">
+<link rel="stylesheet" href="css/registro.css?v=7">
+<link rel="stylesheet" href="css/historial.css?v=7">
+<link rel="stylesheet" href="css/medir.css?v=7">
+<script type="module" src="js/main.js?v=7"></script>
 </head>
 <body>
 <header class="barra">
@@ -86,6 +86,8 @@
 
     <!-- Horario del día (js/horario/) -->
     <section id="horario" class="horario" hidden>
+      <div id="horario-rapidos" class="rapidos horario-rapidos"
+        aria-label="Registrar algo que ya hiciste"></div>
       <div id="horario-caja" class="horario-caja">
         <div id="horario-dia" class="horario-dia">
           <div id="horario-horas"></div>
@@ -116,6 +118,10 @@
       <div id="reg-cal" class="reg-cal"></div>
       <h2 id="reg-titulo" class="titulo-dia"></h2>
       <div id="reg-resumen" class="reg-resumen"></div>
+      <div id="reg-tira" class="reg-tira" aria-hidden="true"></div>
+      <div class="reg-eje tenue" aria-hidden="true"><span>0</span>
+        <span>6</span><span>12</span><span>18</span><span>24</span></div>
+      <div id="reg-leyenda" class="reg-leyenda"></div>
       <div id="reg-caja" class="horario-caja reg-caja">
         <div id="reg-dia" class="horario-dia">
           <div id="reg-horas"></div>
@@ -123,7 +129,8 @@
           <div id="reg-ahora" class="horario-ahora" hidden></div>
         </div>
       </div>
-      <p class="tenue ayuda">Toca un bloque para cambiar sus horas</p>
+      <p class="tenue ayuda">Toca un bloque para cambiar sus horas ·
+        déjalo presionado y arrástralo para moverlo</p>
       <div id="reg-no" class="reg-no" hidden>
         <h2 id="reg-no-titulo"></h2>
         <ul id="reg-lista-no" class="lista"></ul>

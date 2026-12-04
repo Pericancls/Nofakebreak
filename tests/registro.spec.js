@@ -1,6 +1,6 @@
 // Fase 5: Registro (calendario, línea de 24 h, editar bloques).
 import { test, expect } from '@playwright/test';
-import { abrir, agregar, IPHONE, VERSION } from './ayuda.js';
+import { abrir, agregar, arrastrar, IPHONE, VERSION } from './ayuda.js';
 import { hoy, sumarDias } from '../js/util/fechas.js';
 
 test('registro: bloques del día, editar horas, borrar y no hecho', async ({
@@ -47,6 +47,14 @@ test('registro: bloques del día, editar horas, borrar y no hecho', async ({
   await page.fill('#be-inicio', '08:45');
   await page.click('#be-form button[type=submit]');
   await expect(bloque.locator('.b-hora')).toHaveText('8:45–9:30 · 45 min');
+  // Color, leyenda con su tiempo y % del día.
+  await expect(page.locator('#reg-leyenda .reg-ley')).toHaveText([/Cotizar45 min/]);
+  await expect(page.locator('#reg-tira i')).toHaveCount(1);
+  await expect(page.locator('#reg-resumen')).toContainText('% del día');
+
+  // Arrastrar 30 px = 30 min más tarde.
+  await arrastrar(page, bloque, 30);
+  await expect(bloque.locator('.b-hora')).toHaveText('9:15–10:00 · 45 min');
 
   // Borrar y deshacer.
   await bloque.click();

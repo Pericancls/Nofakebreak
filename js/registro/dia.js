@@ -1,7 +1,7 @@
 // Registro (lógica pura): lo que sí se hizo cada día, sacado de los
 // bloques del cronómetro. Minutos desde las 0:00 del día.
-import { aFecha, aTexto, sumarDias } from '../util/fechas.js?v=6';
-import { ponerColumnas } from '../horario/proyeccion.js?v=6';
+import { aFecha, aTexto, sumarDias } from '../util/fechas.js?v=7';
+import { ponerColumnas } from '../horario/proyeccion.js?v=7';
 
 const MIN = 60_000;
 const msDia = (fecha) => aFecha(fecha).getTime();
@@ -118,4 +118,23 @@ export function nuevasHoras(bloque, { inicio, fin }, ahora) {
 export function bloquesV1(historial = []) {
   return historial.filter((h) => !h.borrado).flatMap((h) =>
     (h.bloques || []).map((b, i) => ({ ...b, id: `v1-${h.id}-${i}`, v1: true })));
+}
+
+// Tiempo por actividad del día: [{ nombre, actividad, min }], la de
+// más tiempo primero (un nombre = una actividad para el color).
+export function porActividad(lista) {
+  const m = new Map();
+  for (const t of lista) {
+    const n = t.bloque.nombre || 'Sin nombre';
+    const x = m.get(n) || { nombre: n, actividad: t.bloque.actividad, min: 0 };
+    x.min += t.fin - t.ini;
+    m.set(n, x);
+  }
+  return [...m.values()].sort((a, b) => b.min - a.min);
+}
+
+// Desde qué hora se dibuja el día: 5:00, o antes si hubo algo antes.
+export function inicioVista(lista) {
+  const primero = Math.min(5 * 60, ...lista.map((t) => t.ini));
+  return Math.floor(primero / 60) * 60;
 }

@@ -43,3 +43,7 @@
   content: ""; position: absolute; left: -5px; top: -4px;
   width: 10px; height: 10px; border-radius: 50%; background: var(--rojo);
 }
+
+/* ＋ registrar algo ya hecho (js/crono/vista.js) */
+.horario-rapidos { margin-bottom: 8px; }
+.rapido.registrar { border-style: solid; }
