@@ -1,6 +1,6 @@
-# Plan V2 — Temporizador de David
+# Plan — Nofakebreak (la v2 del Temporizador de David)
 
-Decidido el 4 dic 2026. Se rehace la app desde cero. **No se copia código de la v1**: solo se reutilizan las reglas y lecciones que están en este archivo.
+Decidido el 4 dic 2026. Se rehace la app desde cero con nombre nuevo: **Nofakebreak**. Repo: `Pericancls/Nofakebreak`, link: https://pericancls.github.io/Nofakebreak/ **No se copia código de la v1**: solo se reutilizan las reglas y lecciones que están en este archivo.
 
 ## Para qué sirve (lo que de verdad usa David)
 
@@ -83,9 +83,9 @@ En la v2:
 
 ## Cómo se construye
 
-- **Repositorio nuevo y limpio** (`Temporizador-v2`): nada de la v1 adentro. La v1 sigue funcionando en su link mientras tanto.
-- La v2 se prueba en el iPhone en su propio link de GitHub Pages.
-- **El cambio:** cuando David la apruebe, el repo viejo se renombra a `Temporizador-v1` (queda archivado, no se borra) y el nuevo pasa a llamarse `Temporizador`. El link de siempre apunta a la v2. Puede que haya que volver a activar las notificaciones una vez.
+- **Repositorio nuevo y limpio** (`Nofakebreak`): nada de la v1 adentro. La v1 (`Temporizador`) sigue funcionando en su link mientras tanto.
+- Nofakebreak se prueba y se usa en su propio link: https://pericancls.github.io/Nofakebreak/
+- **El cambio:** cuando David la apruebe, instala Nofakebreak en la pantalla de inicio del iPhone (y quita el ícono viejo) y activa sus notificaciones. El repo `Temporizador` se archiva en GitHub (solo lectura, no se borra) y su robot de avisos se apaga.
 - Las notificaciones usan un robot en GitHub Actions; hay que poner los secretos `FIREBASE_SA` y `VAPID_PRIVATE` en el repo nuevo (David).
 
 ### Reglas del código
@@ -103,7 +103,7 @@ En la v2:
 6. **Calendario y notificaciones.**
 7. **Historial:** importar de la v1 + lista para palomear pendientes.
 8. **Medir:** gráficas y revisión semanal.
-9. **Cambio** de link y archivo de la v1.
+9. **Cambio:** instalar Nofakebreak en el iPhone y archivar la v1.
 
 ---
 
