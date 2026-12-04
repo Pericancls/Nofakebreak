@@ -1,10 +1,10 @@
 // Lo que cambia datos del cronómetro. Todo pasa por nucleo/datos.js.
 // Un bloque por cada tramo de trabajo: { actividad, nombre, fecha,
 // inicio, fin }. fin null = corriendo.
-import { guardar, nuevoId } from '../nucleo/datos.js?v=5';
-import { hoy } from '../util/fechas.js?v=5';
-import { crear, asegurar, palomear } from '../plan/acciones.js?v=5';
-import { corriendo, MAX_A_LA_VEZ } from './tiempo.js?v=5';
+import { guardar, nuevoId } from '../nucleo/datos.js?v=6';
+import { hoy } from '../util/fechas.js?v=6';
+import { crear, asegurar, palomear } from '../plan/acciones.js?v=6';
+import { corriendo, MAX_A_LA_VEZ } from './tiempo.js?v=6';
 
 const COL = 'bloques';
 

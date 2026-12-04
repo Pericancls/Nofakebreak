@@ -1,15 +1,15 @@
 // Pantalla Registro: calendario del mes y la línea de 24 h de un día
 // con lo que sí se hizo (bloques del cronómetro). Abajo, lo planeado
 // que no se hizo. Tocar un bloque abre su editor (hora de inicio/fin).
-import { $, el } from '../util/dom.js?v=5';
-import { hoy, aFecha, aTexto, etiqueta, titulo } from '../util/fechas.js?v=5';
-import * as estado from '../plan/estado.js?v=5';
-import { delDia } from '../plan/listas.js?v=5';
-import { aHora } from '../horario/proyeccion.js?v=5';
+import { $, el } from '../util/dom.js?v=6';
+import { hoy, aFecha, aTexto, etiqueta, titulo } from '../util/fechas.js?v=6';
+import * as estado from '../plan/estado.js?v=6';
+import { delDia } from '../plan/listas.js?v=6';
+import { aHora } from '../horario/proyeccion.js?v=6';
 import {
   tramos, minutos, porDia, semanas, duracionTexto, bloquesV1,
-} from './dia.js?v=5';
-import { prepararEditorBloque, abrirEditorBloque } from './editor.js?v=5';
+} from './dia.js?v=6';
+import { prepararEditorBloque, abrirEditorBloque } from './editor.js?v=6';
 
 const PX = 1; // px por minuto
 const LLENO = 10 * 60; // min: barrita del calendario llena

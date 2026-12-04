@@ -2,11 +2,11 @@
 // documento ya existe (aunque esté borrado) no se toca, así no se
 // duplica en otro dispositivo ni revive lo que David borró.
 // Espera a tener los datos del servidor (nube 'ok') antes de decidir.
-import { guardar } from '../nucleo/datos.js?v=5';
-import { EMULADOR } from '../nucleo/firebase.js?v=5';
-import { hoy } from '../util/fechas.js?v=5';
-import { alCambiar } from '../plan/estado.js?v=5';
-import { semilla, faltan } from './dic-4.js?v=5';
+import { guardar } from '../nucleo/datos.js?v=6';
+import { EMULADOR } from '../nucleo/firebase.js?v=6';
+import { hoy } from '../util/fechas.js?v=6';
+import { alCambiar } from '../plan/estado.js?v=6';
+import { semilla, faltan } from './dic-4.js?v=6';
 
 let revisado = false;
 

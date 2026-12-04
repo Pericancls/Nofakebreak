@@ -105,3 +105,19 @@
 
 .vacio { text-align: center; padding: 24px 0; }
 .ayuda { font-size: .75rem; text-align: center; }
+
+/* Compu (≥ 1000 px): lista a la izquierda y horario a la derecha.
+   En el iPhone se queda una sola columna (js/plan/vista.js, ANCHA). */
+@media (min-width: 1000px) {
+  main, .barra { max-width: 1200px; }
+  #registro { max-width: 640px; margin: 0 auto; }
+  #planear.dos {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px; align-items: start;
+  }
+  #planear.dos > * { grid-column: 1; }
+  #planear.dos > #horario {
+    grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 8px;
+  }
+  #planear.dos .horario-caja { height: calc(100dvh - 140px); }
+}

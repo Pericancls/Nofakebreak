@@ -71,14 +71,16 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   await page.mouse.up();
   await page.waitForTimeout(600);
   // Horario de hoy y backlog por categoría.
-  await page.click('#vistas [data-vista="horario"]');
+  // En la compu ya se ven los dos (no hay botón Lista/Horario).
+  const conBoton = await page.locator('#vistas').isVisible();
+  if (conBoton) await page.click('#vistas [data-vista="horario"]');
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-horario.png` });
   await page.click('#dias [data-valor="backlog"]');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SALIDA}/${nombre}-backlog.png` });
   await page.click(`#dias [data-valor="${hoy()}"]`);
-  await page.click('#vistas [data-vista="lista"]');
+  if (conBoton) await page.click('#vistas [data-vista="lista"]');
   // Registro y Semana (con un bloque de ayer para que se vea algo).
   await page.evaluate(async (v) => {
     const { guardar } = await import(`/js/nucleo/datos.js?v=${v}`);

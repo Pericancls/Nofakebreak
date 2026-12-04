@@ -1,19 +1,19 @@
 // Arranque de la app.
-import { $ } from './util/dom.js?v=5';
-import { VERSION } from './version.js?v=5';
-import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=5';
-import { alProblema } from './nucleo/datos.js?v=5';
-import { registrarServiceWorker } from './nucleo/sw-registro.js?v=5';
-import { ponerNube } from './ui/nube.js?v=5';
-import { toast, prepararToast } from './ui/toast.js?v=5';
-import { prepararPlan, abrirPlan } from './plan/vista.js?v=5';
-import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=5';
-import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=5';
-import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=5';
-import { prepararPantallas, ir } from './ui/pantallas.js?v=5';
-import { prepararSemana, abrirSemana } from './medir/vista.js?v=5';
-import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=5';
-import { prepararImportar, olvidarImportar } from './historial/importar.js?v=5';
+import { $ } from './util/dom.js?v=6';
+import { VERSION } from './version.js?v=6';
+import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=6';
+import { alProblema } from './nucleo/datos.js?v=6';
+import { registrarServiceWorker } from './nucleo/sw-registro.js?v=6';
+import { ponerNube } from './ui/nube.js?v=6';
+import { toast, prepararToast } from './ui/toast.js?v=6';
+import { prepararPlan, abrirPlan } from './plan/vista.js?v=6';
+import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=6';
+import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=6';
+import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=6';
+import { prepararPantallas, ir } from './ui/pantallas.js?v=6';
+import { prepararSemana, abrirSemana } from './medir/vista.js?v=6';
+import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=6';
+import { prepararImportar, olvidarImportar } from './historial/importar.js?v=6';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();

@@ -85,6 +85,11 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
   const { page } = await abrir(browser, 'Compu', 'hor2', errores, COMPU);
 
   await agregar(page, 'Revisar planos');
+  // En la compu se ven lista y horario a la vez (sin el botón).
+  await expect(page.locator('#horario')).toBeVisible();
+  await expect(page.locator('#vistas')).toBeHidden();
+  await expect(page.locator(
+    '#horario-bloques .bloque[data-nombre="Revisar planos"]')).toHaveCount(1);
   const palomita = fila(page, 'Revisar planos').locator('.palomita');
   await palomita.check();
   await expect(fila(page, 'Revisar planos')).toHaveClass(/hecha/);

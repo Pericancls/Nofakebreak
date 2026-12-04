@@ -1,26 +1,28 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=5';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=5';
-import { toast } from '../ui/toast.js?v=5';
-import { ponerNube } from '../ui/nube.js?v=5';
-import * as estado from './estado.js?v=5';
+import { $, el } from '../util/dom.js?v=6';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=6';
+import { toast } from '../ui/toast.js?v=6';
+import { ponerNube } from '../ui/nube.js?v=6';
+import * as estado from './estado.js?v=6';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=5';
-import { crearFila } from './fila.js?v=5';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=5';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=5';
-import { prepararDias, pintarDias } from './dias.js?v=5';
-import { prepararEditor, abrirEditor } from './editor.js?v=5';
+} from './listas.js?v=6';
+import { crearFila } from './fila.js?v=6';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=6';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=6';
+import { prepararDias, pintarDias } from './dias.js?v=6';
+import { prepararEditor, abrirEditor } from './editor.js?v=6';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=5';
-import { conTiempo } from '../crono/tiempo.js?v=5';
-import { pedirEmpezar } from '../crono/vista.js?v=5';
-import { detener } from '../crono/acciones.js?v=5';
+} from '../horario/vista.js?v=6';
+import { conTiempo } from '../crono/tiempo.js?v=6';
+import { pedirEmpezar } from '../crono/vista.js?v=6';
+import { detener } from '../crono/acciones.js?v=6';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
+// En la compu (pantalla ancha) se ven lista y horario a la vez.
+const ANCHA = matchMedia('(min-width: 1000px)');
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
@@ -48,6 +50,10 @@ export function prepararPlan() {
     ponerNube(nube);
     pintar();
   });
+  ANCHA.addEventListener('change', () => {
+    pintar();
+    if (ANCHA.matches) enfocarAhora();
+  });
   setInterval(revisarDia, 60_000);
   document.addEventListener('visibilitychange', revisarDia);
 }
@@ -57,13 +63,14 @@ export function abrirPlan() {
   hoyT = hoy();
   sel = hoyT;
   pintar();
+  if (ANCHA.matches) enfocarAhora();
   return estado.empezar();
 }
 
 function elegir(valor) {
   sel = valor;
   pintar();
-  if (vista === 'horario') enfocarAhora();
+  if (vista === 'horario' || ANCHA.matches) enfocarAhora();
 }
 
 // Cada rato con el horario de hoy abierto (lo sin hora empieza "ahora").
@@ -106,8 +113,10 @@ function pintar() {
   const datos = estado.leer();
   const enBacklog = sel === 'backlog';
   const lista = enBacklog ? backlog(datos) : delHoyConTiempo(sel, datos);
-  const conHorario = !enBacklog && vista === 'horario';
-  const atr = sel === hoyT && !conHorario ? atrasadas(datos, hoyT) : [];
+  const dos = !enBacklog && ANCHA.matches; // lista + horario
+  const conHorario = dos || (!enBacklog && vista === 'horario');
+  const conLista = dos || !conHorario;
+  const atr = sel === hoyT && conLista ? atrasadas(datos, hoyT) : [];
   items = new Map([...lista, ...atr].map((i) => [i.id, i]));
 
   pintarDias({
@@ -119,16 +128,17 @@ function pintar() {
     : `${etiqueta(sel, hoyT)} · ${titulo(sel)}`;
   $('txt-nueva').placeholder = enBacklog
     ? 'Agregar al backlog' : `Agregar a ${etiqueta(sel, hoyT).toLowerCase()}`;
-  $('vistas').hidden = enBacklog;
+  $('vistas').hidden = enBacklog || dos;
+  $('planear').classList.toggle('dos', dos);
   for (const b of $('vistas').querySelectorAll('[data-vista]')) {
     b.ariaPressed = String(b.dataset.vista === vista);
   }
 
   $('horario').hidden = !conHorario;
-  $('lista').hidden = conHorario;
-  $('ayuda').hidden = conHorario;
+  $('lista').hidden = !conLista;
+  $('ayuda').hidden = !conLista;
   if (conHorario) pintarHorario(lista, { fecha: sel, hoyT });
-  else pintarLista(lista, enBacklog);
+  if (conLista) pintarLista(lista, enBacklog);
   $('vacio').hidden = lista.length > 0;
   $('atrasadas').hidden = atr.length === 0;
   $('n-atrasadas').textContent = String(atr.length);
