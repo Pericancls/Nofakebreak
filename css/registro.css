@@ -1,0 +1,70 @@
+/* Pestañas de arriba (js/ui/pantallas.js) */
+.barra h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pantallas {
+  display: flex; flex: none; border: 1px solid var(--borde);
+  border-radius: 999px; overflow: hidden;
+}
+.pantallas button {
+  background: var(--tarjeta); border: 0; padding: 6px 12px;
+  font-size: .85rem;
+}
+.pantallas button[aria-pressed="true"] {
+  background: var(--acento); color: #08130e; font-weight: 600;
+}
+@media (max-width: 430px) {
+  .barra h1 { font-size: 1rem; }
+  .pantallas button { padding: 6px 9px; }
+  .nube { font-size: 0; }
+  .nube::before { margin-right: 0; }
+}
+
+/* Registro (js/registro/). 1 min = 1 px. */
+.reg-mes {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 4px 0 6px;
+}
+.reg-mes h2 { margin: 0; }
+.reg-mes button { padding: 4px 14px; }
+.reg-mes button:disabled { opacity: .3; }
+.reg-sem, .reg-cal {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.reg-sem { text-align: center; font-size: .75rem; margin-bottom: 4px; }
+.reg-celda {
+  height: 40px; border-radius: 8px; border: 1px solid var(--borde);
+  background: var(--tarjeta); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px; padding: 2px;
+  font-size: .85rem;
+}
+.reg-celda.vacia { border: 0; background: none; }
+.reg-celda:disabled { opacity: .35; cursor: default; }
+.reg-celda.hoy { border-color: var(--acento); }
+.reg-celda.elegido { background: #24493b; border-color: var(--acento); }
+.reg-barra {
+  display: block; height: 4px; border-radius: 2px; background: var(--acento);
+  max-width: 80%;
+}
+.reg-resumen {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 8px;
+  font-size: .9rem;
+}
+.reg-avance {
+  flex: 1; height: 6px; border-radius: 3px; background: var(--borde);
+  overflow: hidden;
+}
+.reg-avance span { display: block; height: 100%; background: var(--acento); }
+.reg-caja { height: calc(100dvh - 220px); }
+.bloque.registrado { background: #24493b; }
+.bloque.corriendo { border-left-color: var(--amarillo); }
+.reg-marca {
+  position: absolute; left: 0; right: 0; height: 0;
+  border-top: 2px dashed var(--acento); font-size: .75rem;
+  color: var(--tenue); padding-left: 4px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.reg-no h2 { color: var(--amarillo); font-weight: 500; }
+.reg-no-fila {
+  padding: 8px 12px; margin-bottom: 6px; border-radius: 10px;
+  background: var(--tarjeta); border: 1px solid var(--borde);
+  color: var(--tenue);
+}

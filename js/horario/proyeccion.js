@@ -129,7 +129,7 @@ function marcarChoques(fijos) {
 }
 
 // Lo que se encima va lado a lado.
-function ponerColumnas(bloques) {
+export function ponerColumnas(bloques) {
   bloques.sort((a, b) => a.ini - b.ini || b.fin - a.fin);
   let grupo = [];
   let finGrupo = -Infinity;

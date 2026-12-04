@@ -18,11 +18,18 @@
 <link rel="stylesheet" href="css/editor.css?v=4">
 <link rel="stylesheet" href="css/horario.css?v=4">
 <link rel="stylesheet" href="css/crono.css?v=4">
+<link rel="stylesheet" href="css/registro.css?v=4">
 <script type="module" src="js/main.js?v=4"></script>
 </head>
 <body>
 <header class="barra">
   <h1>Nofakebreak</h1>
+  <nav id="pantallas" class="pantallas" aria-label="Pantallas" hidden>
+    <button type="button" data-pantalla="planear"
+      aria-pressed="true">Planear</button>
+    <button type="button" data-pantalla="registro"
+      aria-pressed="false">Registro</button>
+  </nav>
   <span id="nube" class="nube" data-estado="cargando">…</span>
 </header>
 
@@ -42,6 +49,7 @@
     <ul id="corriendo" class="corriendo" aria-label="Corriendo" hidden></ul>
     <div id="rapidos" class="rapidos" aria-label="Botones rápidos"></div>
 
+    <div id="planear">
     <nav id="dias" class="dias" aria-label="Días">
       <div id="dias-botones" class="dias-botones"></div>
       <label class="dia otra-fecha" title="Otra fecha">📅
@@ -87,6 +95,36 @@
     <p id="vacio" class="tenue vacio" hidden>Nada aquí todavía.</p>
     <p id="ayuda" class="tenue ayuda">Desliza → mañana · ← backlog ·
       toca para editar</p>
+    </div>
+
+    <!-- Registro (js/registro/) -->
+    <section id="registro" class="registro" hidden>
+      <div class="reg-mes">
+        <button id="reg-antes" type="button" class="secundario"
+          aria-label="Mes anterior">‹</button>
+        <h2 id="reg-mes-titulo"></h2>
+        <button id="reg-despues" type="button" class="secundario"
+          aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="reg-sem tenue" aria-hidden="true">
+        <span>L</span><span>M</span><span>M</span><span>J</span>
+        <span>V</span><span>S</span><span>D</span></div>
+      <div id="reg-cal" class="reg-cal"></div>
+      <h2 id="reg-titulo" class="titulo-dia"></h2>
+      <div id="reg-resumen" class="reg-resumen"></div>
+      <div id="reg-caja" class="horario-caja reg-caja">
+        <div id="reg-dia" class="horario-dia">
+          <div id="reg-horas"></div>
+          <div id="reg-bloques" class="horario-bloques"></div>
+          <div id="reg-ahora" class="horario-ahora" hidden></div>
+        </div>
+      </div>
+      <p class="tenue ayuda">Toca un bloque para cambiar sus horas</p>
+      <div id="reg-no" class="reg-no" hidden>
+        <h2 id="reg-no-titulo"></h2>
+        <ul id="reg-lista-no" class="lista"></ul>
+      </div>
+    </section>
   </section>
 </main>
 
@@ -216,6 +254,29 @@
       + Agregar botón</button>
     <div class="ed-acciones">
       <button type="button" id="rap-cancelar" class="secundario">
+        Cancelar</button>
+      <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bloque del registro (js/registro/editor.js) -->
+<dialog id="bloque-editor" class="editor" aria-labelledby="be-titulo">
+  <form id="be-form">
+    <h2 id="be-titulo"></h2>
+    <p id="be-fecha" class="tenue"></p>
+    <div class="ed-dos">
+      <label>Inicio <input type="time" id="be-inicio" required></label>
+      <label>Fin <input type="time" id="be-fin"></label>
+    </div>
+    <p id="be-nota" class="tenue nota"></p>
+    <p id="be-error" class="aviso" role="alert"></p>
+    <div class="ed-borrar">
+      <button type="button" id="be-borrar" class="enlace peligro">
+        Borrar bloque</button>
+    </div>
+    <div class="ed-acciones">
+      <button type="button" id="be-cancelar" class="secundario">
         Cancelar</button>
       <button type="submit" class="primario">Guardar</button>
     </div>
