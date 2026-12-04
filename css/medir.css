@@ -1,0 +1,54 @@
+/* Semana / Medir (js/medir/). Una serie por gráfica, verde de la app;
+   promedio punteado; textos en tinta de texto, nunca del color. */
+.med-graficas { display: grid; gap: 12px; }
+@media (min-width: 700px) {
+  .med-graficas { grid-template-columns: 1fr 1fr; }
+}
+.med-tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde);
+  border-radius: 12px; padding: 10px 12px;
+}
+.med-tarjeta h3 { margin: 0 0 6px; font-size: .9rem; font-weight: 600; }
+.med-dato { margin: 4px 0 0; font-size: .8rem; color: var(--tenue); min-height: 1em; }
+.med-svg { width: 100%; height: auto; display: block; }
+.med-barra { fill: var(--acento); }
+.med-base { stroke: var(--borde); stroke-width: 1; }
+.med-rejilla { stroke: var(--borde); stroke-width: 1; }
+.med-prom { stroke: var(--texto); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .7; }
+.med-eje { fill: var(--tenue); font-size: 11px; }
+.med-punto { fill: var(--acento); stroke: var(--tarjeta); stroke-width: 2; }
+.med-toque { fill: transparent; cursor: pointer; }
+
+.med-habito { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.med-dia {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--tenue); cursor: pointer;
+}
+.med-dia > span {
+  width: 30px; height: 30px; border-radius: 50%; display: grid;
+  place-items: center; border: 1px solid var(--borde);
+}
+.med-dia.si > span { background: var(--acento); color: #08130e; border-color: var(--acento); }
+.med-dia.nada { opacity: .35; }
+.med-dia small { font-size: .7rem; }
+
+.med-lista { display: grid; gap: 6px; }
+.med-fila {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) 2fr auto;
+  align-items: center; gap: 8px; font-size: .85rem; cursor: pointer;
+}
+.med-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.med-pista {
+  position: relative; height: 10px; background: var(--fondo);
+  border-radius: 0 4px 4px 0;
+}
+.med-relleno {
+  display: block; height: 100%; background: var(--acento);
+  border-radius: 0 4px 4px 0; min-width: 2px;
+}
+.med-relleno.marca { background: var(--amarillo); }
+.med-prom-v {
+  position: absolute; top: -3px; bottom: -3px; width: 0;
+  border-left: 1.5px dashed var(--texto); opacity: .7;
+}
+.med-valor { color: var(--tenue); font-size: .8rem; min-width: 2.5em; text-align: right; }

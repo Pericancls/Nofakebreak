@@ -1,24 +1,24 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=4';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=4';
-import { toast } from '../ui/toast.js?v=4';
-import { ponerNube } from '../ui/nube.js?v=4';
-import * as estado from './estado.js?v=4';
+import { $, el } from '../util/dom.js?v=5';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=5';
+import { toast } from '../ui/toast.js?v=5';
+import { ponerNube } from '../ui/nube.js?v=5';
+import * as estado from './estado.js?v=5';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-} from './listas.js?v=4';
-import { crearFila } from './fila.js?v=4';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=4';
-import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=4';
-import { prepararDias, pintarDias } from './dias.js?v=4';
-import { prepararEditor, abrirEditor } from './editor.js?v=4';
+} from './listas.js?v=5';
+import { crearFila } from './fila.js?v=5';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=5';
+import { crear, mover, palomear, destinoDerecha } from './acciones.js?v=5';
+import { prepararDias, pintarDias } from './dias.js?v=5';
+import { prepararEditor, abrirEditor } from './editor.js?v=5';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=4';
-import { conTiempo } from '../crono/tiempo.js?v=4';
-import { pedirEmpezar } from '../crono/vista.js?v=4';
-import { detener } from '../crono/acciones.js?v=4';
+} from '../horario/vista.js?v=5';
+import { conTiempo } from '../crono/tiempo.js?v=5';
+import { pedirEmpezar } from '../crono/vista.js?v=5';
+import { detener } from '../crono/acciones.js?v=5';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 

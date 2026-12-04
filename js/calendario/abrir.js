@@ -1,6 +1,6 @@
 // Abre el .ics: en iPhone/iPad directo como data URL (sale la tarjeta
 // del Calendario); en la compu se descarga el archivo.
-import { ics } from './ics.js?v=4';
+import { ics } from './ics.js?v=5';
 
 const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

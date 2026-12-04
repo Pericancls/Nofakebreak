@@ -1,6 +1,6 @@
 // Datos de la app en memoria, al día con Firestore.
 // datos = { actividades, plantillas (Map), bloques, rapidos, historial }
-import { escuchar } from '../nucleo/datos.js?v=4';
+import { escuchar } from '../nucleo/datos.js?v=5';
 
 // colección → cómo se guarda en `datos`.
 const COLECCIONES = {

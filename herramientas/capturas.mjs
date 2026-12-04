@@ -79,6 +79,23 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   await page.screenshot({ path: `${SALIDA}/${nombre}-backlog.png` });
   await page.click(`#dias [data-valor="${hoy()}"]`);
   await page.click('#vistas [data-vista="lista"]');
+  // Registro y Semana (con un bloque de ayer para que se vea algo).
+  await page.evaluate(async (v) => {
+    const { guardar } = await import(`/js/nucleo/datos.js?v=${v}`);
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const t = (h, m) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
+    guardar('bloques', 'cap-1', { actividad: 'x', nombre: 'Ejercicio', inicio: t(7, 0), fin: t(7, 50) });
+    guardar('bloques', 'cap-2', { actividad: 'y', nombre: 'Cotizar cocina', inicio: t(9, 10), fin: t(11, 0) });
+    guardar('bloques', 'cap-3', { actividad: 'z', nombre: 'Tesis', inicio: t(21, 0), fin: t(23, 20) });
+  }, VERSION);
+  await page.click('#pantallas [data-pantalla="registro"]');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-registro.png`, fullPage: true });
+  await page.click('#pantallas [data-pantalla="semana"]');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SALIDA}/${nombre}-semana.png`, fullPage: true });
+  await page.click('#pantallas [data-pantalla="planear"]');
 }
 await navegador.close();
 servidor.kill();

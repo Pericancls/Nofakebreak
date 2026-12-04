@@ -10,17 +10,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=4">
-<link rel="icon" href="iconos/icono.svg?v=4" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=4">
-<link rel="stylesheet" href="css/plan.css?v=4">
-<link rel="stylesheet" href="css/editor.css?v=4">
-<link rel="stylesheet" href="css/horario.css?v=4">
-<link rel="stylesheet" href="css/crono.css?v=4">
-<link rel="stylesheet" href="css/registro.css?v=4">
-<link rel="stylesheet" href="css/historial.css?v=4">
-<script type="module" src="js/main.js?v=4"></script>
+<link rel="manifest" href="manifest.webmanifest?v=5">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=5">
+<link rel="icon" href="iconos/icono.svg?v=5" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=5">
+<link rel="stylesheet" href="css/plan.css?v=5">
+<link rel="stylesheet" href="css/editor.css?v=5">
+<link rel="stylesheet" href="css/horario.css?v=5">
+<link rel="stylesheet" href="css/crono.css?v=5">
+<link rel="stylesheet" href="css/registro.css?v=5">
+<link rel="stylesheet" href="css/historial.css?v=5">
+<link rel="stylesheet" href="css/medir.css?v=5">
+<script type="module" src="js/main.js?v=5"></script>
 </head>
 <body>
 <header class="barra">
@@ -30,6 +31,8 @@
       aria-pressed="true">Planear</button>
     <button type="button" data-pantalla="registro"
       aria-pressed="false">Registro</button>
+    <button type="button" data-pantalla="semana"
+      aria-pressed="false">Semana</button>
   </nav>
   <span id="nube" class="nube" data-estado="cargando">…</span>
 </header>
@@ -125,6 +128,18 @@
         <h2 id="reg-no-titulo"></h2>
         <ul id="reg-lista-no" class="lista"></ul>
       </div>
+    </section>
+
+    <!-- Semana: revisión semanal en gráficas (js/medir/) -->
+    <section id="semana" class="semana" hidden>
+      <div class="reg-mes">
+        <button id="sem-antes" type="button" class="secundario"
+          aria-label="Semana anterior">‹</button>
+        <h2 id="sem-titulo"></h2>
+        <button id="sem-despues" type="button" class="secundario"
+          aria-label="Semana siguiente">›</button>
+      </div>
+      <div id="sem-graficas" class="med-graficas"></div>
     </section>
   </section>
 </main>

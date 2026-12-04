@@ -23,11 +23,13 @@ test('la primera vez: palomear lo que sigue vivo; el registro viejo se ve', asyn
         segs: [{ s: t(9, 0), e: t(9, 30) }] }],
     });
   }, { v: VERSION, ayer, manana });
-  await esperarNube(page, 'ok');
+  // Que ya esté en el servidor antes de recargar.
+  await expect.poll(async () => (await enServidor(uid, 'pruebas')).length)
+    .toBe(1);
   await page.reload();
 
   const dlg = page.locator('#importar');
-  await expect(dlg).toBeVisible();
+  await expect(dlg).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#imp-registro')).toContainText('1 días');
   await expect(page.locator('#imp-lista .imp-nombre'))
     .toHaveText(['Cabecera mamá', 'Algo viejo', 'Junta obra']);

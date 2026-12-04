@@ -52,8 +52,20 @@ js/crono/             fase 4 Cronómetro:
   acciones.js           empezar / pausar / terminar (bloques)
   rapidos.js            botones rápidos y su editor
   aviso.js vista.js     voz y alarma; pantalla (barra, pasos)
+js/registro/          fase 5 Registro:
+  dia.js                lógica pura (tramos por día, calendario, horas)
+  vista.js editor.js    pantalla y editor de bloque
+js/calendario/        fase 6: ics.js (pura) y abrir.js (.ics)
+js/avisos/            fase 6: cuales.js (pura, la usa el robot),
+                      suscribir.js (🔔), llave.js (VAPID pública)
+js/historial/         fase 7: v1.js (pura) e importar.js (lista)
+js/medir/             fase 8 Semana: calculo.js (pura), graficas.js
+                      (SVG/HTML sin librerías), vista.js
+js/ui/pantallas.js    pestañas Planear · Registro · Semana
 js/semillas/          precargas de una sola vez (ids fijos, no
                       duplican ni reviven lo borrado)
+robot/                avisos.mjs (GitHub Actions cada 5 min,
+                      .github/workflows/avisos.yml); prueba.mjs
 tests/                Playwright; tests/unidad/ = lógica pura
 herramientas/         probar, versión, íconos, capturas
 ```
@@ -75,6 +87,21 @@ la misma división: lógica pura / datos / pantalla.
   Lo que corre se deduce de aquí (no hay `estado/corriendo`): así se
   recupera solo al reabrir y en otro dispositivo. Máximo 2 a la vez.
 - `rapidos/{id}`: botón rápido (nombre, duracion, orden).
+- `suscripciones/{id}`: Web Push de cada dispositivo (endpoint,
+  p256dh, auth). `avisos/{id}`: lo que el robot ya mandó (fecha).
+- `historial/{fecha}`: registro de la v1 como archivo ({bloques}).
+  Se ve en el Registro (gris) y NO cuenta en métricas.
+  `importacion/v1`: { hecho } para no volver a preguntar.
+- La v1 se lee (nunca se escribe) de `users/{uid}`
+  (`js/nucleo/v1.js`; en el emulador: `v2/{uid}/pruebas/v1`).
+
+## Avisos (fase 6)
+Robot en GitHub Actions. Necesita los secretos del repo
+`FIREBASE_SA` (JSON de cuenta de servicio) y `VAPID_PRIVATE` (la
+privada está en `%LOCALAPPDATA%
+ofakebreak-tools\VAPID_PRIVATE.txt`,
+nunca en el repo). Sin secretos no hace nada. Lee solo lo de hoy (corre
+~288 veces al día; cuidar las lecturas de Firestore).
 
 ## Horario (fase 3)
 Día visible 6:00–24:00 (David lo pidió así; el plan decía 5:00).

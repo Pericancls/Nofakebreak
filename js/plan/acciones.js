@@ -1,8 +1,8 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=4';
-import { hoy, sumarDias } from '../util/fechas.js?v=4';
-import { CAMPOS_PLANTILLA } from './listas.js?v=4';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=5';
+import { hoy, sumarDias } from '../util/fechas.js?v=5';
+import { CAMPOS_PLANTILLA } from './listas.js?v=5';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -118,12 +118,14 @@ export function guardarEdicion(item, c, hoyT = hoy()) {
     // Se vuelve repetición a partir de su fecha.
     const rec = nuevoId();
     const desde = c.fecha || hoyT;
+    // Primero la actividad (ya "usa" ese día) y luego la plantilla:
+    // así nunca se ve un instante repetida (ella + su día virtual).
+    guardar(COL, item.id, {
+      ...plantilla, ...propio, rec, instancia: desde, fecha: desde,
+    });
     guardar(REC, rec, {
       ...plantilla, regla: c.regla, desde,
       creado: Date.now(), orden: item.orden ?? Date.now(),
-    });
-    guardar(COL, item.id, {
-      ...plantilla, ...propio, rec, instancia: desde, fecha: desde,
     });
   } else {
     const cambios = { ...distintos(item, plantilla), ...propio };
