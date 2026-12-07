@@ -1,8 +1,8 @@
 // "Agregar al Calendario" (lógica pura): arma el .ics de una
 // actividad con hora. Alarma 30 min antes (o al salir, si es 🚗).
 // Recurrentes con RRULE y SIN UNTIL (Outlook rechaza UNTIL 9999).
-import { aFecha } from '../util/fechas.js?v=13';
-import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=13';
+import { aFecha } from '../util/fechas.js?v=14';
+import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=14';
 
 const DIAS_RR = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const dos = (n) => String(n).padStart(2, '0');
@@ -38,28 +38,45 @@ export function rrule(regla) {
   return null;
 }
 
-// item: { id, nombre, fecha, hora, duracion, rapida, traslado, regla,
-// rec, pasos }. Regresa el texto del .ics o null si no tiene hora.
-export function ics(item, ahora = Date.now()) {
+// Un VEVENT (líneas) de una actividad con hora; null si no tiene.
+// uid: id del evento; rr: regla RRULE (o null); ✓ si ya está hecha.
+export function evento(item, { uid = item.id, rr = null, ahora = Date.now() } = {}) {
   if (!item.hora || !item.fecha) return null;
   const [h, m] = item.hora.split(':').map(Number);
   const ini = h * 60 + m;
   const antes = 30 + (item.traslado ? TRASLADO : 0);
-  const rr = item.rec ? rrule(item.regla) : null;
   const notas = (item.pasos || []).map((p, i) => `${i + 1}. ${p}`).join('\n');
+  const nombre = `${item.hecha ? '✓ ' : ''}${item.nombre ?? ''}`;
   const lineas = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nofakebreak//ES',
-    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
-    `UID:${item.rec || item.id}@nofakebreak`,
+    'BEGIN:VEVENT',
+    `UID:${uid}@nofakebreak`,
     `DTSTAMP:${utc(ahora)}`,
     `DTSTART:${local(item.fecha, ini)}`,
     `DTEND:${local(item.fecha, ini + duracionDe(item))}`,
-    `SUMMARY:${limpio(item.nombre)}`,
+    `SUMMARY:${limpio(nombre)}`,
   ];
   if (rr) lineas.push(`RRULE:${rr}`);
   if (notas) lineas.push(`DESCRIPTION:${limpio(notas)}`);
   lineas.push('BEGIN:VALARM', 'ACTION:DISPLAY',
     `DESCRIPTION:${limpio(item.nombre)}`, `TRIGGER:-PT${antes}M`,
-    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
-  return lineas.join('\r\n') + '\r\n';
+    'END:VALARM', 'END:VEVENT');
+  return lineas;
+}
+
+// Envuelve eventos en un VCALENDAR (líneas con CRLF).
+export function calendario(eventos, extra = []) {
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nofakebreak//ES',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...extra,
+    ...eventos.flat(), 'END:VCALENDAR',
+  ].join('\r\n') + '\r\n';
+}
+
+// item: { id, nombre, fecha, hora, duracion, rapida, traslado, regla,
+// rec, pasos }. Regresa el texto del .ics o null si no tiene hora.
+// (Botón 📅 del editor: una sola; 🔁 con su RRULE.)
+export function ics(item, ahora = Date.now()) {
+  const rr = item.rec ? rrule(item.regla) : null;
+  const ev = evento(item, { uid: item.rec || item.id, rr, ahora });
+  return ev && calendario([ev]);
 }

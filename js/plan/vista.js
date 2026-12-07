@@ -1,33 +1,33 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=13';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=13';
-import { toast } from '../ui/toast.js?v=13';
-import { ponerNube } from '../ui/nube.js?v=13';
-import * as estado from './estado.js?v=13';
+import { $, el } from '../util/dom.js?v=14';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=14';
+import { toast } from '../ui/toast.js?v=14';
+import { ponerNube } from '../ui/nube.js?v=14';
+import * as estado from './estado.js?v=14';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA,
-} from './listas.js?v=13';
-import { crearFila } from './fila.js?v=13';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=13';
-import { activarLevantar } from './levantar.js?v=13';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=13';
+} from './listas.js?v=14';
+import { crearFila } from './fila.js?v=14';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=14';
+import { activarLevantar } from './levantar.js?v=14';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=14';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella,
-} from './acciones.js?v=13';
-import { activarSoltar, soltando } from './soltar.js?v=13';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=13';
-import { duracionDe } from '../horario/proyeccion.js?v=13';
-import { prepararDias, pintarDias } from './dias.js?v=13';
-import { prepararEditor, abrirEditor } from './editor.js?v=13';
+} from './acciones.js?v=14';
+import { activarSoltar, soltando } from './soltar.js?v=14';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=14';
+import { duracionDe } from '../horario/proyeccion.js?v=14';
+import { prepararDias, pintarDias } from './dias.js?v=14';
+import { prepararEditor, abrirEditor } from './editor.js?v=14';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=13';
-import { conTiempo } from '../crono/tiempo.js?v=13';
-import { pedirEmpezar } from '../crono/vista.js?v=13';
-import { detener, moverRegistro } from '../crono/acciones.js?v=13';
+} from '../horario/vista.js?v=14';
+import { conTiempo } from '../crono/tiempo.js?v=14';
+import { pedirEmpezar } from '../crono/vista.js?v=14';
+import { detener, moverRegistro } from '../crono/acciones.js?v=14';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.

@@ -4,7 +4,7 @@
 //   horario). Las hechas al final.
 // - Al reordenar a mano solo cuentan las "flotantes" (sin hora ni
 //   hechas): las de hora se acomodan solas.
-import { proyectar } from '../horario/proyeccion.js?v=13';
+import { proyectar } from '../horario/proyeccion.js?v=14';
 
 export const flotante = (i) => !i.hecha && !i.hora;
 

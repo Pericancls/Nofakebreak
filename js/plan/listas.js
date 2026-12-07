@@ -8,7 +8,7 @@
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla.
-import { cumple } from './reglas.js?v=13';
+import { cumple } from './reglas.js?v=14';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',

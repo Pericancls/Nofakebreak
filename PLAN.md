@@ -44,6 +44,7 @@ Todo lo que no ayude a una de estas dos cosas se queda fuera. Regla extra: la ap
 
 ### Calendario
 - "Agregar al Calendario" para actividades con hora (.ics con alarma). Recurrentes con RRULE.
+- Calendario suscrito (📅 del pie): todo lo que tiene hora sale solo en el Calendario del iPhone (o Outlook). Lo arma el robot en un gist secreto de GitHub.
 
 ### Notificaciones
 - 30 min antes de cada actividad con hora.

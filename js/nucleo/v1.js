@@ -4,7 +4,7 @@
 import {
   doc, getDoc,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { auth, db, EMULADOR } from './firebase.js?v=13';
+import { auth, db, EMULADOR } from './firebase.js?v=14';
 
 // Regresa los datos o null (no hay, o no se pudo leer).
 export async function leerV1() {

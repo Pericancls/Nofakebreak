@@ -1,6 +1,7 @@
-# Robot de avisos de Nofakebreak (robot/avisos.mjs).
-# Necesita los secretos FIREBASE_SA y VAPID_PRIVATE (los pone David en
-# GitHub → Settings → Secrets and variables → Actions).
+# Robots de Nofakebreak: avisos (robot/avisos.mjs) y calendario del
+# iPhone (robot/calendario.mjs). Secretos (los pone David en GitHub →
+# Settings → Secrets and variables → Actions): FIREBASE_SA, y
+# VAPID_PRIVATE para avisos / GIST_TOKEN para el calendario.
 name: Avisos
 on:
   schedule:
@@ -28,3 +29,8 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+      - run: node robot/calendario.mjs
+        if: ${{ !cancelled() }}
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}

@@ -61,7 +61,8 @@ js/crono/             fase 4 Cronómetro:
 js/registro/          fase 5 Registro:
   dia.js                lógica pura (tramos por día, calendario, horas)
   vista.js editor.js    pantalla y editor de bloque
-js/calendario/        fase 6: ics.js (pura) y abrir.js (.ics)
+js/calendario/        fase 6: ics.js (pura) y abrir.js (.ics);
+                      feed.js (pura) y suscribir.js (📅 del pie)
 js/avisos/            fase 6: cuales.js (pura, la usa el robot),
                       suscribir.js (🔔), llave.js (VAPID pública)
 js/historial/         fase 7: v1.js (pura) e importar.js (lista)
@@ -70,8 +71,9 @@ js/medir/             fase 8 Semana: calculo.js (pura), graficas.js
 js/ui/pantallas.js    pestañas Planear · Registro · Semana
 js/semillas/          precargas de una sola vez (ids fijos, no
                       duplican ni reviven lo borrado)
-robot/                avisos.mjs (GitHub Actions cada 5 min,
-                      .github/workflows/avisos.yml); prueba.mjs
+robot/                avisos.mjs y calendario.mjs (GitHub Actions
+                      cada 5 min, .github/workflows/avisos.yml);
+                      prueba.mjs, prueba-calendario.mjs
 tests/                Playwright; tests/unidad/ = lógica pura
 herramientas/         probar, versión, íconos, capturas
 ```
@@ -96,6 +98,8 @@ la misma división: lógica pura / datos / pantalla.
 - `rapidos/{id}`: botón rápido (nombre, duracion, orden).
 - `suscripciones/{id}`: Web Push de cada dispositivo (endpoint,
   p256dh, auth). `avisos/{id}`: lo que el robot ya mandó (fecha).
+- `calendario/feed`: calendario del iPhone. La app pone `pedido`;
+  el robot deja `url` (gist secreto), `gist`, `firma`, `hash`.
 - `historial/{fecha}`: registro de la v1 como archivo ({bloques}).
   Se ve en el Registro (gris) y NO cuenta en métricas.
   `importacion/v1`: { hecho } para no volver a preguntar.
@@ -107,7 +111,11 @@ Robot en GitHub Actions. Necesita los secretos del repo
 `FIREBASE_SA` (JSON de cuenta de servicio) y `VAPID_PRIVATE` (la
 privada está en `%LOCALAPPDATA%
 ofakebreak-tools\VAPID_PRIVATE.txt`,
-nunca en el repo). Sin secretos no hace nada. Lee solo lo de hoy (corre
+nunca en el repo). Calendario del iPhone (`robot/calendario.mjs`): necesita además
+`GIST_TOKEN` (token de GitHub solo con permiso `gist`); sube el .ics
+(30 días atrás a 120 adelante) a un gist secreto y el iPhone se
+suscribe. Solo rehace si cambió algo (3 lecturas por vuelta).
+Sin secretos no hace nada. Avisos lee solo lo de hoy (corre
 ~288 veces al día; cuidar las lecturas de Firestore).
 
 ## Horario (fase 3)
