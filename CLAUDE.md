@@ -3,7 +3,7 @@
 **Fuente de verdad: `PLAN.md`.** Léelo antes de cambiar algo.
 
 ## David
-Dueño de PICUM (carpintería) y estudiante de maestría. Usa la app en
+Dueño de PICUM (carpintería). Terminó la maestría (dic 2026). Usa la app en
 iPhone (principal), iPad y compu Windows con Chrome.
 
 ## Para qué es la app
