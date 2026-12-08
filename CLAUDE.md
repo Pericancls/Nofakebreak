@@ -71,8 +71,8 @@ js/medir/             fase 8 Semana: calculo.js (pura), graficas.js
 js/ui/pantallas.js    pestañas Planear · Registro · Semana
 js/semillas/          precargas de una sola vez (ids fijos, no
                       duplican ni reviven lo borrado)
-robot/                avisos.mjs y calendario.mjs (GitHub Actions
-                      cada 5 min, .github/workflows/avisos.yml);
+robot/                avisos.mjs y calendario.mjs (GitHub Actions,
+                      ~cada hora, .github/workflows/avisos.yml);
                       prueba.mjs, prueba-calendario.mjs
 tests/                Playwright; tests/unidad/ = lógica pura
 herramientas/         probar, versión, íconos, capturas
@@ -106,17 +106,27 @@ la misma división: lógica pura / datos / pantalla.
 - La v1 se lee (nunca se escribe) de `users/{uid}`
   (`js/nucleo/v1.js`; en el emulador: `v2/{uid}/pruebas/v1`).
 
-## Avisos (fase 6)
-Robot en GitHub Actions. Necesita los secretos del repo
-`FIREBASE_SA` (JSON de cuenta de servicio) y `VAPID_PRIVATE` (la
-privada está en `%LOCALAPPDATA%
-ofakebreak-tools\VAPID_PRIVATE.txt`,
-nunca en el repo). Calendario del iPhone (`robot/calendario.mjs`): necesita además
-`GIST_TOKEN` (token de GitHub solo con permiso `gist`); sube el .ics
-(30 días atrás a 120 adelante) a un gist secreto y el iPhone se
-suscribe. Solo rehace si cambió algo (3 lecturas por vuelta).
-Sin secretos no hace nada. Avisos lee solo lo de hoy (corre
-~288 veces al día; cuidar las lecturas de Firestore).
+## Avisos y calendario (fase 6)
+Robots en GitHub Actions (`.github/workflows/avisos.yml`).
+Secretos del repo:
+- `FIREBASE_SA` (JSON de cuenta de servicio): **ya está** (7 dic 2026).
+- `GIST_TOKEN` (token de GitHub solo con permiso `gist`): **ya está**.
+- `VAPID_PRIVATE` (para avisos 🔔): falta. La privada está en
+  `%LOCALAPPDATA%\nofakebreak-tools\VAPID_PRIVATE.txt`, nunca en
+  el repo.
+Sin su secreto, cada robot no hace nada.
+
+Calendario del iPhone (`robot/calendario.mjs`): sube el .ics (30
+días atrás a 120 adelante) a un gist secreto; David ya está
+suscrito en el iPhone (7 dic 2026) y funciona. Solo rehace si
+cambió algo (3 lecturas por vuelta).
+
+Ojo: el cron dice cada 5 min, pero GitHub lo corre más o menos
+**cada hora**. Un cambio tarda hasta ~1 h en llegar al calendario
+(y los avisos llegarían tarde). Arreglo platicado, sin hacer: que
+cron-job.org dispare `workflow_dispatch` cada 5 min.
+Avisos lee solo lo de hoy (podría correr ~288 veces al día; cuidar
+las lecturas de Firestore).
 
 ## Horario (fase 3)
 Día visible 6:00–24:00 (David lo pidió así; el plan decía 5:00).
