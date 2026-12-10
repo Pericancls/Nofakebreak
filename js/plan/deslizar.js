@@ -1,6 +1,6 @@
 // Deslizar filas con el dedo (o el mouse):
 // derecha → alDeslizar('derecha', li); izquierda → 'izquierda'.
-import { levantando } from './levantar.js?v=16';
+import { levantando } from './levantar.js?v=17';
 
 const UMBRAL = 80; // px para que cuente
 const ARRANQUE = 10; // px antes de decidir si es deslizar o scroll

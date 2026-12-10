@@ -1,7 +1,7 @@
 // Gráficas chiquitas en SVG/HTML (sin librerías). Una sola serie por
 // gráfica, en el verde de la app, con la línea del promedio punteada.
 // Tocar una barra muestra su dato abajo (en iPhone no hay "hover").
-import { el } from '../util/dom.js?v=16';
+import { el } from '../util/dom.js?v=17';
 
 const NS = 'http://www.w3.org/2000/svg';
 const ANCHO = 340;

@@ -256,3 +256,28 @@ test('ocultar las hechas (se recuerda)', async ({ browser }) => {
   await expect(fila(page, 'Lijar')).toHaveCount(1);
   expect(errores).toEqual([]);
 });
+
+test('horario: cada bloque del color de su categoría y su nombre a la derecha', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'hor-cat', errores, IPHONE);
+  await agregar(page, 'Cotizar cocina');
+  await editar(page, 'Cotizar cocina');
+  await page.fill('#ed-categoria', 'PICUM – Clientes');
+  await page.fill('#ed-hora', '09:00');
+  await page.fill('#ed-duracion', '60');
+  await guardarEditor(page);
+  await agregar(page, 'Sin nada');
+  await ponerHora(page, 'Sin nada', '11:00', 60);
+  await verComo(page, 'horario');
+  const b = bloque(page, 'Cotizar cocina');
+  await expect(b.locator('.b-cat')).toHaveText('PICUM – Clientes');
+  await expect(b).toHaveClass(/con-cat/);
+  const c = await b.evaluate((x) => x.style.getPropertyValue('--cat'));
+  expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  // Sin categoría: ni color ni etiqueta.
+  await expect(bloque(page, 'Sin nada').locator('.b-cat')).toHaveCount(0);
+  await expect(bloque(page, 'Sin nada')).not.toHaveClass(/con-cat/);
+  expect(errores).toEqual([]);
+});

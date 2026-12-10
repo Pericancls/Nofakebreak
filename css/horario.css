@@ -23,6 +23,17 @@
   background: #4a2626; border-left-color: var(--rojo);
   color: #f2c6c3;
 }
+/* Color de su categoría (js/plan/categorias.js); 🚗 sigue en rojo. */
+.bloque.con-cat {
+  background: color-mix(in srgb, var(--cat) 24%, var(--tarjeta));
+  border-left-color: var(--cat);
+}
+.b-cat {
+  flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: .7rem; font-weight: 600;
+  color: var(--cat, var(--tenue)); padding-top: 2px;
+}
+.bloque.corto .b-cat { order: 1; padding-top: 0; }
 .bloque.hecha { opacity: .5; }
 .bloque.hecha .b-nombre { text-decoration: line-through; }
 .bloque.choque { outline: 2px solid var(--rojo); outline-offset: -2px; }

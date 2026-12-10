@@ -5,7 +5,7 @@
 // horario. Si se mueve antes de tiempo, es scroll o deslizar.
 import {
   levantar, sobre, soltarEn, cancelarArrastre, seguir,
-} from './soltar.js?v=16';
+} from './soltar.js?v=17';
 
 const ESPERA = 400; // ms presionada antes de agarrarla
 const ARRANQUE = 8; // px: moverse antes = scroll o deslizar

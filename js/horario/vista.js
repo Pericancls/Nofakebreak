@@ -1,17 +1,18 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
 // con la hora actual que avanza sola y se mantiene a la vista.
-import { $, el } from '../util/dom.js?v=16';
-import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=16';
-import { palomita } from '../plan/fila.js?v=16';
+import { $, el } from '../util/dom.js?v=17';
+import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=17';
+import { palomita } from '../plan/fila.js?v=17';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=16';
+} from '../ui/arrastrar.js?v=17';
 
 export const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo
 const CORTO = 46; // px: bloque de una sola línea (≤ 35 min)
 
 let items = new Map(); // id → actividad
+let color = new Map(); // categoría → color (js/plan/categorias.js)
 let llave = ''; // para no redibujar si nada cambió
 let hoyAqui = false; // el horario que se ve es el de hoy
 let tocado = 0; // última vez que David movió el horario
@@ -59,7 +60,9 @@ export function prepararHorario({ alPalomear, alAbrir, alMoverHecha }) {
 }
 
 // Dibuja el horario de `fecha` con sus actividades.
-export function pintarHorario(lista, { fecha, hoyT }) {
+// colores: Map categoría → color (cada bloque toma el de la suya).
+export function pintarHorario(lista, { fecha, hoyT, colores = new Map() }) {
+  color = colores;
   hoyAqui = fecha === hoyT;
   const ahora = hoyAqui ? minAhora() : null;
   const { bloques, fuera } = proyectar(lista, { fecha, ahora });
@@ -81,10 +84,12 @@ export function enfocarAhora() {
   if (!hoyAqui) $('horario-caja').scrollTop = 0;
 }
 
+const categoria = (i) => i.categoria?.trim() || '';
+
 function firma(b) {
   const i = b.item;
   return [i.id, i.nombre, i.hecha, b.tipo, b.ini, b.fin, b.col, b.cols,
-    b.candado, b.choque].join('|');
+    b.candado, b.choque, categoria(i), color.get(categoria(i))].join('|');
 }
 
 function crearBloque(b) {
@@ -112,6 +117,14 @@ function crearBloque(b) {
       className: 'b-nombre',
       textContent: (b.choque ? '⚠ ' : b.candado ? '🔒 ' : '') + b.item.nombre,
     }));
+    // Su categoría hasta la derecha y el bloque de su color.
+    const cat = categoria(b.item);
+    if (cat) div.append(el('span', { className: 'b-cat', textContent: cat }));
+    const c = color.get(cat);
+    if (c) {
+      div.classList.add('con-cat');
+      div.style.setProperty('--cat', c);
+    }
   }
   div.append(el('span', {
     className: 'b-hora', textContent: `${aHora(b.ini)}–${aHora(b.fin)}`,
