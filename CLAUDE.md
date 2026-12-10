@@ -68,9 +68,13 @@ js/avisos/            fase 6: cuales.js (pura, la usa el robot),
 js/historial/         fase 7: v1.js (pura) e importar.js (lista)
 js/medir/             fase 8 Semana: calculo.js (pura), graficas.js
                       (SVG/HTML sin librerías), vista.js
+js/objetivos/         🎯 3 objetivos de la semana + 🏃 días de
+                      ejercicio (franja fija arriba): semana.js
+                      (pura) y vista.js
 js/ui/pantallas.js    pestañas Planear · Registro · Semana
 js/semillas/          precargas de una sola vez (ids fijos, no
-                      duplican ni reviven lo borrado)
+                      duplican ni reviven lo borrado): dic-4.js,
+                      dic-10.js (plan del 10–23 dic), faltan.js
 robot/                avisos.mjs y calendario.mjs (GitHub Actions,
                       ~cada hora, .github/workflows/avisos.yml);
                       prueba.mjs, prueba-calendario.mjs
@@ -96,6 +100,10 @@ la misma división: lógica pura / datos / pantalla.
   Lo que corre se deduce de aquí (no hay `estado/corriendo`): así se
   recupera solo al reabrir y en otro dispositivo. Máximo 2 a la vez.
 - `rapidos/{id}`: botón rápido (nombre, duracion, orden).
+- `objetivos/{lunes}`: { lista: [3 textos], meta (días de ejercicio,
+  5 por defecto) }. El domingo se editan los de la semana que viene.
+  Cuenta como ejercicio lo hecho (o cronometrado) que se llame
+  "ejercicio" o sea de la categoría "Ejercicio".
 - `suscripciones/{id}`: Web Push de cada dispositivo (endpoint,
   p256dh, auth). `avisos/{id}`: lo que el robot ya mandó (fecha).
 - `calendario/feed`: calendario del iPhone. La app pone `pedido`;

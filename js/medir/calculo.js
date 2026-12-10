@@ -1,10 +1,10 @@
 // Medir (lógica pura): los números de la revisión semanal. Todo sale
 // solo de lo que ya se guarda (sin botones extra). Solo datos de la
 // v2: el registro viejo (historial) no cuenta.
-import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=14';
-import { cumple } from '../plan/reglas.js?v=14';
-import { combinar } from '../plan/listas.js?v=14';
-import { tramos, minutos } from '../registro/dia.js?v=14';
+import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=15';
+import { cumple } from '../plan/reglas.js?v=15';
+import { combinar } from '../plan/listas.js?v=15';
+import { tramos, minutos } from '../registro/dia.js?v=15';
 
 export const DESDE = 5 * 60; // tiempo registrado: 5:00–23:00
 export const HASTA = 23 * 60;
@@ -61,13 +61,27 @@ export function dormir(fecha, datos) {
   return fin === null ? null : Math.round((fin - d0) / 60_000);
 }
 
-// ¿Hizo ejercicio? (un bloque o una actividad hecha que se llame así).
-const esEjercicio = (n) => /ejercicio/i.test(n ?? '');
+// ¿Hizo ejercicio? Un bloque o una actividad hecha que se llame así
+// o que sea de la categoría "Ejercicio" (CrossFit, correr…).
+const EJ = /ejercicio/i;
+const esEjercicio = (a) => !!a && (EJ.test(a.nombre ?? '')
+  || a.categoria?.trim().toLowerCase() === 'ejercicio');
+
+// La actividad de un bloque (si es un día de 🔁 que no tiene
+// documento, su plantilla: el id es `${rec}_${fecha}`).
+function actividadDe(id, datos) {
+  if (!id) return null;
+  const a = datos.actividades.find((x) => x.id === id);
+  if (a) return combinar(a, datos.plantillas);
+  return datos.plantillas.get(id.slice(0, id.lastIndexOf('_')));
+}
+
 export function ejercicio(fecha, datos) {
-  return datos.bloques.some((b) => !b.borrado && esEjercicio(b.nombre)
-    && aTexto(new Date(b.inicio)) === fecha)
+  return datos.bloques.some((b) => !b.borrado
+    && aTexto(new Date(b.inicio)) === fecha
+    && (EJ.test(b.nombre ?? '') || esEjercicio(actividadDe(b.actividad, datos))))
     || vivas(datos).some((a) => a.fecha === fecha && a.hecha
-      && esEjercicio(a.nombre));
+      && esEjercicio(combinar(a, datos.plantillas)));
 }
 
 // Lo que más se movió (para desglosar en pasos).

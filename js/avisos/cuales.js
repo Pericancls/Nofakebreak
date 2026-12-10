@@ -4,10 +4,10 @@
 // 2. Si lleva un rato sin nada corriendo: 6:00–22:30, lun–sáb,
 //    máximo 1 por hora. No avisa si hay algo con hora en curso.
 // `enviados`: Set de ids ya mandados hoy (no se repiten).
-import { aTexto } from '../util/fechas.js?v=14';
-import { delDia } from '../plan/listas.js?v=14';
-import { aMin, duracionDe, TRASLADO } from '../horario/proyeccion.js?v=14';
-import { corriendo } from '../crono/tiempo.js?v=14';
+import { aTexto } from '../util/fechas.js?v=15';
+import { delDia } from '../plan/listas.js?v=15';
+import { aMin, duracionDe, TRASLADO } from '../horario/proyeccion.js?v=15';
+import { corriendo } from '../crono/tiempo.js?v=15';
 
 export const ANTES = 30; // min
 const HOLGURA = 5; // el robot puede tardar: avisa de 35 a -5 min

@@ -1,0 +1,80 @@
+// 🎯 Objetivos de la semana (fijos arriba) + 🏃 contador de ejercicio,
+// y la precarga del plan del 10 dic.
+import { test, expect } from '@playwright/test';
+import {
+  abrir, agregar, fila, editar, guardarEditor, enServidor, IPHONE, COMPU,
+} from './ayuda.js';
+import { hoy } from '../js/util/fechas.js';
+import { semilla } from '../js/semillas/dic-10.js';
+import { faltan } from '../js/semillas/faltan.js';
+
+const DOMINGO = new Date().getDay() === 0;
+
+test('objetivos: se editan, se ven arriba y el ejercicio cuenta', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'obj1', errores, IPHONE);
+  const franja = page.locator('#objetivos');
+  await expect(franja).toBeVisible();
+  await expect(page.locator('#obj-vacio')).toBeVisible();
+  await expect(page.locator('#obj-cuenta')).toHaveText('0/5');
+  await expect(page.locator('#obj-puntos span')).toHaveCount(5);
+
+  await franja.click();
+  await expect(page.locator('#obj-editor')).toBeVisible();
+  await page.fill('#obj-1', 'Enviar cotización');
+  await page.fill('#obj-2', 'Llamar al prospecto');
+  await page.fill('#obj-3', 'Ejercicio');
+  await page.fill('#obj-meta', '4');
+  await page.click('#obj-form button[type=submit]');
+  await expect(page.locator('#obj-editor')).toBeHidden();
+  if (DOMINGO) {
+    // El domingo se guardan para la semana que viene.
+    await expect(page.locator('#toast')).toContainText('semana que viene');
+  } else {
+    await expect(page.locator('#obj-lista li')).toHaveText([
+      'Enviar cotización', 'Llamar al prospecto', 'Ejercicio']);
+    await expect(page.locator('#obj-cuenta')).toHaveText('0/4');
+  }
+
+  // Una actividad de la categoría "Ejercicio" palomeada cuenta el día.
+  await agregar(page, 'Correr');
+  await editar(page, 'Correr');
+  await page.fill('#ed-categoria', 'Ejercicio');
+  await guardarEditor(page);
+  await fila(page, 'Correr').locator('.palomita').check();
+  await expect(franja).toHaveAttribute('data-hechos', '1');
+  await expect(page.locator('#obj-puntos span.si')).toHaveCount(1);
+
+  // Se queda arriba al recorrer la página.
+  await expect(franja).toHaveCSS('position', 'sticky');
+  await expect(franja).toHaveCSS('top', '0px');
+  expect(errores).toEqual([]);
+});
+
+test('precarga del 10 dic: ejercicio 🔁, tareas y objetivos, una vez', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page, uid } = await abrir(browser, 'compu', 'plan10', errores,
+    COMPU, '/?emu&semilla=dic-10');
+  await expect.poll(async () => (await enServidor(uid, 'recurrentes'))
+    .length).toBe(3);
+  // Las de hoy en adelante (lo de días pasados no se carga).
+  const n = faltan(semilla(0), { actividades: [], plantillas: new Map() },
+    hoy()).filter((x) => x.col === 'actividades').length;
+  const tareas = async () => (await enServidor(uid)).length;
+  await expect.poll(tareas).toBe(n);
+  if (hoy() <= '2026-12-13') {
+    await expect.poll(async () => (await enServidor(uid, 'objetivos'))
+      .length).toBe(1);
+  }
+  // Recargar no duplica nada.
+  await page.reload();
+  await expect(page.locator('#app')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await tareas()).toBe(n);
+  expect((await enServidor(uid, 'recurrentes')).length).toBe(3);
+  expect(errores).toEqual([]);
+});

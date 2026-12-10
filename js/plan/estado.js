@@ -1,6 +1,7 @@
 // Datos de la app en memoria, al día con Firestore.
-// datos = { actividades, plantillas (Map), bloques, rapidos, historial }
-import { escuchar } from '../nucleo/datos.js?v=14';
+// datos = { actividades, plantillas (Map), bloques, rapidos, historial,
+//   objetivos }
+import { escuchar } from '../nucleo/datos.js?v=15';
 
 // colección → cómo se guarda en `datos`.
 const COLECCIONES = {
@@ -9,11 +10,12 @@ const COLECCIONES = {
   bloques: (l) => ['bloques', l], // cronómetro (js/crono/)
   rapidos: (l) => ['rapidos', l], // botones rápidos (js/crono/)
   historial: (l) => ['historial', l], // registro de la v1 (js/historial/)
+  objetivos: (l) => ['objetivos', l], // 🎯 de la semana (js/objetivos/)
 };
 
 const vacios = () => ({
   actividades: [], plantillas: new Map(), bloques: [], rapidos: [],
-  historial: [],
+  historial: [], objetivos: [],
 });
 
 const datos = vacios();

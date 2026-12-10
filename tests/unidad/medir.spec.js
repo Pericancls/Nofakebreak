@@ -58,3 +58,18 @@ test('revisión: días futuros sin dato', () => {
   expect(r.dias.map((x) => x.planeadas)).toEqual([0, 0, 0, 0, null, null, null]);
   expect(r.dias.map((x) => x.dormir === null)).toEqual(Array(7).fill(true));
 });
+
+test('ejercicio también por categoría (🔁 sin tocar y bloque)', () => {
+  const t = { id: 'cf', nombre: 'CrossFit', categoria: 'Ejercicio',
+    regla: { tipo: 'semana', dias: [3] } };
+  // Palomeada: el documento de la 🔁 solo trae rec (nombre y categoría
+  // salen de la plantilla).
+  const hecha = datos([{ id: `cf_${D}`, rec: 'cf', instancia: D, fecha: D,
+    hecha: true }], [], [t]);
+  expect(ejercicio(D, hecha)).toBe(true);
+  // Con cronómetro en un día virtual (el bloque apunta a `cf_fecha`).
+  const b = [{ id: '1', actividad: 'cf_2026-12-03', nombre: 'CrossFit',
+    inicio: ms(3, 6, 0), fin: ms(3, 7, 0) }];
+  expect(ejercicio('2026-12-03', datos([], b, [t]))).toBe(true);
+  expect(ejercicio('2026-12-03', datos([], b, []))).toBe(false);
+});

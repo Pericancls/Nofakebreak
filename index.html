@@ -10,18 +10,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=14">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=14">
-<link rel="icon" href="iconos/icono.svg?v=14" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=14">
-<link rel="stylesheet" href="css/plan.css?v=14">
-<link rel="stylesheet" href="css/editor.css?v=14">
-<link rel="stylesheet" href="css/horario.css?v=14">
-<link rel="stylesheet" href="css/crono.css?v=14">
-<link rel="stylesheet" href="css/registro.css?v=14">
-<link rel="stylesheet" href="css/historial.css?v=14">
-<link rel="stylesheet" href="css/medir.css?v=14">
-<script type="module" src="js/main.js?v=14"></script>
+<link rel="manifest" href="manifest.webmanifest?v=15">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=15">
+<link rel="icon" href="iconos/icono.svg?v=15" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=15">
+<link rel="stylesheet" href="css/plan.css?v=15">
+<link rel="stylesheet" href="css/editor.css?v=15">
+<link rel="stylesheet" href="css/horario.css?v=15">
+<link rel="stylesheet" href="css/crono.css?v=15">
+<link rel="stylesheet" href="css/registro.css?v=15">
+<link rel="stylesheet" href="css/historial.css?v=15">
+<link rel="stylesheet" href="css/medir.css?v=15">
+<link rel="stylesheet" href="css/objetivos.css?v=15">
+<script type="module" src="js/main.js?v=15"></script>
 </head>
 <body>
 <header class="barra">
@@ -49,6 +50,20 @@
 
   <!-- Planear (js/plan/) -->
   <section id="app" hidden>
+    <!-- 🎯 Objetivos de la semana + 🏃 ejercicio (js/objetivos/) -->
+    <div id="objetivos" class="objetivos" role="button" tabindex="0"
+      aria-label="Objetivos de la semana (toca para editar)">
+      <span class="obj-icono" aria-hidden="true">🎯</span>
+      <ol id="obj-lista" class="obj-lista"></ol>
+      <span id="obj-vacio" class="obj-vacio tenue" hidden>Toca para poner
+        los 3 objetivos de la semana</span>
+      <span class="obj-ej" aria-label="Días de ejercicio esta semana">
+        <span class="obj-ej-titulo" aria-hidden="true">🏃</span>
+        <span id="obj-puntos" class="obj-puntos" aria-hidden="true"></span>
+        <span id="obj-cuenta" class="obj-cuenta"></span>
+      </span>
+    </div>
+
     <!-- Cronómetro (js/crono/) -->
     <ul id="corriendo" class="corriendo" aria-label="Corriendo" hidden></ul>
     <div id="rapidos" class="rapidos" aria-label="Botones rápidos"></div>
@@ -271,6 +286,26 @@
 
     <div class="ed-acciones">
       <button type="button" id="ed-cancelar" class="secundario">
+        Cancelar</button>
+      <button type="submit" class="primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Objetivos de la semana (js/objetivos/vista.js) -->
+<dialog id="obj-editor" class="editor" aria-labelledby="obj-titulo">
+  <form id="obj-form">
+    <h2 id="obj-titulo">Objetivos de la semana</h2>
+    <ol class="obj-campos">
+      <li><input id="obj-1" autocomplete="off" aria-label="Objetivo 1"></li>
+      <li><input id="obj-2" autocomplete="off" aria-label="Objetivo 2"></li>
+      <li><input id="obj-3" autocomplete="off" aria-label="Objetivo 3"></li>
+    </ol>
+    <label class="obj-meta">🏃 Meta de ejercicio:
+      <input id="obj-meta" type="number" min="1" max="7" step="1"
+        inputmode="numeric"> días</label>
+    <div class="ed-acciones">
+      <button type="button" id="obj-cancelar" class="secundario">
         Cancelar</button>
       <button type="submit" class="primario">Guardar</button>
     </div>

@@ -1,0 +1,47 @@
+/* 🎯 Objetivos de la semana + 🏃 ejercicio (js/objetivos/).
+   Fija arriba al recorrer; chica para no quitarle lugar al día. */
+.objetivos {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 0 -16px 8px; padding: 6px 16px;
+  background: var(--fondo); border-bottom: 1px solid var(--borde);
+  font-size: .85rem; line-height: 1.35; cursor: pointer;
+}
+.objetivos:focus-visible { outline: 2px solid var(--acento); }
+.obj-icono { flex: none; }
+.obj-lista {
+  flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none;
+}
+.obj-lista li {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.obj-vacio { flex: 1; }
+
+.obj-ej {
+  flex: none; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 3px;
+}
+.obj-ej-titulo { display: none; }
+.obj-puntos { display: flex; gap: 3px; }
+.obj-puntos span {
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1px solid var(--tenue);
+}
+.obj-puntos span.si { background: var(--acento); border-color: var(--acento); }
+.obj-cuenta { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Compu e iPad: los 3 en un renglón. */
+@media (min-width: 1000px) {
+  .objetivos { align-items: center; margin: 0 0 8px; padding: 6px 0; }
+  .obj-lista { display: flex; gap: 28px; }
+  .obj-lista li { flex: 1; min-width: 0; }
+  .obj-ej { flex-direction: row; align-items: center; gap: 8px; }
+  .obj-ej-titulo { display: inline; }
+}
+
+/* Editor */
+.obj-campos { padding-left: 1.4em; margin: 12px 0; }
+.obj-campos li { margin: 6px 0; }
+.obj-campos input { width: 100%; }
+.obj-meta { display: flex; align-items: center; gap: 8px; }
+.obj-meta input { width: 64px; }

@@ -121,7 +121,7 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
 test('precarga del 4 dic: una sola vez, sin duplicar', async ({ browser }) => {
   const errores = [];
   const { page, uid } = await abrir(browser, 'iPhone', 'semilla', errores,
-    IPHONE, '/?emu&semilla');
+    IPHONE, '/?emu&semilla=dic-4');
   await elegirDia(page, 'backlog');
   await expect(page.locator('#lista .grupo')).toHaveText([
     'Boda · 5', 'PICUM – Clientes · 5', 'PICUM – Ventas y negocio · 2',

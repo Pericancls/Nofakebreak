@@ -64,9 +64,3 @@ export function semilla(base) {
     },
   }));
 }
-
-// Las que faltan: no existen (ni borradas) y aún tienen sentido.
-export function faltan(lista, actividades, hoyT) {
-  const hay = new Set(actividades.map((a) => a.id));
-  return lista.filter((s) => !hay.has(s.id) && (!s.hasta || hoyT <= s.hasta));
-}
