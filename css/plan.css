@@ -180,9 +180,12 @@
   }
   #planear.dos > * { grid-column: 1; }
   #planear.dos > #horario {
-    grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 8px;
+    grid-column: 2; grid-row: 1 / span 20; position: sticky;
+    top: calc(var(--franja, 0px) + 8px); /* debajo de los 🎯 */
   }
-  #planear.dos .horario-caja { height: calc(100dvh - 140px); }
+  #planear.dos .horario-caja {
+    height: calc(100dvh - 140px - var(--franja, 0px));
+  }
   /* Con mouse no hay deslizar de lado: los días van en renglones
      (si no, "Backlog" se sale de la vista). */
   .dias { overflow: visible; align-items: flex-start; }

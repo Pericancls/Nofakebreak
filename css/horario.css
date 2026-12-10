@@ -1,6 +1,9 @@
 /* Horario del día (js/horario/). 1 min = 1.2 px (ver vista.js). */
+/* El alto de verdad lo mide js/horario/alto.js; esto es el respaldo.
+   --franja: alto de los 🎯 objetivos (js/objetivos/vista.js). */
 .horario-caja {
-  height: calc(100dvh - 250px); min-height: 320px; overflow-y: auto;
+  height: calc(100dvh - 300px - var(--franja, 0px)); min-height: 320px;
+  overflow-y: auto;
   border: 1px solid var(--borde); border-radius: 12px;
   background: var(--tarjeta); -webkit-overflow-scrolling: touch;
 }

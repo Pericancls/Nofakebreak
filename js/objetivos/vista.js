@@ -1,14 +1,14 @@
 // Franja fija arriba: 🎯 los 3 objetivos de la semana y 🏃 cuántos
 // días de ejercicio van (puntos llenos = días hechos). Al tocarla se
 // editan (el domingo, los de la semana que viene).
-import { $, el } from '../util/dom.js?v=17';
-import { hoy, titulo } from '../util/fechas.js?v=17';
-import { guardar } from '../nucleo/datos.js?v=17';
-import { alCambiar, leer } from '../plan/estado.js?v=17';
-import { toast } from '../ui/toast.js?v=17';
+import { $, el } from '../util/dom.js?v=18';
+import { hoy, titulo } from '../util/fechas.js?v=18';
+import { guardar } from '../nucleo/datos.js?v=18';
+import { alCambiar, leer } from '../plan/estado.js?v=18';
+import { toast } from '../ui/toast.js?v=18';
 import {
   CUANTOS, META, franja, deLaSemana, semanaAEditar,
-} from './semana.js?v=17';
+} from './semana.js?v=18';
 
 let editando = null; // lunes de la semana que se edita
 
@@ -26,6 +26,12 @@ export function prepararObjetivos() {
   });
   $('obj-cancelar').addEventListener('click', () => $('obj-editor').close());
   alCambiar((datos) => pintar(datos));
+  // Su alto (--franja) lo usa el horario para caber en la pantalla.
+  new ResizeObserver(([e]) => {
+    const r = e.target.getBoundingClientRect();
+    const alto = Math.ceil(r.height) + 8; // + su margen de abajo
+    document.documentElement.style.setProperty('--franja', `${alto}px`);
+  }).observe($('objetivos'));
   // Al regresar a la app (puede ser otro día u otra semana).
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) pintar(leer());

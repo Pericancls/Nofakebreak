@@ -1,21 +1,21 @@
 // Arranque de la app.
-import { $ } from './util/dom.js?v=17';
-import { VERSION } from './version.js?v=17';
-import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=17';
-import { alProblema } from './nucleo/datos.js?v=17';
-import { registrarServiceWorker } from './nucleo/sw-registro.js?v=17';
-import { ponerNube } from './ui/nube.js?v=17';
-import { toast, prepararToast } from './ui/toast.js?v=17';
-import { prepararPlan, abrirPlan } from './plan/vista.js?v=17';
-import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=17';
-import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=17';
-import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=17';
-import { prepararPantallas, ir } from './ui/pantallas.js?v=17';
-import { prepararSemana, abrirSemana } from './medir/vista.js?v=17';
-import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=17';
-import { prepararImportar, olvidarImportar } from './historial/importar.js?v=17';
-import { prepararCalendario, abrirCalendario } from './calendario/suscribir.js?v=17';
-import { prepararObjetivos } from './objetivos/vista.js?v=17';
+import { $ } from './util/dom.js?v=18';
+import { VERSION } from './version.js?v=18';
+import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=18';
+import { alProblema } from './nucleo/datos.js?v=18';
+import { registrarServiceWorker } from './nucleo/sw-registro.js?v=18';
+import { ponerNube } from './ui/nube.js?v=18';
+import { toast, prepararToast } from './ui/toast.js?v=18';
+import { prepararPlan, abrirPlan } from './plan/vista.js?v=18';
+import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=18';
+import { prepararCrono, reiniciarCrono } from './crono/vista.js?v=18';
+import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=18';
+import { prepararPantallas, ir } from './ui/pantallas.js?v=18';
+import { prepararSemana, abrirSemana } from './medir/vista.js?v=18';
+import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=18';
+import { prepararImportar, olvidarImportar } from './historial/importar.js?v=18';
+import { prepararCalendario, abrirCalendario } from './calendario/suscribir.js?v=18';
+import { prepararObjetivos } from './objetivos/vista.js?v=18';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();

@@ -54,6 +54,7 @@ js/plan/              fase 2 Planear:
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")
+  alto.js               mide el alto para llegar al fondo de la pantalla
 js/crono/             fase 4 Cronómetro:
   tiempo.js             lógica pura (transcurrido, +mm:ss)
   acciones.js           empezar / pausar / terminar (bloques)

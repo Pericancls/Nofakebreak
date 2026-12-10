@@ -1,6 +1,6 @@
 // Deslizar filas con el dedo (o el mouse):
 // derecha → alDeslizar('derecha', li); izquierda → 'izquierda'.
-import { levantando } from './levantar.js?v=17';
+import { levantando } from './levantar.js?v=18';
 
 const UMBRAL = 80; // px para que cuente
 const ARRANQUE = 10; // px antes de decidir si es deslizar o scroll
@@ -48,7 +48,12 @@ function mover(ev, { puede }) {
     }
     if (Math.abs(dx) < ARRANQUE) return;
     activo.movio = true;
-    activo.frente.setPointerCapture(ev.pointerId);
+    try {
+      activo.frente.setPointerCapture(ev.pointerId);
+    } catch {
+      // la fila se redibujó (llegó un cambio del servidor) o el puntero
+      // ya se fue: se sigue deslizando sin capturarlo
+    }
     activo.li.classList.add('moviendo');
   }
   const dir = dx > 0 ? 'derecha' : 'izquierda';

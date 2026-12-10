@@ -1,11 +1,12 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
 // con la hora actual que avanza sola y se mantiene a la vista.
-import { $, el } from '../util/dom.js?v=17';
-import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=17';
-import { palomita } from '../plan/fila.js?v=17';
+import { $, el } from '../util/dom.js?v=18';
+import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=18';
+import { palomita } from '../plan/fila.js?v=18';
+import { prepararAlto, ajustarAlto } from './alto.js?v=18';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=17';
+} from '../ui/arrastrar.js?v=18';
 
 export const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo
@@ -28,6 +29,7 @@ const y = (min) => (Math.min(Math.max(min, INICIO), FIN) - INICIO) * PX;
 export function prepararHorario({ alPalomear, alAbrir, alMoverHecha }) {
   const dia = $('horario-dia');
   dia.style.height = `${(FIN - INICIO) * PX}px`;
+  prepararAlto();
   const horas = [];
   for (let m = INICIO; m < FIN; m += 60) {
     horas.push(el('div', {
@@ -74,6 +76,7 @@ export function pintarHorario(lista, { fecha, hoyT, colores = new Map() }) {
     $('horario-bloques').replaceChildren(...bloques.map(crearBloque));
     pintarFuera(fuera);
   }
+  ajustarAlto();
   ponerLinea();
 }
 

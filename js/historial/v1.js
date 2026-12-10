@@ -5,7 +5,7 @@
 // - bl (backlog), recs (🔁) y plans de hoy en adelante → lista para que
 //   David palomee lo que sigue vivo. Ids fijos `v1-<id>`: no duplica
 //   aunque se pase desde dos dispositivos.
-import { aTexto } from '../util/fechas.js?v=17';
+import { aTexto } from '../util/fechas.js?v=18';
 
 const MIN = 60_000;
 

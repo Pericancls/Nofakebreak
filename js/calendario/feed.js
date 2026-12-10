@@ -1,9 +1,9 @@
 // Calendario suscrito (lógica pura; la usa robot/calendario.mjs):
 // todas las actividades con hora, de 30 días atrás a 120 adelante,
 // como en el Planear (🔁 una por día, ya con lo movido o borrado).
-import { delDia } from '../plan/listas.js?v=17';
-import { sumarDias } from '../util/fechas.js?v=17';
-import { evento, calendario } from './ics.js?v=17';
+import { delDia } from '../plan/listas.js?v=18';
+import { sumarDias } from '../util/fechas.js?v=18';
+import { evento, calendario } from './ics.js?v=18';
 
 export const ATRAS = 30;
 export const ADELANTE = 120;

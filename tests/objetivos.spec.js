@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, enServidor, IPHONE, COMPU,
+  IPAD,
 } from './ayuda.js';
 import { hoy } from '../js/util/fechas.js';
 import { semilla } from '../js/semillas/dic-10.js';
@@ -78,3 +79,32 @@ test('precarga del 10 dic: ejercicio 🔁, tareas y objetivos, una vez', async (
   expect((await enServidor(uid, 'recurrentes')).length).toBe(3);
   expect(errores).toEqual([]);
 });
+
+// El horario llega justo al fondo de la pantalla en los 3 tamaños,
+// con los 3 objetivos arriba (si no, en la noche "ahora" quedaba
+// debajo de la pantalla).
+for (const [nombre, tam] of [['iPhone', IPHONE], ['iPad', IPAD],
+  ['compu', COMPU]]) {
+  test(`el horario cabe en la pantalla (${nombre})`, async ({ browser }) => {
+    const errores = [];
+    const { page } = await abrir(browser, nombre, `obj-cabe-${nombre}`,
+      errores, tam);
+    await page.locator('#objetivos').click();
+    await page.fill('#obj-1', 'Un objetivo largo que ocupa todo el renglón');
+    await page.fill('#obj-2', 'Otro objetivo largo que ocupa todo el renglón');
+    await page.fill('#obj-3', 'Y otro más');
+    await page.click('#obj-form button[type=submit]');
+    if (await page.locator('#vistas').isVisible()) {
+      await page.click('#vistas [data-vista="horario"]');
+    }
+    const caja = page.locator('#horario-caja');
+    await expect(caja).toBeVisible();
+    const fondo = async () => {
+      const r = await caja.boundingBox();
+      return Math.round(r.y + r.height);
+    };
+    await expect.poll(fondo).toBeLessThanOrEqual(tam.height);
+    expect(await fondo()).toBeGreaterThan(tam.height - 40); // sin hueco
+    expect(errores).toEqual([]);
+  });
+}
