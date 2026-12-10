@@ -137,6 +137,14 @@
   text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 6px;
 }
 .grupo:first-child { margin-top: 4px; }
+/* Color de la categoría (js/plan/categorias.js) */
+.grupo { display: flex; align-items: center; gap: 8px; color: var(--cat, var(--tenue)); }
+.cat-punto {
+  width: 10px; height: 10px; border-radius: 50%; flex: none;
+  background: var(--cat, transparent); border: 1px solid var(--cat, var(--borde));
+}
+.grupo.vacio-grupo { opacity: .6; }
+.fila.con-cat .frente { border-left: 4px solid var(--cat); }
 
 /* Fondo que se ve al deslizar */
 .fondo {

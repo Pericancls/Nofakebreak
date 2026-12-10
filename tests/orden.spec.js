@@ -228,8 +228,9 @@ test('compu: backlog largo sin barra propia; arrastrar recorre la página', asyn
   const titulo = await page.locator('#lista-lado .grupo').first().boundingBox();
   await page.mouse.move(titulo.x + 40, titulo.y + titulo.height / 2);
   await page.mouse.up();
+  // "Abajo" se vació pero su sección se queda (para soltar ahí).
   await expect.poll(() => grupos(page, '#lista-lado'))
-    .toEqual(['Arriba · 4', 'Medio · 20']);
+    .toEqual(['Arriba · 4', 'Medio · 20', 'Abajo · 0']);
   expect(errores).toEqual([]);
 });
 

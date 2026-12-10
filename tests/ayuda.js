@@ -38,6 +38,10 @@ export async function abrir(browser, nombre, sub, errores, viewport,
   sub = cuentaUnica(sub, test.info());
   const { tactil = false, ...tam } = viewport;
   const ctx = await browser.newContext({ viewport: tam, hasTouch: tactil });
+  // Callados: la voz ("se acabó el tiempo de…") sonaba en la compu.
+  await ctx.addInitScript(() => {
+    if (window.speechSynthesis) window.speechSynthesis.speak = () => {};
+  });
   const page = await ctx.newPage();
   page.on('console', (m) => {
     if (m.type() !== 'error' || esperado(m.text())) return;

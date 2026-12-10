@@ -1,8 +1,8 @@
 // 🎯 Objetivos de la semana y 🏃 contador de ejercicio (lógica pura).
 // Un documento por semana: objetivos/{lunes} = { lista: [3 textos],
 // meta (días de ejercicio) }. La semana va de lunes a domingo.
-import { aFecha, sumarDias } from '../util/fechas.js?v=15';
-import { lunes, semana, ejercicio } from '../medir/calculo.js?v=15';
+import { aFecha, sumarDias } from '../util/fechas.js?v=16';
+import { lunes, semana, ejercicio } from '../medir/calculo.js?v=16';
 
 export const CUANTOS = 3;
 export const META = 5; // días de ejercicio a la semana (5 de 7)

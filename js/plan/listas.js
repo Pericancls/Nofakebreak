@@ -8,7 +8,7 @@
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla.
-import { cumple } from './reglas.js?v=15';
+import { cumple } from './reglas.js?v=16';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',
@@ -89,21 +89,41 @@ export const SIN_CATEGORIA = 'Sin categoría';
 
 // Grupos [{ categoria, items }]. Orden fijo: cuándo se creó la primera
 // actividad de esa categoría (aunque ya no esté aquí); "Sin categoría"
-// al final.
+// al final. `fijas`: categorías que salen aunque no tengan nada.
 const catDe = (i) => i.categoria?.trim() || SIN_CATEGORIA;
 
-export function porCategoria(items, datos) {
+function primeras(datos, items = []) {
   const primera = new Map();
-  for (const a of [...items, ...vivas(datos)]) {
+  const todas = [...items, ...vivas(datos), ...datos.plantillas.values(),
+    ...(datos.categorias ?? []).map((c) => ({ ...c, categoria: c.nombre }))];
+  for (const a of todas) {
+    if (a.borrado) continue;
     const c = catDe(a);
     const t = a.creado ?? a.orden ?? 0;
     if (!primera.has(c) || t < primera.get(c)) primera.set(c, t);
   }
+  return primera;
+}
+
+// Categorías usadas (actividades y 🔁), en el orden de porCategoria.
+export function usadasEnOrden(datos) {
+  const primera = primeras(datos);
+  primera.delete(SIN_CATEGORIA);
+  return [...primera].sort((a, b) => a[1] - b[1]).map(([c]) => c);
+}
+
+export function porCategoria(items, datos, fijas = []) {
+  const primera = primeras(datos, items);
   const grupos = new Map();
   for (const i of items) {
     const c = catDe(i);
     if (!grupos.has(c)) grupos.set(c, []);
     grupos.get(c).push(i);
+  }
+  // Las vacías después (en un empate gana el orden de la lista).
+  for (const c of fijas) {
+    if (!primera.has(c)) primera.set(c, Number.MAX_SAFE_INTEGER);
+    if (!grupos.has(c)) grupos.set(c, []);
   }
   const sin = (g) => g.categoria === SIN_CATEGORIA;
   return [...grupos]

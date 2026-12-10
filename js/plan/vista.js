@@ -1,33 +1,34 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=15';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=15';
-import { toast } from '../ui/toast.js?v=15';
-import { ponerNube } from '../ui/nube.js?v=15';
-import * as estado from './estado.js?v=15';
+import { $, el } from '../util/dom.js?v=16';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=16';
+import { toast } from '../ui/toast.js?v=16';
+import { ponerNube } from '../ui/nube.js?v=16';
+import * as estado from './estado.js?v=16';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA,
-} from './listas.js?v=15';
-import { crearFila } from './fila.js?v=15';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=15';
-import { activarLevantar } from './levantar.js?v=15';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=15';
+} from './listas.js?v=16';
+import { crearFila } from './fila.js?v=16';
+import { guardadas, colores } from './categorias.js?v=16';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=16';
+import { activarLevantar } from './levantar.js?v=16';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=16';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
-  reordenar, ponerCategoria, ponerEstrella,
-} from './acciones.js?v=15';
-import { activarSoltar, soltando } from './soltar.js?v=15';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=15';
-import { duracionDe } from '../horario/proyeccion.js?v=15';
-import { prepararDias, pintarDias } from './dias.js?v=15';
-import { prepararEditor, abrirEditor } from './editor.js?v=15';
+  reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
+} from './acciones.js?v=16';
+import { activarSoltar, soltando } from './soltar.js?v=16';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=16';
+import { duracionDe } from '../horario/proyeccion.js?v=16';
+import { prepararDias, pintarDias } from './dias.js?v=16';
+import { prepararEditor, abrirEditor } from './editor.js?v=16';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=15';
-import { conTiempo } from '../crono/tiempo.js?v=15';
-import { pedirEmpezar } from '../crono/vista.js?v=15';
-import { detener, moverRegistro } from '../crono/acciones.js?v=15';
+} from '../horario/vista.js?v=16';
+import { conTiempo } from '../crono/tiempo.js?v=16';
+import { pedirEmpezar } from '../crono/vista.js?v=16';
+import { detener, moverRegistro } from '../crono/acciones.js?v=16';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -85,8 +86,9 @@ export function prepararPlan() {
     const b = ev.target.closest('[data-vista]');
     if (b) ponerVista(b.dataset.vista);
   });
-  estado.alCambiar((_, nube) => {
+  estado.alCambiar((datos, nube) => {
     ponerNube(nube);
+    if (nube === 'ok') asegurarCategorias(datos);
     pintar();
   });
   for (const m of [ANCHA, TRES, MOUSE]) {
@@ -367,16 +369,30 @@ function pintarLista(lista, enBacklog) {
   $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));
 }
 
-// Backlog agrupado por categoría; → lo pasa al día (hoy).
+// Backlog agrupado por categoría; → lo pasa al día (hoy). Cada
+// categoría con su color; las guardadas se ven aunque estén vacías
+// (menos con el filtro ★ Semana).
 function filasBacklog(lista, derecha) {
+  const datos = estado.leer();
+  const color = colores(datos.categorias);
+  const fijas = soloSemana ? [] : guardadas(datos.categorias);
   const hijos = [];
-  for (const g of porCategoria(lista, estado.leer())) {
-    hijos.push(el('li', {
-      className: 'grupo', textContent: `${g.categoria} · ${g.items.length}`,
+  for (const g of porCategoria(lista, datos, fijas)) {
+    const c = color.get(g.categoria);
+    const titulo = el('li', {
+      className: 'grupo' + (g.items.length ? '' : ' vacio-grupo'),
       dataset: { categoria: g.categoria },
-    }));
+    }, el('span', { className: 'cat-punto', ariaHidden: 'true' }),
+    `${g.categoria} · ${g.items.length}`);
+    if (c) titulo.style.setProperty('--cat', c);
+    hijos.push(titulo);
     for (const i of g.items) {
-      hijos.push(crearFila(i, { hoyT, derecha, conEstrella: true }));
+      const f = crearFila(i, { hoyT, derecha, conEstrella: true });
+      if (c) {
+        f.style.setProperty('--cat', c);
+        f.classList.add('con-cat');
+      }
+      hijos.push(f);
     }
   }
   return hijos;

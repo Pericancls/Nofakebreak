@@ -50,6 +50,7 @@ js/plan/              fase 2 Planear:
   levantar.js           lo mismo con el dedo (presionar y mover)
   orden.js lugar.js     orden de la lista (pura: como el día) y
                         dónde cae al reordenar
+  categorias.js         color de cada categoría (pura)
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")
@@ -100,6 +101,10 @@ la misma división: lógica pura / datos / pantalla.
   Lo que corre se deduce de aquí (no hay `estado/corriendo`): así se
   recupera solo al reabrir y en otro dispositivo. Máximo 2 a la vez.
 - `rapidos/{id}`: botón rápido (nombre, duracion, orden).
+- `categorias/{slug}`: { nombre, color, creado }. Se crea sola (primer
+  color libre de `PALETA` en `js/plan/categorias.js`) al usar una
+  categoría; mientras exista, su sección se queda en el backlog
+  aunque esté vacía.
 - `objetivos/{lunes}`: { lista: [3 textos], meta (días de ejercicio,
   5 por defecto) }. El domingo se editan los de la semana que viene.
   Cuenta como ejercicio lo hecho (o cronometrado) que se llame

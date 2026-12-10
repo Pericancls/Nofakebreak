@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     viewport: { width: 393, height: 852 },
+    launchOptions: { args: ['--mute-audio'] }, // sin pitidos al probar
   },
   webServer: {
     command: 'node tests/servidor.mjs',

@@ -1,8 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=15';
-import { hoy, sumarDias } from '../util/fechas.js?v=15';
-import { CAMPOS_PLANTILLA } from './listas.js?v=15';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=16';
+import { hoy, sumarDias } from '../util/fechas.js?v=16';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=16';
+import { nuevas } from './categorias.js?v=16';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -181,5 +182,15 @@ export function guardarEdicion(item, c, hoyT = hoy()) {
   } else {
     const cambios = { ...distintos(item, plantilla), ...propio };
     if (!vacio(cambios)) guardar(COL, item.id, cambios);
+  }
+}
+
+// Las categorías que se usan y aún no tienen su documento (color y
+// sección fija en el backlog). Solo con los datos del servidor.
+export function asegurarCategorias(datos) {
+  for (const c of nuevas(usadasEnOrden(datos), datos.categorias)) {
+    guardar('categorias', c.id, {
+      nombre: c.nombre, color: c.color, creado: Date.now(),
+    });
   }
 }
