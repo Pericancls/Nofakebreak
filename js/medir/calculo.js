@@ -1,10 +1,10 @@
 // Medir (lógica pura): los números de la revisión semanal. Todo sale
 // solo de lo que ya se guarda (sin botones extra). Solo datos de la
 // v2: el registro viejo (historial) no cuenta.
-import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=19';
-import { cumple } from '../plan/reglas.js?v=19';
-import { combinar } from '../plan/listas.js?v=19';
-import { tramos, minutos } from '../registro/dia.js?v=19';
+import { aTexto, aFecha, sumarDias } from '../util/fechas.js?v=20';
+import { cumple } from '../plan/reglas.js?v=20';
+import { combinar } from '../plan/listas.js?v=20';
+import { tramos, minutos } from '../registro/dia.js?v=20';
 
 export const DESDE = 5 * 60; // tiempo registrado: 5:00–23:00
 export const HASTA = 23 * 60;
@@ -22,9 +22,9 @@ export const semana = (fecha) =>
   Array.from({ length: 7 }, (_, i) => sumarDias(lunes(fecha), i));
 
 // Planeadas y hechas del día. Las 🔁 que nunca se tocaron también
-// cuentan como planeadas (no hechas).
+// cuentan como planeadas (no hechas). El 💤 descanso no cuenta.
 export function planDelDia(fecha, datos) {
-  const items = vivas(datos).filter((a) => a.fecha === fecha)
+  const items = vivas(datos).filter((a) => a.fecha === fecha && !a.descanso)
     .map((a) => combinar(a, datos.plantillas));
   const usadas = new Set(datos.actividades.filter((a) => a.rec)
     .map((a) => `${a.rec}|${a.instancia}`));
@@ -64,7 +64,7 @@ export function dormir(fecha, datos) {
 // ¿Hizo ejercicio? Un bloque o una actividad hecha que se llame así
 // o que sea de la categoría "Ejercicio" (CrossFit, correr…).
 const EJ = /ejercicio/i;
-const esEjercicio = (a) => !!a && (EJ.test(a.nombre ?? '')
+export const esEjercicio = (a) => !!a && (EJ.test(a.nombre ?? '')
   || a.categoria?.trim().toLowerCase() === 'ejercicio');
 
 // La actividad de un bloque (si es un día de 🔁 que no tiene

@@ -4,10 +4,10 @@
 // 2. Si lleva un rato sin nada corriendo: 6:00–22:30, lun–sáb,
 //    máximo 1 por hora. No avisa si hay algo con hora en curso.
 // `enviados`: Set de ids ya mandados hoy (no se repiten).
-import { aTexto } from '../util/fechas.js?v=19';
-import { delDia } from '../plan/listas.js?v=19';
-import { aMin, duracionDe, TRASLADO } from '../horario/proyeccion.js?v=19';
-import { corriendo } from '../crono/tiempo.js?v=19';
+import { aTexto } from '../util/fechas.js?v=20';
+import { delDia } from '../plan/listas.js?v=20';
+import { aMin, duracionDe, TRASLADO } from '../horario/proyeccion.js?v=20';
+import { corriendo } from '../crono/tiempo.js?v=20';
 
 export const ANTES = 30; // min
 const HOLGURA = 5; // el robot puede tardar: avisa de 35 a -5 min
@@ -29,7 +29,7 @@ export function cuales(datos, enviados, ahora) {
 function conHora(items, fecha, m) {
   const r = [];
   for (const i of items) {
-    if (!i.hora || i.hecha) continue;
+    if (!i.hora || i.hecha || i.descanso) continue;
     const ini = aMin(i.hora) - (i.traslado ? TRASLADO : 0);
     const faltan = ini - m;
     if (faltan > ANTES + HOLGURA || faltan <= -HOLGURA) continue;
@@ -49,7 +49,7 @@ function sinNada(items, datos, fecha, ahora) {
   const dia = ahora.getDay();
   if (dia === 0 || m < DESDE || m > HASTA) return [];
   if (corriendo(datos.bloques).length) return [];
-  const enCurso = items.some((i) => i.hora && aMin(i.hora) <= m
+  const enCurso = items.some((i) => i.hora && !i.descanso && aMin(i.hora) <= m
     && m < aMin(i.hora) + duracionDe(i));
   if (enCurso) return [];
   // Lo último que pasó hoy: un bloque que terminó o algo palomeado.
@@ -62,7 +62,7 @@ function sinNada(items, datos, fecha, ahora) {
   for (const i of items) if (i.hechaEn > ultimo) ultimo = i.hechaEn;
   const min = Math.floor((ahora.getTime() - ultimo) / 60_000);
   if (min < SIN_NADA) return [];
-  const sigue = items.find((i) => !i.hecha);
+  const sigue = items.find((i) => !i.hecha && !i.descanso);
   return [{
     id: `nada_${fecha}_${ahora.getHours()}`,
     fecha,

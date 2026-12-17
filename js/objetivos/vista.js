@@ -1,14 +1,14 @@
 // Franja fija arriba: 🎯 los 3 objetivos de la semana y 🏃 cuántos
 // días de ejercicio van (puntos llenos = días hechos). Al tocarla se
 // editan (el domingo, los de la semana que viene).
-import { $, el } from '../util/dom.js?v=19';
-import { hoy, titulo } from '../util/fechas.js?v=19';
-import { guardar } from '../nucleo/datos.js?v=19';
-import { alCambiar, leer } from '../plan/estado.js?v=19';
-import { toast } from '../ui/toast.js?v=19';
+import { $, el } from '../util/dom.js?v=20';
+import { hoy, titulo } from '../util/fechas.js?v=20';
+import { guardar } from '../nucleo/datos.js?v=20';
+import { alCambiar, leer } from '../plan/estado.js?v=20';
+import { toast } from '../ui/toast.js?v=20';
 import {
-  CUANTOS, META, franja, deLaSemana, semanaAEditar,
-} from './semana.js?v=19';
+  CUANTOS, META, DESCANSOS, franja, deLaSemana, semanaAEditar,
+} from './semana.js?v=20';
 
 let editando = null; // lunes de la semana que se edita
 
@@ -53,10 +53,15 @@ function pintar(datos) {
   const puntos = Math.max(f.meta, f.hechos);
   $('obj-puntos').replaceChildren(...Array.from({ length: puntos },
     (_, i) => el('span', { className: i < f.hechos ? 'si' : '' })));
+  // 💤 Los días de descanso (azules) en su propia cajita.
+  $('obj-descansos').replaceChildren(...Array.from({ length: DESCANSOS },
+    (_, i) => el('span', { className: 'des' + (i < f.descansos ? ' si' : '') })));
   $('obj-cuenta').textContent = `${f.hechos}/${f.meta}`;
   $('objetivos').dataset.hechos = String(f.hechos);
+  $('objetivos').dataset.descansos = String(f.descansos);
   $('objetivos').title = `Ejercicio: ${f.hechos} de ${f.meta} días esta `
-    + 'semana · toca para editar los objetivos';
+    + `semana · 💤 ${f.descansos} de ${DESCANSOS} descansos`
+    + ' · toca para editar los objetivos';
 }
 
 function abrirEditor() {

@@ -1,9 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=19';
-import { hoy, sumarDias } from '../util/fechas.js?v=19';
-import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=19';
-import { nuevas } from './categorias.js?v=19';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=20';
+import { hoy, sumarDias } from '../util/fechas.js?v=20';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=20';
+import { nuevas } from './categorias.js?v=20';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -113,7 +113,16 @@ export function reordenar(item, orden) {
 
 export function palomear(item) {
   const hecha = !item.hecha;
-  guardarPropio(item, { hecha, hechaEn: hecha ? Date.now() : null });
+  guardarPropio(item, {
+    hecha, hechaEn: hecha ? Date.now() : null,
+    ...(hecha && item.descanso ? { descanso: false } : {}),
+  });
+}
+
+// 💤 Día de descanso (ejercicio): no se hizo, pero vale.
+export function ponerDescanso(item, descanso) {
+  guardarPropio(item, descanso
+    ? { descanso: true, hecha: false, hechaEn: null } : { descanso: false });
 }
 
 export function borrarItem(item) {

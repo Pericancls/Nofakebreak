@@ -92,7 +92,10 @@ la misma división: lógica pura / datos / pantalla.
   categoria (texto), candado (null = automático: sí si es traslado
   o dice "traslado"), traslado (30 min antes), movidas (contador,
   para medir), orden, creado, estrella (★ en el backlog: para esta
-  semana; va primero en su categoría).
+  semana; va primero en su categoría), descanso (💤 día de descanso
+  de ejercicio: tachada en azul, no se hizo pero vale; máx. 2 días por
+  semana, `DESCANSOS` en `js/objetivos/semana.js`; no ocupa horario
+  ni manda avisos).
 - `recurrentes/{id}`: plantilla 🔁 (los `CAMPOS_PLANTILLA` de
   `js/plan/listas.js` + regla, desde). Sus días son "virtuales" hasta que se tocan;
   entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.

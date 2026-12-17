@@ -1,34 +1,36 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=19';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=19';
-import { toast } from '../ui/toast.js?v=19';
-import { ponerNube } from '../ui/nube.js?v=19';
-import * as estado from './estado.js?v=19';
+import { $, el } from '../util/dom.js?v=20';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=20';
+import { toast } from '../ui/toast.js?v=20';
+import { ponerNube } from '../ui/nube.js?v=20';
+import * as estado from './estado.js?v=20';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
-  SIN_CATEGORIA,
-} from './listas.js?v=19';
-import { crearFila } from './fila.js?v=19';
-import { guardadas, colores } from './categorias.js?v=19';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=19';
-import { activarLevantar } from './levantar.js?v=19';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=19';
+  SIN_CATEGORIA, resuelta,
+} from './listas.js?v=20';
+import { crearFila } from './fila.js?v=20';
+import { guardadas, colores } from './categorias.js?v=20';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=20';
+import { activarLevantar } from './levantar.js?v=20';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=20';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
-} from './acciones.js?v=19';
-import { activarSoltar, soltando } from './soltar.js?v=19';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=19';
-import { duracionDe } from '../horario/proyeccion.js?v=19';
-import { prepararDias, pintarDias } from './dias.js?v=19';
-import { prepararEditor, abrirEditor } from './editor.js?v=19';
+  ponerDescanso,
+} from './acciones.js?v=20';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=20';
+import { activarSoltar, soltando } from './soltar.js?v=20';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=20';
+import { duracionDe } from '../horario/proyeccion.js?v=20';
+import { prepararDias, pintarDias } from './dias.js?v=20';
+import { prepararEditor, abrirEditor } from './editor.js?v=20';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=19';
-import { conTiempo } from '../crono/tiempo.js?v=19';
-import { pedirEmpezar } from '../crono/vista.js?v=19';
-import { detener, moverRegistro } from '../crono/acciones.js?v=19';
+} from '../horario/vista.js?v=20';
+import { conTiempo } from '../crono/tiempo.js?v=20';
+import { pedirEmpezar } from '../crono/vista.js?v=20';
+import { detener, moverRegistro } from '../crono/acciones.js?v=20';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -150,6 +152,17 @@ function marcar(item) {
   palomear(item);
 }
 
+// 💤 Día de descanso: solo DESCANSOS a la semana.
+function alternarDescanso(item) {
+  const datos = estado.leer();
+  if (!item.descanso && !puedeDescansar(item.fecha, datos)) {
+    toast(`Ya usaste tus ${DESCANSOS} descansos de esta semana.`);
+    return;
+  }
+  if (!item.descanso) detener(item.id, datos.bloques);
+  ponerDescanso(item, !item.descanso);
+}
+
 function revisarDia() {
   if (hoy() === hoyT) return;
   if (sel === hoyT) sel = hoy();
@@ -207,12 +220,12 @@ function pintar() {
     pintarHorario(lista,
       { fecha: sel, hoyT, colores: colores(datos.categorias) });
   }
-  const hechas = conLista ? lista.filter((i) => i.hecha).length : 0;
+  const hechas = conLista ? lista.filter(resuelta).length : 0;
   // La lista sigue al día: las de hora en su hora, las demás en orden.
   const delDiaEnOrden = enBacklog ? lista
     : comoElDia(lista, sel, sel === hoyT ? minutoAhora() : null);
   const visibles = enBacklog ? deLaSemana(lista) : ocultas
-    ? delDiaEnOrden.filter((i) => !i.hecha) : delDiaEnOrden;
+    ? delDiaEnOrden.filter((i) => !resuelta(i)) : delDiaEnOrden;
   enLista = enBacklog ? [] : visibles;
   if (conLista) pintarLista(visibles, enBacklog);
   pintarBotonHechas(hechas);
@@ -336,7 +349,7 @@ function ordenarEn(item, pos, callado = false) {
   if (ahi === pos) return; // la dejó donde estaba
   if (!flotante(item)) {
     if (!callado) {
-      toast(item.hecha ? 'Las hechas van al final.'
+      toast(resuelta(item) ? 'Las hechas van al final.'
         : 'Tiene hora: va en su hora (muévela en el horario).');
     }
     return;
@@ -370,7 +383,8 @@ function pintarLista(lista, enBacklog) {
     const conPlay = sel === hoyT;
     const cs = colores(estado.leer().categorias);
     $('lista').replaceChildren(
-      ...lista.map((i) => crearFila(i, { hoyT, conPlay, colores: cs })));
+      ...lista.map((i) => crearFila(i,
+        { hoyT, conPlay, colores: cs, conDescanso: true })));
     return;
   }
   $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));
@@ -478,6 +492,10 @@ function alClic(ev) {
   }
   if (ev.target.matches('button.play')) {
     pedirEmpezar(item);
+    return;
+  }
+  if (ev.target.matches('button.caja-descanso')) {
+    alternarDescanso(item);
     return;
   }
   if (ev.target.matches('button.estrella')) {

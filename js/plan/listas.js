@@ -8,7 +8,7 @@
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla.
-import { cumple } from './reglas.js?v=19';
+import { cumple } from './reglas.js?v=20';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',
@@ -42,10 +42,14 @@ function virtual(t, fecha) {
   };
 }
 
+// Ya no está pendiente: hecha o 💤 día de descanso (no se hizo, pero
+// vale).
+export const resuelta = (i) => !!(i.hecha || i.descanso);
+
 // Pendientes primero (en su orden), hechas al final.
 function ordenar(items) {
   return items.sort((a, b) =>
-    (!!a.hecha - !!b.hecha) || ((a.orden ?? 0) - (b.orden ?? 0)));
+    (resuelta(a) - resuelta(b)) || ((a.orden ?? 0) - (b.orden ?? 0)));
 }
 
 const vivas = (datos) => datos.actividades.filter((a) => !a.borrado);
@@ -78,12 +82,12 @@ export function backlog(datos) {
 // Días pasados que no se hicieron (no se mueven solas a hoy).
 export function atrasadas(datos, hoyT) {
   return vivas(datos)
-    .filter((a) => a.fecha && a.fecha < hoyT && !a.hecha)
+    .filter((a) => a.fecha && a.fecha < hoyT && !resuelta(a))
     .map((a) => combinar(a, datos.plantillas))
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.orden - b.orden);
 }
 
-export const pendientes = (items) => items.filter((i) => !i.hecha).length;
+export const pendientes = (items) => items.filter((i) => !resuelta(i)).length;
 
 export const SIN_CATEGORIA = 'Sin categoría';
 

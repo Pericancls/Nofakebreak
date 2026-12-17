@@ -4,16 +4,17 @@
 //   horario). Las hechas al final.
 // - Al reordenar a mano solo cuentan las "flotantes" (sin hora ni
 //   hechas): las de hora se acomodan solas.
-import { proyectar } from '../horario/proyeccion.js?v=19';
+import { proyectar } from '../horario/proyeccion.js?v=20';
+import { resuelta } from './listas.js?v=20';
 
-export const flotante = (i) => !i.hecha && !i.hora;
+export const flotante = (i) => !resuelta(i) && !i.hora;
 
 const PASO = 1000; // separación al poner un orden nuevo
 
 // items: los del día (como salen de delDia). ahora: minuto actual si
 // es hoy, o null.
 export function comoElDia(items, fecha, ahora = null) {
-  const pendientes = items.filter((i) => !i.hecha);
+  const pendientes = items.filter((i) => !resuelta(i));
   const { bloques } = proyectar(pendientes, { fecha, ahora });
   const ini = new Map();
   for (const b of bloques) {
@@ -25,7 +26,7 @@ export function comoElDia(items, fecha, ahora = null) {
     .map((i, k) => ({ i, k }))
     .sort((a, b) => lugar(a.i) - lugar(b.i) || a.k - b.k)
     .map((x) => x.i);
-  return [...ordenadas, ...items.filter((i) => i.hecha)];
+  return [...ordenadas, ...items.filter(resuelta)];
 }
 
 // Meter `item` en la posición `pos` de `vista` (como se ve, sin él).

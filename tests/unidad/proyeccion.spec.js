@@ -96,3 +96,13 @@ test('cronómetro: lo que corre va desde que arrancó; lo empezado se adelanta',
     'Junta|fijo|12:00-13:00',
   ]);
 });
+
+test('💤 descanso no ocupa tiempo en el horario', () => {
+  const items = [
+    { nombre: 'Comodín', hora: '6:00', duracion: 60, descanso: true },
+    { nombre: 'A', duracion: 30 },
+  ];
+  expect(resumen(proyectar(items, { fecha: HOY }))).toEqual([
+    'A|hueco|6:00-6:30',
+  ]);
+});

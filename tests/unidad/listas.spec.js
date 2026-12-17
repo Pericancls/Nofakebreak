@@ -88,3 +88,13 @@ test('backlog por categoría: orden fijo aunque se muevan', async () => {
   expect(porCategoria(enBacklog, d).map((g) => g.categoria))
     .toEqual(['Boda', 'PICUM', 'Sin categoría']);
 });
+
+test('💤 descanso: va al final y no queda atrasada', () => {
+  const d = datos([
+    { id: '1', nombre: 'Comodín', fecha: HOY, orden: 1, descanso: true },
+    { id: '2', nombre: 'Trabajo', fecha: HOY, orden: 2 },
+    { id: '3', nombre: 'Ayer descanso', fecha: '2026-12-06', descanso: true },
+  ]);
+  expect(nombres(delDia(HOY, d, HOY))).toEqual(['Trabajo', 'Comodín']);
+  expect(nombres(atrasadas(d, HOY))).toEqual([]);
+});

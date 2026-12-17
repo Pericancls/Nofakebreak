@@ -1,6 +1,8 @@
 // 🎯 Objetivos de la semana, 🏃 contador y la precarga del 10 dic.
 import { test, expect } from '@playwright/test';
-import { franja, semanaAEditar, META } from '../../js/objetivos/semana.js';
+import {
+  franja, semanaAEditar, META, diasDescanso, puedeDescansar,
+} from '../../js/objetivos/semana.js';
 import { semilla } from '../../js/semillas/dic-10.js';
 import { semilla as semilla4 } from '../../js/semillas/dic-4.js';
 import { faltan } from '../../js/semillas/faltan.js';
@@ -20,7 +22,7 @@ test('el domingo se editan los de la semana que viene', () => {
 test('franja: objetivos de la semana y días con ejercicio', () => {
   const vacia = franja('2026-12-10', datos());
   expect(vacia).toEqual({ lunes: '2026-12-07', lista: ['', '', ''],
-    meta: META, hechos: 0 });
+    meta: META, hechos: 0, descansos: 0 });
 
   const d = datos({
     objetivos: [{ id: '2026-12-07', lista: ['Uno', ' Dos '], meta: 3 }],
@@ -38,9 +40,31 @@ test('franja: objetivos de la semana y días con ejercicio', () => {
     ],
   });
   expect(franja('2026-12-10', d)).toEqual({ lunes: '2026-12-07',
-    lista: ['Uno', 'Dos', ''], meta: 3, hechos: 2 });
+    lista: ['Uno', 'Dos', ''], meta: 3, hechos: 2, descansos: 0 });
   // Semana nueva sin objetivos: vacía y meta 5.
   expect(franja('2026-12-14', d).meta).toBe(META);
+});
+
+test('💤 descansos: solo 2 días a la semana', () => {
+  const des = (id, fecha, extra = {}) => ({
+    id, nombre: 'Comodín', categoria: 'Ejercicio', fecha, descanso: true,
+    ...extra,
+  });
+  const d = datos({ actividades: [
+    des('a', '2026-12-08'),
+    des('b', '2026-12-08'), // mismo día: cuenta uno
+    des('c', '2026-12-06'), // otra semana
+    des('x', '2026-12-09', { borrado: true }),
+  ] });
+  expect(diasDescanso('2026-12-10', d)).toBe(1);
+  expect(puedeDescansar('2026-12-10', d)).toBe(true);
+  d.actividades.push(des('e', '2026-12-10'));
+  expect(franja('2026-12-11', d).descansos).toBe(2);
+  // Ya van 2: otro día no; el mismo día sí.
+  expect(puedeDescansar('2026-12-12', d)).toBe(false);
+  expect(puedeDescansar('2026-12-08', d)).toBe(true);
+  // La semana que viene empieza en cero.
+  expect(puedeDescansar('2026-12-14', d)).toBe(true);
 });
 
 test('precarga del 10 dic: ejercicio 🔁, 30 tareas y objetivos', () => {

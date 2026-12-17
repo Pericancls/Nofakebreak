@@ -28,6 +28,10 @@
   border: 1px solid var(--tenue);
 }
 .obj-puntos span.si { background: var(--acento); border-color: var(--acento); }
+/* 💤 días de descanso (2 a la semana) */
+.obj-puntos span.des { border-color: var(--azul); border-style: dashed; }
+.obj-puntos span.des.si { background: var(--azul); border-style: solid; }
+.obj-bolitas { display: flex; gap: 7px; }
 .obj-cuenta { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Compu e iPad: los 3 en un renglón. */

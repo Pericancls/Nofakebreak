@@ -1,8 +1,8 @@
 // "Agregar al Calendario" (lógica pura): arma el .ics de una
 // actividad con hora. Alarma 30 min antes (o al salir, si es 🚗).
 // Recurrentes con RRULE y SIN UNTIL (Outlook rechaza UNTIL 9999).
-import { aFecha } from '../util/fechas.js?v=19';
-import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=19';
+import { aFecha } from '../util/fechas.js?v=20';
+import { duracionDe, TRASLADO } from '../horario/proyeccion.js?v=20';
 
 const DIAS_RR = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const dos = (n) => String(n).padStart(2, '0');
@@ -39,14 +39,16 @@ export function rrule(regla) {
 }
 
 // Un VEVENT (líneas) de una actividad con hora; null si no tiene.
-// uid: id del evento; rr: regla RRULE (o null); ✓ si ya está hecha.
+// uid: id del evento; rr: regla RRULE (o null); ✓ si ya está hecha;
+// 💤 si es día de descanso.
 export function evento(item, { uid = item.id, rr = null, ahora = Date.now() } = {}) {
   if (!item.hora || !item.fecha) return null;
   const [h, m] = item.hora.split(':').map(Number);
   const ini = h * 60 + m;
   const antes = 30 + (item.traslado ? TRASLADO : 0);
   const notas = (item.pasos || []).map((p, i) => `${i + 1}. ${p}`).join('\n');
-  const nombre = `${item.hecha ? '✓ ' : ''}${item.nombre ?? ''}`;
+  const marca = item.hecha ? '✓ ' : item.descanso ? '💤 ' : '';
+  const nombre = `${marca}${item.nombre ?? ''}`;
   const lineas = [
     'BEGIN:VEVENT',
     `UID:${uid}@nofakebreak`,

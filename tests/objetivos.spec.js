@@ -8,6 +8,7 @@ import {
 import { hoy } from '../js/util/fechas.js';
 import { semilla } from '../js/semillas/dic-10.js';
 import { faltan } from '../js/semillas/faltan.js';
+import { semana } from '../js/medir/calculo.js';
 
 const DOMINGO = new Date().getDay() === 0;
 
@@ -53,6 +54,50 @@ test('objetivos: se editan, se ven arriba y el ejercicio cuenta', async ({
   await expect(franja).toHaveCSS('top', '0px');
   expect(errores).toEqual([]);
 });
+
+test('💤 descanso: se tacha en azul, cuenta arriba y solo 2 a la semana',
+  async ({ browser }) => {
+    const errores = [];
+    const { page } = await abrir(browser, 'iPhone', 'descanso', errores,
+      IPHONE);
+    const dias = semana(hoy()).slice(0, 3);
+    const ir = (d) => page.fill('#otra-fecha', d);
+    const caja = (n) => fila(page, n).locator('.caja-descanso');
+    for (const [k, d] of dias.entries()) {
+      await ir(d);
+      await agregar(page, `Ejercicio ${k + 1}`);
+    }
+    // Lo que no es de ejercicio no lleva 💤.
+    await agregar(page, 'Comprar pan');
+    await expect(caja('Comprar pan')).toHaveCount(0);
+
+    for (const [k, d] of dias.slice(0, 2).entries()) {
+      await ir(d);
+      const n = `Ejercicio ${k + 1}`;
+      await caja(n).click();
+      await expect(caja(n)).toHaveAttribute('aria-checked', 'true');
+      await expect(fila(page, n)).toHaveClass(/descanso/);
+      await expect(fila(page, n).locator('.nombre'))
+        .toHaveCSS('text-decoration-line', 'line-through');
+    }
+    await expect(page.locator('#objetivos'))
+      .toHaveAttribute('data-descansos', '2');
+    await expect(page.locator('#obj-descansos span.si')).toHaveCount(2);
+
+    // El tercero ya no se deja.
+    await ir(dias[2]);
+    await caja('Ejercicio 3').click();
+    await expect(page.locator('#toast')).toContainText('2 descansos');
+    await expect(caja('Ejercicio 3')).toHaveAttribute('aria-checked', 'false');
+
+    // Palomearla quita el descanso; y se puede volver a quitar.
+    await ir(dias[0]);
+    await fila(page, 'Ejercicio 1').locator('.palomita').check();
+    await expect(caja('Ejercicio 1')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#objetivos'))
+      .toHaveAttribute('data-descansos', '1');
+    expect(errores).toEqual([]);
+  });
 
 test('precarga del 10 dic: ejercicio 🔁, tareas y objetivos, una vez', async ({
   browser,

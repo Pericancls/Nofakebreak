@@ -8,7 +8,7 @@
 //   lo ya empezado se toma como adelantado y se acomoda como uno sin
 //   hora, con lo que le falta. En los items: `corre` (ms en que
 //   arrancó el bloque abierto) y `trabajado` (ms en total).
-import { aTexto } from '../util/fechas.js?v=19';
+import { aTexto } from '../util/fechas.js?v=20';
 
 export const INICIO = 6 * 60; // 6:00 am
 export const FIN = 24 * 60; // medianoche
@@ -44,7 +44,9 @@ const encima = (a, b) => a.ini < b.fin && b.ini < a.fin;
 //   bloque = { item, ini, fin, tipo, candado, choque, col, cols }
 //   tipo: 'fijo' | 'hueco' | 'hecha' | 'traslado' | 'corriendo'
 //   fuera = las que ya no caben antes de medianoche.
-export function proyectar(items, { fecha, ahora = null } = {}) {
+export function proyectar(todos, { fecha, ahora = null } = {}) {
+  // 💤 Día de descanso: no ocupa tiempo.
+  const items = todos.filter((i) => !i.descanso);
   const bloques = [];
   const fijos = [];
   const hoyAqui = ahora !== null;
