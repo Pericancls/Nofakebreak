@@ -1,18 +1,18 @@
 // Acomodar las horas desde la lista (lógica pura, se prueba en Node).
-// - ↺ Reacomodar: todas (menos 🔒 y lo que corre) a 30 min, una tras
-//   otra en el orden de la lista desde "ahora" (otro día: 6:00),
-//   brincándose lo que tiene candado. Lo que pasa de medianoche se
-//   queda sin hora (sale en la madrugada, en otro tono).
+// - ↺ Reset: todas (menos 🔒, 🔁 y lo que corre) SIN hora y a 30 min,
+//   en el orden de la lista. Así se acomodan solas una tras otra desde
+//   "ahora" (lo que pasa de medianoche, en la madrugada) y David les
+//   vuelve a poner hora y estimado.
 // - Soltar en la lista: empieza donde termina la de arriba (hasta
 //   arriba: donde empezaba la primera). Las de abajo con hora que se
 //   enciman se recorren; las 🔒 no se mueven.
 // Las horas van en minutos del día; ≥ FIN = no cabe (sin hora).
 import {
   proyectar, conCandado, duracionDe, INICIO,
-} from '../horario/proyeccion.js?v=23';
-import { resuelta } from './listas.js?v=23';
+} from '../horario/proyeccion.js?v=24';
+import { resuelta } from './listas.js?v=24';
 
-export const RESET = 30; // min de cada una al reacomodar
+export const RESET = 30; // min de cada una al hacer reset
 
 // No se mueve: 🔒 candado (o 🚗) y lo que está corriendo.
 export const fija = (i) => conCandado(i) || !!i.corre;
@@ -43,21 +43,10 @@ function plano(items, fecha, ahora) {
   return { lugar, fijos };
 }
 
-// items: los del día en el orden de la lista.
-// Regresa [{ item, hora, duracion }] de las que cambian.
-export function reacomodar(items, { fecha, ahora = null }) {
-  const pend = items.filter((i) => !resuelta(i));
-  const { fijos } = plano(pend, fecha, ahora);
-  let cursor = desde(ahora);
-  const r = [];
-  for (const item of pend) {
-    if (fija(item)) continue;
-    const ini = brincar(cursor, RESET, fijos);
-    r.push({ item, hora: ini, duracion: RESET });
-    cursor = ini + RESET;
-  }
-  return r;
-}
+// items: los del día en el orden de la lista. Regresa las que se
+// resetean (en ese orden): pendientes, sin 🔒, sin 🔁 y sin correr.
+export const paraReset = (items) => items.filter((i) => !resuelta(i)
+  && !fija(i) && !i.rec);
 
 // `item` cae en el lugar `pos` de `resto` (la lista como se ve, sin
 // él). Regresa [{ item, hora }]: él y las de abajo que se recorren.

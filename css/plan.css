@@ -135,13 +135,16 @@
   border-color: var(--amarillo); color: var(--amarillo); font-weight: 600;
 }
 
-/* ↺ Reacomodar (arriba de agregar) */
-.reacomodar {
-  display: block; width: 100%; margin: 4px 0 0; padding: 8px 12px;
-  border-radius: 10px; border: 1px dashed var(--borde);
-  background: none; color: var(--tenue); font-size: .9rem;
+/* ↺ Reset (arriba de agregar) */
+.reset {
+  display: block; width: 100%; margin: 4px 0 0; padding: 9px 12px;
+  border-radius: 10px; border: 2px solid var(--amarillo);
+  background: color-mix(in srgb, var(--amarillo) 16%, transparent);
+  color: var(--amarillo); font-size: 1rem; font-weight: 700;
+  letter-spacing: .02em;
 }
-.reacomodar[hidden] { display: none; }
+.reset:active { background: color-mix(in srgb, var(--amarillo) 30%, transparent); }
+.reset[hidden] { display: none; }
 
 /* Ocultar / mostrar hechas */
 .hechas-toggle {

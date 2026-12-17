@@ -57,7 +57,7 @@ Todo lo que no ayude a una de estas dos cosas se queda fuera. Regla extra: la ap
 ### Se quitó (no volver a meter sin que David lo pida)
 "¿Necesitas tiempo extra?", notas por actividad, notas del día, vista semana/mes (Panorámica), cuadro de fin de semana, descanso automático al terminar, temporizador libre 5–60, pasar solas las pausadas a hoy, reset ↺, chips de freno, reportes viejos (Pareto, carta I-MR), contador de botones, tiempo extra automático, cronómetro (▶, voz y alarma), botones rápidos (bañarme, comida, ejercicio, descanso).
 
-Nota: "reset ↺" de arriba era el de la v1; el ↺ Reacomodar a 30 min (v21) lo pidió David el 17 dic 2026.
+Nota: "reset ↺" de arriba era el de la v1; el ↺ Reset actual (sin hora y a 30 min, v21/v24) lo pidió David el 17 dic 2026.
 
 ---
 

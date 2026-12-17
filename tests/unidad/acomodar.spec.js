@@ -1,29 +1,23 @@
-// Acomodar horas desde la lista: ↺ reacomodar y soltar en un lugar.
+// Acomodar horas desde la lista: ↺ reset y soltar en un lugar.
 import { test, expect } from '@playwright/test';
-import { reacomodar, alSoltar, RESET } from '../../js/plan/acomodar.js';
+import { paraReset, alSoltar, RESET } from '../../js/plan/acomodar.js';
 import { aMin, aHora } from '../../js/horario/proyeccion.js';
 
 const HOY = '2026-12-17';
 const res = (r) => r.map((c) => `${c.item.nombre}|${aHora(c.hora)}`);
 
-test('↺ reacomodar: 30 min en orden desde ahora, brincando el 🔒', () => {
+test('↺ reset: las pendientes sin 🔒, sin 🔁 y sin correr, en orden', () => {
   const items = [
     { id: 'a', nombre: 'A', hora: '15:00', duracion: 90 },
-    { id: 'gym', nombre: 'CrossFit', hora: '10:00', duracion: 60,
-      candado: true },
+    { id: 'gym', nombre: 'CrossFit', hora: '10:00', candado: true },
     { id: 'b', nombre: 'B' },
-    { id: 'c', nombre: 'C', duracion: 10 },
+    { id: 'r', nombre: 'Comodín', rec: 'plan-r2' },
+    { id: 'c', nombre: 'C', duracion: 10, corre: 5 },
+    { id: 'd', nombre: 'D', duracion: 10 },
     { id: 'h', nombre: 'Hecha', hecha: true },
   ];
-  const r = reacomodar(items, { fecha: HOY, ahora: aMin('9:12') });
-  // B no cabe antes del CrossFit (10:00): va después.
-  expect(res(r)).toEqual(['A|9:15', 'B|11:00', 'C|11:30']);
-  expect(r.every((c) => c.duracion === RESET)).toBe(true);
-  // Otro día empieza a las 6:00.
-  expect(res(reacomodar(items, { fecha: HOY }))[0]).toBe('A|6:00');
-  // De noche se pasa de medianoche (≥ 24:00 = sin hora).
-  const noche = reacomodar(items, { fecha: HOY, ahora: aMin('23:20') });
-  expect(res(noche)).toEqual(['A|23:20', 'B|23:50', 'C|24:20']);
+  expect(paraReset(items).map((i) => i.nombre)).toEqual(['A', 'B', 'D']);
+  expect(RESET).toBe(30);
 });
 
 test('soltar: empieza donde termina la de arriba y recorre las de abajo', () => {

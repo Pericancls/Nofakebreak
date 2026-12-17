@@ -50,7 +50,7 @@ js/plan/              fase 2 Planear:
   levantar.js           lo mismo con el dedo (presionar y mover)
   orden.js lugar.js     orden de la lista (pura: como el día) y
                         dónde cae al reordenar
-  acomodar.js           ↺ reacomodar (todas a 30 min desde ahora) y
+  acomodar.js           ↺ reset (sin hora y 30 min; no 🔒 ni 🔁) y
                         hora que toma al soltar en la lista (pura)
   categorias.js         color de cada categoría (pura)
 js/horario/           fase 3 Horario del día:
