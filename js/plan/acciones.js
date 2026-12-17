@@ -1,9 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=25';
-import { hoy, sumarDias } from '../util/fechas.js?v=25';
-import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=25';
-import { nuevas } from './categorias.js?v=25';
+import { guardar, nuevoId, sumar, quitar } from '../nucleo/datos.js?v=26';
+import { hoy, sumarDias } from '../util/fechas.js?v=26';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=26';
+import { nuevas } from './categorias.js?v=26';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -104,8 +104,9 @@ export function ponerDelDia(item, campos, otros = {}) {
   const previo = (claves) => Object.fromEntries(
     claves.map((k) => [k, item[k] ?? null]));
   if (item.rec) {
-    const antes = { dia: item.dia ?? null, ...previo(Object.keys(otros)) };
-    guardarPropio(item, { dia: { ...(item.dia ?? {}), ...campos }, ...otros });
+    const dia = { ...(item.dia ?? {}), ...campos };
+    const antes = { dia: diaComo(item.dia, dia), ...previo(Object.keys(otros)) };
+    guardarPropio(item, { dia, ...otros });
     return () => guardar(COL, item.id, antes);
   }
   const todo = { ...campos, ...otros };
@@ -118,7 +119,17 @@ export function ponerDelDia(item, campos, otros = {}) {
 function sinCampos(dia, claves) {
   const r = Object.fromEntries(
     Object.entries(dia).filter(([k]) => !claves.includes(k)));
-  return Object.keys(r).length ? r : null;
+  return diaComo(r, dia);
+}
+
+// Para dejar `dia` exactamente como `nuevo` cuando ahorita es `actual`:
+// guardar mezcla los mapas, así que lo que sobra se manda a quitar
+// (si no, una hora vieja de ese día se queda pegada y gana).
+function diaComo(nuevo, actual) {
+  if (!nuevo || !Object.keys(nuevo).length) return null;
+  const r = { ...nuevo };
+  for (const k of Object.keys(actual ?? {})) if (!(k in nuevo)) r[k] = quitar();
+  return r;
 }
 
 // Categoría (null = sin categoría). En una 🔁, de todas. Regresa

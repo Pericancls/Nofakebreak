@@ -360,3 +360,48 @@ test('iPhone: en otro día (tu plan) el lugar da la hora y recorre', async ({
   await expect(fila(page, 'Cuentas').locator('.meta')).toContainText('11:30');
   expect(errores).toEqual([]);
 });
+
+test('compu: una 🔁 movida en la lista también se mueve después en el horario', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'Compu', 'ord-rec', errores, COMPU);
+  const MANANA = sumarDias(hoy(), 1);
+  await elegirDia(page, MANANA);
+  for (const n of ['A', 'B', 'Sig']) await agregar(page, n);
+  await editar(page, 'Sig');
+  await page.selectOption('#ed-repetir', 'semana');
+  await page.fill('#ed-hora', '21:20');
+  await guardarEditor(page);
+  for (const [n, h] of [['A', '20:00'], ['B', '21:30']]) await conHora(page, n, h);
+  await esperarNube(page, 'ok');
+  const horaDe = (n) => page.locator(`#horario-bloques .bloque[data-nombre="${n}"] .b-hora`);
+  // En la lista: abajo de B → solo ese día a las 22:10 (va en `dia`).
+  await fila(page, 'Sig').dragTo(fila(page, 'B'), { targetPosition: { x: 40, y: 60 } });
+  await expect(horaDe('Sig')).toHaveText(/^22:10–/);
+  await esperarNube(page, 'ok');
+  // Como las que dejó el reset viejo: ese día también con duración.
+  await page.evaluate(async ([v, f]) => {
+    const est = await import(`/js/plan/estado.js?v=${v}`);
+    const { delDia } = await import(`/js/plan/listas.js?v=${v}`);
+    const { ponerDelDia } = await import(`/js/plan/acciones.js?v=${v}`);
+    const { hoy } = await import(`/js/util/fechas.js?v=${v}`);
+    const it = delDia(f, est.leer(), hoy()).find((i) => i.nombre === 'Sig');
+    ponerDelDia(it, { duracion: 30 });
+  }, [VERSION, MANANA]);
+  await expect(horaDe('Sig')).toHaveText('22:10–22:40');
+  await esperarNube(page, 'ok');
+  // Luego en el horario (como soltar el bloque a las 19:00): la serie
+  // cambia y el 22:10 de ese día se quita, no se queda pegado.
+  await page.evaluate(async ([v, f]) => {
+    const est = await import(`/js/plan/estado.js?v=${v}`);
+    const { delDia } = await import(`/js/plan/listas.js?v=${v}`);
+    const { ponerHora } = await import(`/js/plan/acciones.js?v=${v}`);
+    const { hoy } = await import(`/js/util/fechas.js?v=${v}`);
+    const it = delDia(f, est.leer(), hoy()).find((i) => i.nombre === 'Sig');
+    ponerHora(it, it.fecha, '19:00');
+  }, [VERSION, MANANA]);
+  await expect(horaDe('Sig')).toHaveText('19:00–19:30');
+  await esperarNube(page, 'ok');
+  expect(errores).toEqual([]);
+});

@@ -1,9 +1,9 @@
 // Tira de arriba: la semana fija de lunes a domingo (L 14 dic), 📅
 // para otra fecha, ‹ › para cambiar de semana y Backlog en su renglón.
-import { $, el } from '../util/dom.js?v=25';
+import { $, el } from '../util/dom.js?v=26';
 import {
   aFecha, sumarDias, titulo, MESES,
-} from '../util/fechas.js?v=25';
+} from '../util/fechas.js?v=26';
 
 const LETRAS = ['D', 'L', 'M', 'M', 'J', 'V', 'S']; // 0 = domingo
 

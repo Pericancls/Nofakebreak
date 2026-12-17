@@ -11,8 +11,9 @@ import {
   getDocFromServer,
   waitForPendingWrites,
   increment,
+  deleteField,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { auth, db } from './firebase.js?v=25';
+import { auth, db } from './firebase.js?v=26';
 
 const avisos = new Set();
 
@@ -48,6 +49,10 @@ export const sumar = (n) => increment(n);
 
 // Guarda solo los campos dados (los demás se quedan como están).
 // No espera al servidor: sin internet queda en la caché y se sube luego.
+// Dentro de un mapa (como `dia`), guardar MEZCLA con lo que ya tenía:
+// para quitar una llave hay que mandarla con quitar().
+export const quitar = () => deleteField();
+
 export function guardar(col, id, campos) {
   const ref = doc(db, 'v2', uid(), col, id);
   const hora = ahora();
