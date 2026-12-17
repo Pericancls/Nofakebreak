@@ -1,12 +1,15 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
-// con la hora actual que avanza sola y se mantiene a la vista.
-import { $, el } from '../util/dom.js?v=20';
-import { proyectar, aHora, INICIO, FIN } from './proyeccion.js?v=20';
-import { palomita } from '../plan/fila.js?v=20';
-import { prepararAlto, ajustarAlto } from './alto.js?v=20';
+// con la hora actual que avanza sola y se mantiene a la vista. Si algo
+// se pasa de medianoche, sigue en la madrugada con otro fondo.
+import { $, el } from '../util/dom.js?v=21';
+import {
+  proyectar, aHora, reloj, INICIO, FIN, MADRUGADA,
+} from './proyeccion.js?v=21';
+import { palomita } from '../plan/fila.js?v=21';
+import { prepararAlto, ajustarAlto } from './alto.js?v=21';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=20';
+} from '../ui/arrastrar.js?v=21';
 
 export const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo
@@ -17,26 +20,19 @@ let color = new Map(); // categoría → color (js/plan/categorias.js)
 let llave = ''; // para no redibujar si nada cambió
 let hoyAqui = false; // el horario que se ve es el de hoy
 let tocado = 0; // última vez que David movió el horario
+let hasta = FIN; // dónde acaba lo que se ve (más si se pasa)
 
 const minAhora = () => {
   const d = new Date();
   return d.getHours() * 60 + d.getMinutes();
 };
-const y = (min) => (Math.min(Math.max(min, INICIO), FIN) - INICIO) * PX;
+const y = (min) => (Math.min(Math.max(min, INICIO), hasta) - INICIO) * PX;
 
 // alPalomear(item), alAbrir(item), alMoverHecha(item, deltaMin) → false
 // si no se pudo: los pone la pantalla Planear.
 export function prepararHorario({ alPalomear, alAbrir, alMoverHecha }) {
-  const dia = $('horario-dia');
-  dia.style.height = `${(FIN - INICIO) * PX}px`;
   prepararAlto();
-  const horas = [];
-  for (let m = INICIO; m < FIN; m += 60) {
-    horas.push(el('div', {
-      className: 'hora', textContent: aHora(m), style: `top:${y(m)}px`,
-    }));
-  }
-  $('horario-horas').replaceChildren(...horas);
+  pintarHoras(FIN);
   $('horario-bloques').addEventListener('click', (ev) => {
     const b = ev.target.closest('.bloque');
     const item = b && items.get(b.dataset.id);
@@ -61,6 +57,26 @@ export function prepararHorario({ alPalomear, alAbrir, alMoverHecha }) {
   setInterval(tic, 30_000);
 }
 
+// Las horas de 6:00 a `fin`; lo de después de medianoche, en otro tono.
+function pintarHoras(fin) {
+  hasta = fin;
+  $('horario-dia').style.height = `${(fin - INICIO) * PX}px`;
+  const horas = [];
+  for (let m = INICIO; m < fin; m += 60) {
+    horas.push(el('div', {
+      className: 'hora' + (m >= FIN ? ' madrugada' : ''),
+      textContent: aHora(m % FIN), style: `top:${y(m)}px`,
+    }));
+  }
+  if (fin > FIN) {
+    horas.push(el('div', {
+      className: 'zona-madrugada', textContent: 'Ya es mañana',
+      style: `top:${y(FIN)}px;height:${(fin - FIN) * PX}px`,
+    }));
+  }
+  $('horario-horas').replaceChildren(...horas);
+}
+
 // Dibuja el horario de `fecha` con sus actividades.
 // colores: Map categoría → color (cada bloque toma el de la suya).
 export function pintarHorario(lista, { fecha, hoyT, colores = new Map() }) {
@@ -73,6 +89,11 @@ export function pintarHorario(lista, { fecha, hoyT, colores = new Map() }) {
     fuera.map((i) => i.id)]);
   if (nueva !== llave && !arrastrando()) {
     llave = nueva;
+    // ¿Se pasa de medianoche? El horario sigue hasta esa hora.
+    const ultimo = Math.max(0, ...bloques.map((b) => b.fin));
+    const fin = ultimo > FIN
+      ? Math.min(MADRUGADA, Math.ceil(ultimo / 60) * 60) : FIN;
+    if (fin !== hasta) pintarHoras(fin);
     $('horario-bloques').replaceChildren(...bloques.map(crearBloque));
     pintarFuera(fuera);
   }
@@ -102,6 +123,7 @@ function crearBloque(b) {
   if (b.item.hecha && b.tipo !== 'traslado') clases.push('hecha');
   if (b.candado) clases.push('candado');
   if (b.choque) clases.push('choque');
+  if (b.fin > FIN) clases.push('pasada'); // se pasa de medianoche
   if (b.tipo === 'hecha') clases.push('arrastrable');
   if (alto < CORTO) clases.push('corto');
   const div = el('div', {
@@ -130,7 +152,7 @@ function crearBloque(b) {
     }
   }
   div.append(el('span', {
-    className: 'b-hora', textContent: `${aHora(b.ini)}–${aHora(b.fin)}`,
+    className: 'b-hora', textContent: `${reloj(b.ini)}–${reloj(b.fin)}`,
   }));
   return div;
 }
@@ -138,7 +160,8 @@ function crearBloque(b) {
 function pintarFuera(fuera) {
   $('horario-fuera').hidden = fuera.length === 0;
   $('horario-fuera').textContent = fuera.length
-    ? `No caben hoy: ${fuera.map((i) => i.nombre).join(', ')}` : '';
+    ? `No caben ni en la madrugada: ${fuera.map((i) => i.nombre).join(', ')}`
+    : '';
 }
 
 // Solo mueve la línea (no redibuja los bloques).

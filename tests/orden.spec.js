@@ -1,5 +1,6 @@
 // Reordenar la lista del día: en la compu arrastrando con el mouse; en
-// el iPhone dejando presionada la fila. Las de hora van en su hora.
+// el iPhone dejando presionada la fila. El lugar en la lista le da su
+// hora en el horario (las 🔒 no se mueven).
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, esperarNube, nombres,
@@ -12,7 +13,7 @@ async function conHora(page, nombre, hora) {
   await guardarEditor(page);
 }
 
-test('compu: arrastrar para reordenar; las de hora en su hora', async ({
+test('compu: arrastrar para reordenar; el lugar le da su hora; 🔒 no', async ({
   browser,
 }) => {
   const errores = [];
@@ -29,18 +30,33 @@ test('compu: arrastrar para reordenar; las de hora en su hora', async ({
   });
   await expect.poll(() => nombres(page)).toEqual(['Junta', 'C', 'A', 'B']);
 
-  // La de hora no se reordena a mano.
+  // La de hora también: abajo de B toma la hora en que acaba B.
   await esperarNube(page, 'ok');
   await fila(page, 'Junta').dragTo(fila(page, 'B'), {
     targetPosition: { x: 40, y: 40 },
   });
-  await expect(page.locator('#toast')).toContainText('Tiene hora');
-  await expect.poll(() => nombres(page)).toEqual(['Junta', 'C', 'A', 'B']);
+  await expect(page.locator('#toast')).toContainText('Junta ·');
+  await expect.poll(() => nombres(page)).toEqual(['C', 'A', 'B', 'Junta']);
+  await expect(fila(page, 'Junta').locator('.meta'))
+    .not.toContainText('06:00');
+
+  // Con 🔒 candado no se mueve en la lista.
+  await editar(page, 'A');
+  await page.check('#ed-candado');
+  await page.fill('#ed-hora', '23:00');
+  await guardarEditor(page);
+  await expect.poll(() => nombres(page)).toEqual(['C', 'B', 'Junta', 'A']);
+  await esperarNube(page, 'ok');
+  await fila(page, 'A').dragTo(fila(page, 'C'), {
+    targetPosition: { x: 40, y: 5 },
+  });
+  await expect(page.locator('#toast')).toContainText('candado');
+  await expect.poll(() => nombres(page)).toEqual(['C', 'B', 'Junta', 'A']);
 
   // Se queda así al volver a abrir.
   await esperarNube(page, 'ok');
   await page.reload();
-  await expect.poll(() => nombres(page)).toEqual(['Junta', 'C', 'A', 'B']);
+  await expect.poll(() => nombres(page)).toEqual(['C', 'B', 'Junta', 'A']);
   expect(errores).toEqual([]);
 });
 

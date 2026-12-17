@@ -28,11 +28,12 @@ test('otro día empieza a las 6:00; ⚡ sin duración = 15 min', () => {
   expect(resumen(r)).toEqual(['X|hueco|6:00-6:15']);
 });
 
-test('lo que no cabe antes de medianoche queda fuera', () => {
-  const items = [{ nombre: 'Tarde', duracion: 90 }];
+test('lo que pasa de medianoche sigue en la madrugada (hasta las 6)', () => {
+  const items = [{ nombre: 'Tarde', duracion: 90 },
+    { nombre: 'Larguísima', duracion: 6 * 60 }];
   const r = proyectar(items, { fecha: HOY, ahora: aMin('23:00') });
-  expect(r.bloques).toEqual([]);
-  expect(r.fuera.map((i) => i.nombre)).toEqual(['Tarde']);
+  expect(resumen(r)).toEqual(['Tarde|hueco|23:00-24:30']);
+  expect(r.fuera.map((i) => i.nombre)).toEqual(['Larguísima']);
 });
 
 test('🚗 traslado: 30 min antes y candado; choque solo con candado', () => {

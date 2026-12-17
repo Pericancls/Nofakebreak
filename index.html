@@ -10,19 +10,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=20">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=20">
-<link rel="icon" href="iconos/icono.svg?v=20" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=20">
-<link rel="stylesheet" href="css/plan.css?v=20">
-<link rel="stylesheet" href="css/editor.css?v=20">
-<link rel="stylesheet" href="css/horario.css?v=20">
-<link rel="stylesheet" href="css/crono.css?v=20">
-<link rel="stylesheet" href="css/registro.css?v=20">
-<link rel="stylesheet" href="css/historial.css?v=20">
-<link rel="stylesheet" href="css/medir.css?v=20">
-<link rel="stylesheet" href="css/objetivos.css?v=20">
-<script type="module" src="js/main.js?v=20"></script>
+<link rel="manifest" href="manifest.webmanifest?v=21">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=21">
+<link rel="icon" href="iconos/icono.svg?v=21" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=21">
+<link rel="stylesheet" href="css/plan.css?v=21">
+<link rel="stylesheet" href="css/editor.css?v=21">
+<link rel="stylesheet" href="css/horario.css?v=21">
+<link rel="stylesheet" href="css/crono.css?v=21">
+<link rel="stylesheet" href="css/registro.css?v=21">
+<link rel="stylesheet" href="css/historial.css?v=21">
+<link rel="stylesheet" href="css/medir.css?v=21">
+<link rel="stylesheet" href="css/objetivos.css?v=21">
+<script type="module" src="js/main.js?v=21"></script>
 </head>
 <body>
 <header class="barra">
@@ -102,6 +102,10 @@
         <button type="button" data-vista="horario">Horario</button>
       </div>
     </div>
+
+    <button id="btn-reacomodar" type="button" class="reacomodar"
+      title="Todas a 30 min, en el orden de la lista, desde ahora (las 🔒 se quedan)"
+      hidden>↺ Reacomodar todo a 30 min</button>
 
     <form id="form-nueva" class="nueva">
       <button id="btn-rapida" class="rapida-toggle" type="button"

@@ -8,10 +8,11 @@
 //   lo ya empezado se toma como adelantado y se acomoda como uno sin
 //   hora, con lo que le falta. En los items: `corre` (ms en que
 //   arrancó el bloque abierto) y `trabajado` (ms en total).
-import { aTexto } from '../util/fechas.js?v=20';
+import { aTexto } from '../util/fechas.js?v=21';
 
 export const INICIO = 6 * 60; // 6:00 am
 export const FIN = 24 * 60; // medianoche
+export const MADRUGADA = 30 * 60; // lo que se pasa llega hasta las 6:00
 export const DURACION = 40; // min si no tiene duración
 export const DURACION_RAPIDA = 15; // ⚡ sin duración
 export const TRASLADO = 30; // min antes
@@ -23,6 +24,9 @@ export function aMin(hora) {
 
 export const aHora = (min) =>
   `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
+
+// Como reloj: pasada la medianoche vuelve a 0:00.
+export const reloj = (min) => aHora(min % FIN);
 
 export const duracionDe = (i) =>
   i.duracion || (i.rapida ? DURACION_RAPIDA : DURACION);
@@ -43,7 +47,7 @@ const encima = (a, b) => a.ini < b.fin && b.ini < a.fin;
 // Regresa { bloques, fuera }:
 //   bloque = { item, ini, fin, tipo, candado, choque, col, cols }
 //   tipo: 'fijo' | 'hueco' | 'hecha' | 'traslado' | 'corriendo'
-//   fuera = las que ya no caben antes de medianoche.
+//   fuera = las que ya no caben (ni pasándose a la madrugada).
 export function proyectar(todos, { fecha, ahora = null } = {}) {
   // 💤 Día de descanso: no ocupa tiempo.
   const items = todos.filter((i) => !i.descanso);
@@ -109,7 +113,7 @@ function llenar(lista, fijos, bloques, ahora) {
     for (const o of ocupado) {
       if (encima({ ini, fin: ini + dur }, o)) ini = o.fin;
     }
-    if (ini + dur > FIN) {
+    if (ini + dur > MADRUGADA) {
       fuera.push(item);
       continue;
     }

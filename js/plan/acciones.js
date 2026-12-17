@@ -1,9 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=20';
-import { hoy, sumarDias } from '../util/fechas.js?v=20';
-import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=20';
-import { nuevas } from './categorias.js?v=20';
+import { guardar, nuevoId, sumar } from '../nucleo/datos.js?v=21';
+import { hoy, sumarDias } from '../util/fechas.js?v=21';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=21';
+import { nuevas } from './categorias.js?v=21';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -65,6 +65,9 @@ export function mover(item, fecha) {
 export function ponerHora(item, fecha, hora) {
   const antes = { fecha: item.fecha ?? null, hora: item.hora ?? null };
   const propio = antes.fecha === fecha ? {} : cambioDeFecha(item, fecha);
+  if (item.rec && item.dia && 'hora' in item.dia) {
+    propio.dia = sinCampos(item.dia, ['hora']);
+  }
   if (item.rec) {
     if (antes.hora !== hora) guardar(REC, item.rec, { hora });
     if (!vacio(propio)) guardarPropio(item, propio);
@@ -74,7 +77,8 @@ export function ponerHora(item, fecha, hora) {
   return () => {
     if (item.rec) guardar(REC, item.rec, { hora: antes.hora });
     const vuelta = item.rec ? {} : { hora: antes.hora };
-    if (!vacio(propio)) {
+    if ('dia' in propio) vuelta.dia = item.dia;
+    if (antes.fecha !== fecha) {
       Object.assign(vuelta, { fecha: antes.fecha, movidas: sumar(-1) });
     }
     if (!vacio(vuelta)) guardar(COL, item.id, vuelta);
@@ -83,8 +87,38 @@ export function ponerHora(item, fecha, hora) {
 
 // Duración en minutos (null = sin duración). En una 🔁, de todas.
 export function ponerDuracion(item, duracion) {
-  if (item.rec) guardar(REC, item.rec, { duracion });
-  else guardarPropio(item, { duracion });
+  if (item.rec) {
+    guardar(REC, item.rec, { duracion });
+    if (item.dia && 'duracion' in item.dia) {
+      guardarPropio(item, { dia: sinCampos(item.dia, ['duracion']) });
+    }
+  } else {
+    guardarPropio(item, { duracion });
+  }
+}
+
+// Hora y/o duración de ESTE día (acomodar desde la lista). En una 🔁
+// no cambia la serie: va en `dia` y gana sobre la plantilla. `otros`:
+// más campos propios (p. ej. orden). Regresa deshacer.
+export function ponerDelDia(item, campos, otros = {}) {
+  const previo = (claves) => Object.fromEntries(
+    claves.map((k) => [k, item[k] ?? null]));
+  if (item.rec) {
+    const antes = { dia: item.dia ?? null, ...previo(Object.keys(otros)) };
+    guardarPropio(item, { dia: { ...(item.dia ?? {}), ...campos }, ...otros });
+    return () => guardar(COL, item.id, antes);
+  }
+  const todo = { ...campos, ...otros };
+  const antes = previo(Object.keys(todo));
+  guardarPropio(item, todo);
+  return () => guardar(COL, item.id, antes);
+}
+
+// `dia` sin esos campos (null si ya no queda nada).
+function sinCampos(dia, claves) {
+  const r = Object.fromEntries(
+    Object.entries(dia).filter(([k]) => !claves.includes(k)));
+  return Object.keys(r).length ? r : null;
 }
 
 // Categoría (null = sin categoría). En una 🔁, de todas. Regresa
@@ -174,6 +208,11 @@ export function guardarEdicion(item, c, hoyT = hoy()) {
     // Nombre, hora, duración, pasos y regla cambian en todas.
     const deTodas = distintos(item, { ...plantilla, regla: c.regla });
     if (!vacio(deTodas)) guardar(REC, item.rec, deTodas);
+    // Si cambió la hora o la duración de la serie, este día la sigue.
+    const delDia = ['hora', 'duracion'].filter((k) => k in deTodas);
+    if (item.dia && delDia.some((k) => k in item.dia)) {
+      propio.dia = sinCampos(item.dia, delDia);
+    }
     if (!vacio(propio)) guardarPropio(item, propio);
   } else if (c.regla) {
     // Se vuelve repetición a partir de su fecha.

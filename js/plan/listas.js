@@ -7,8 +7,9 @@
 //   se muestran "virtuales" (sin documento) hasta que se tocan; al
 //   tocarlos se crea la actividad con id `${rec}_${fecha}` y campos
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
-//   plantilla.
-import { cumple } from './reglas.js?v=20';
+//   plantilla, menos lo de `dia` ({ hora, duracion } solo de ese día:
+//   lo pone acomodar desde la lista).
+import { cumple } from './reglas.js?v=21';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',
@@ -25,7 +26,8 @@ function deLaPlantilla(t) {
 
 export function combinar(a, plantillas) {
   const t = a.rec ? plantillas.get(a.rec) : null;
-  return t ? { ...a, ...deLaPlantilla(t) } : { ...a };
+  if (!t) return { ...a };
+  return { ...a, ...deLaPlantilla(t), ...(a.dia ?? {}) };
 }
 
 function virtual(t, fecha) {

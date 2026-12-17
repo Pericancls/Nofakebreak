@@ -115,6 +115,14 @@
   border-color: var(--amarillo); color: var(--amarillo); font-weight: 600;
 }
 
+/* ↺ Reacomodar (arriba de agregar) */
+.reacomodar {
+  display: block; width: 100%; margin: 4px 0 0; padding: 8px 12px;
+  border-radius: 10px; border: 1px dashed var(--borde);
+  background: none; color: var(--tenue); font-size: .9rem;
+}
+.reacomodar[hidden] { display: none; }
+
 /* Ocultar / mostrar hechas */
 .hechas-toggle {
   display: block; margin: -4px 0 8px auto; font-size: .85rem;

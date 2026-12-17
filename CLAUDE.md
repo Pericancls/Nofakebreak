@@ -50,6 +50,8 @@ js/plan/              fase 2 Planear:
   levantar.js           lo mismo con el dedo (presionar y mover)
   orden.js lugar.js     orden de la lista (pura: como el día) y
                         dónde cae al reordenar
+  acomodar.js           ↺ reacomodar (todas a 30 min desde ahora) y
+                        hora que toma al soltar en la lista (pura)
   categorias.js         color de cada categoría (pura)
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
@@ -99,6 +101,8 @@ la misma división: lógica pura / datos / pantalla.
 - `recurrentes/{id}`: plantilla 🔁 (los `CAMPOS_PLANTILLA` de
   `js/plan/listas.js` + regla, desde). Sus días son "virtuales" hasta que se tocan;
   entonces se crea `actividades/{rec}_{fecha}` con `rec` e `instancia`.
+  `dia` ({ hora, duracion }) en esa actividad = solo ese día (gana
+  sobre la plantilla); lo pone acomodar desde la lista.
 
 - `bloques/{id}`: tramo del cronómetro: actividad, nombre, fecha,
   inicio, fin (ms; `null` = corriendo). Solo la pausa cierra uno.
@@ -148,6 +152,9 @@ las lecturas de Firestore).
 ## Horario (fase 3)
 Día visible 6:00–24:00 (David lo pidió así; el plan decía 5:00).
 Sin duración = 40 min (⚡ = 15). Solo para acomodar: no se guarda.
+Lo que pasa de medianoche sigue en la madrugada (otro tono, hasta las
+6:00). En la lista, el lugar manda: al soltar toma la hora que le
+toca y recorre las de abajo; las 🔒 no se mueven en la lista.
 Constantes en `js/horario/proyeccion.js`.
 
 ## Pruebas (obligatorias antes de publicar)
