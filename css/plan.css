@@ -1,28 +1,48 @@
 /* Pantalla Planear (js/plan/). */
 
-/* Tira de días */
+/* Tira de días (js/plan/dias.js): L–D fija + 📅; abajo Backlog y ‹ › */
 .dias {
-  display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  display: grid; gap: 4px; padding: 4px 0 8px;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) 44px;
 }
-.dias::-webkit-scrollbar { display: none; }
-.dias-botones { display: flex; gap: 6px; }
+.dias-botones { display: contents; }
 .dia {
-  flex: none; display: flex; align-items: center; gap: 6px;
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0;
+  min-width: 0; padding: 4px 0; border-radius: 8px;
   background: var(--tarjeta); border: 1px solid var(--borde);
-  border-radius: 999px; padding: 6px 12px; white-space: nowrap;
-  font-size: .9rem;
+  line-height: 1.15; white-space: nowrap;
 }
+.d-letra { font-size: .7rem; color: var(--tenue); font-weight: 600; }
+.d-num { font-size: 1.05rem; font-weight: 600; }
+.d-mes { font-size: .6rem; color: var(--tenue); }
+.dia.pasado { opacity: .55; }
+.dia.hoy { border-color: var(--acento); }
+.dia.hoy .d-letra { color: var(--acento); }
 .dia.elegido {
   background: var(--acento); color: #08130e; border-color: var(--acento);
-  font-weight: 600;
+  opacity: 1;
 }
-.dia .cuenta { font-size: .75rem; opacity: .75; }
+.dia.elegido .d-letra, .dia.elegido .d-mes { color: #08130e; }
+.dia .cuenta {
+  position: absolute; top: 1px; right: 3px;
+  font-size: .6rem; opacity: .8; font-weight: 600;
+}
 .dia .cuenta:empty { display: none; }
-.otra-fecha { position: relative; overflow: hidden; }
+.otra-fecha { overflow: hidden; font-size: 1.2rem; cursor: pointer; }
 .otra-fecha input {
   position: absolute; inset: 0; opacity: 0; width: 100%;
 }
+/* Segundo renglón: Backlog (ancho) y las flechas bajo el 📅. */
+.dia.backlog {
+  grid-column: 1 / 8; flex-direction: row; gap: 6px;
+  padding: 7px 12px; font-size: .9rem;
+}
+.dias.con-atras .dia.backlog { grid-column: 1 / 7; }
+.dia.backlog .cuenta { position: static; font-size: .75rem; }
+.dia.flecha { font-size: 1.3rem; font-weight: 600; padding: 2px 0; }
+.dia.flecha.atras { grid-column: 7; }
+.dia.flecha.adelante { grid-column: 8; }
 
 .cabeza-dia {
   display: flex; align-items: center; justify-content: space-between;
@@ -152,7 +172,7 @@
   outline: 2px dashed var(--acento); outline-offset: 4px;
   border-radius: 12px;
 }
-.dia.soltar-aqui { outline-offset: 2px; border-radius: 999px; }
+.dia.soltar-aqui { outline-offset: 2px; border-radius: 8px; }
 #lista.soltar-aqui { min-height: 48px; }
 
 /* Encabezado de categoría (backlog) */
@@ -216,10 +236,6 @@
   #planear.dos .horario-caja {
     height: calc(100dvh - 140px - var(--franja, 0px));
   }
-  /* Con mouse no hay deslizar de lado: los días van en renglones
-     (si no, "Backlog" se sale de la vista). */
-  .dias { overflow: visible; align-items: flex-start; }
-  .dias-botones { flex: 1; flex-wrap: wrap; }
 }
 
 /* Backlog | día | horario: compu ≥ 1200 px o iPad horizontal

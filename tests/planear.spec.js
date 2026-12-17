@@ -124,3 +124,44 @@ test('repetir 🔁: se ve en sus días y se edita en todas', async ({
   expect(plantilla).toMatchObject({ nombre: 'Gym pesas', borrado: false });
   expect(errores).toEqual([]);
 });
+
+test('tira de días: semana fija L–D, 📅, › siguiente y Backlog abajo',
+  async ({ browser }) => {
+    const errores = [];
+    const { page } = await abrir(browser, 'iPhone', 'plan-dias', errores,
+      IPHONE);
+    const lunes = sumarDias(HOY, -((aFecha(HOY).getDay() + 6) % 7));
+    const dias = page.locator('#dias-botones .dia');
+    await expect(dias).toHaveCount(7);
+    await expect(dias.locator('.d-letra'))
+      .toHaveText(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+    await expect(dias.first()).toHaveAttribute('data-valor', lunes);
+    await expect(page.locator(`#dias [data-valor="${HOY}"]`))
+      .toHaveClass(/hoy/);
+    // Todo cabe en un renglón y el Backlog va en el de abajo.
+    const d = await dias.first().boundingBox();
+    const cal = await page.locator('.otra-fecha').boundingBox();
+    const bl = await page.locator('#dias-backlog').boundingBox();
+    expect(Math.abs(cal.y - d.y)).toBeLessThan(2);
+    expect(cal.x + cal.width).toBeLessThanOrEqual(IPHONE.width);
+    expect(bl.y).toBeGreaterThan(d.y + d.height);
+    const flecha = await page.locator('.flecha.adelante').boundingBox();
+    expect(Math.abs(flecha.x - cal.x)).toBeLessThan(2); // bajo el 📅
+
+    // › la semana que sigue (sin cambiar el día elegido); ‹ regresa.
+    await expect(page.locator('#semana-atras')).toBeHidden();
+    await page.click('.flecha.adelante');
+    await expect(dias.first()).toHaveAttribute('data-valor',
+      sumarDias(lunes, 7));
+    await expect(page.locator('#semana-atras')).toBeVisible();
+    await dias.first().click();
+    await expect(page.locator('#titulo-dia')).toContainText('lunes');
+    await page.click('#semana-atras');
+    await expect(dias.first()).toHaveAttribute('data-valor', lunes);
+    // 📅 otra fecha: la tira se va a esa semana.
+    const lejos = sumarDias(HOY, 30);
+    await page.fill('#otra-fecha', lejos);
+    await expect(page.locator(`#dias [data-valor="${lejos}"]`))
+      .toHaveClass(/elegido/);
+    expect(errores).toEqual([]);
+  });

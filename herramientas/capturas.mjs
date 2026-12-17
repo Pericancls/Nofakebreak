@@ -47,9 +47,9 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
     await agregar(page, 'Traslado a obra Polanco');
     await agregar(page, 'Leer artículo maestría');
     await page.click('#lista .fila:nth-child(2) .palomita');
-    await page.click('#dias [data-valor="' + sumarDias(hoy(), 2) + '"]');
+    await page.fill('#otra-fecha', sumarDias(hoy(), 2));
     await agregar(page, 'Entregar avance tesis');
-    await page.click(`#dias [data-valor="${hoy()}"]`);
+    await page.fill('#otra-fecha', hoy());
   }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-plan.png` });
@@ -100,7 +100,7 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   }
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SALIDA}/${nombre}-backlog.png` });
-  await page.click(`#dias [data-valor="${hoy()}"]`);
+  await page.fill('#otra-fecha', hoy());
   if (conBoton) await page.click('#vistas [data-vista="lista"]');
   // Registro y Semana (con un bloque de ayer para que se vea algo).
   await page.evaluate(async (v) => {

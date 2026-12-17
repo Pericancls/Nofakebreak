@@ -10,18 +10,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nofakebreak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="manifest.webmanifest?v=22">
-<link rel="apple-touch-icon" href="iconos/icono-180.png?v=22">
-<link rel="icon" href="iconos/icono.svg?v=22" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=22">
-<link rel="stylesheet" href="css/plan.css?v=22">
-<link rel="stylesheet" href="css/editor.css?v=22">
-<link rel="stylesheet" href="css/horario.css?v=22">
-<link rel="stylesheet" href="css/registro.css?v=22">
-<link rel="stylesheet" href="css/historial.css?v=22">
-<link rel="stylesheet" href="css/medir.css?v=22">
-<link rel="stylesheet" href="css/objetivos.css?v=22">
-<script type="module" src="js/main.js?v=22"></script>
+<link rel="manifest" href="manifest.webmanifest?v=23">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=23">
+<link rel="icon" href="iconos/icono.svg?v=23" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=23">
+<link rel="stylesheet" href="css/plan.css?v=23">
+<link rel="stylesheet" href="css/editor.css?v=23">
+<link rel="stylesheet" href="css/horario.css?v=23">
+<link rel="stylesheet" href="css/registro.css?v=23">
+<link rel="stylesheet" href="css/historial.css?v=23">
+<link rel="stylesheet" href="css/medir.css?v=23">
+<link rel="stylesheet" href="css/objetivos.css?v=23">
+<script type="module" src="js/main.js?v=23"></script>
 </head>
 <body>
 <header class="barra">
@@ -85,6 +85,13 @@
       <label class="dia otra-fecha" title="Otra fecha">📅
         <input id="otra-fecha" type="date" aria-label="Otra fecha">
       </label>
+      <button id="dias-backlog" type="button" class="dia backlog"
+        data-valor="backlog" aria-pressed="false">Backlog
+        <span class="cuenta"></span></button>
+      <button id="semana-atras" type="button" class="dia flecha atras"
+        data-semana="-1" aria-label="Semana anterior" hidden>‹</button>
+      <button type="button" class="dia flecha adelante" data-semana="1"
+        aria-label="Semana siguiente">›</button>
     </nav>
 
     <div class="cabeza-dia">

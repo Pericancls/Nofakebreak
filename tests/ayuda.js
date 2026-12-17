@@ -123,8 +123,13 @@ export async function deslizar(page, nombre, dx, lista = '#lista') {
   await page.mouse.up();
 }
 
-export const elegirDia = (page, valor) =>
-  page.click(`#dias [data-valor="${valor}"]`);
+// Un día de la tira (L–D de la semana que se ve) o, si no está ahí,
+// con el 📅.
+export async function elegirDia(page, valor) {
+  const b = page.locator(`#dias [data-valor="${valor}"]`);
+  if (await b.count()) await b.click();
+  else await page.fill('#otra-fecha', valor);
+}
 
 export const nombres = (page) => page.locator('#lista li.fila')
   .evaluateAll((lis) => lis.map((li) => li.dataset.nombre));

@@ -9,8 +9,8 @@
 // Las horas van en minutos del día; ≥ FIN = no cabe (sin hora).
 import {
   proyectar, conCandado, duracionDe, INICIO,
-} from '../horario/proyeccion.js?v=22';
-import { resuelta } from './listas.js?v=22';
+} from '../horario/proyeccion.js?v=23';
+import { resuelta } from './listas.js?v=23';
 
 export const RESET = 30; // min de cada una al reacomodar
 
