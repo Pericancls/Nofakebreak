@@ -1,22 +1,19 @@
 // Una fila de actividad. Botones y datos van DEBAJO del nombre
 // (en iPhone la fila se aprieta).
-import { el } from '../util/dom.js?v=21';
-import { etiqueta } from '../util/fechas.js?v=21';
-import { describir } from './reglas.js?v=21';
-import { resuelta } from './listas.js?v=21';
-import { conCandado } from '../horario/proyeccion.js?v=21';
-import { reloj } from '../crono/tiempo.js?v=21';
-import { esEjercicio } from '../medir/calculo.js?v=21';
+import { el } from '../util/dom.js?v=22';
+import { etiqueta } from '../util/fechas.js?v=22';
+import { describir } from './reglas.js?v=22';
+import { conCandado } from '../horario/proyeccion.js?v=22';
+import { esEjercicio } from '../medir/calculo.js?v=22';
 
 // derecha: texto del fondo al deslizar a la derecha.
-// conPlay: lleva ▶ (cronómetro) si no es ⚡ ni está hecha.
 // conEstrella: ☆/★ "para esta semana" (en el backlog).
 // colores: Map categoría → color; si viene, la fila lleva su orilla
 // de color y el nombre de la categoría a la derecha (como el horario).
 // conDescanso: 💤 a la derecha si es de ejercicio (día de descanso).
 export function crearFila(item, opciones = {}) {
   const {
-    hoyT, conFecha = false, derecha = 'Mañana →', conPlay = false,
+    hoyT, conFecha = false, derecha = 'Mañana →',
     conEstrella = false, colores = null, conDescanso = false,
   } = opciones;
   const li = el('li', {
@@ -37,13 +34,9 @@ export function crearFila(item, opciones = {}) {
   }
   const frente = el('div', { className: 'frente' }, linea);
   const meta = textoMeta(item, hoyT, conFecha);
-  const play = conPlay && !item.rapida && !resuelta(item)
-    ? botonPlay(item) : null;
-  if (meta || play) {
-    const pie = el('div', { className: 'meta' });
-    if (play) pie.append(play);
-    if (meta) pie.append(el('span', { textContent: meta }));
-    frente.append(pie);
+  if (meta) {
+    frente.append(el('div', { className: 'meta' },
+      el('span', { textContent: meta })));
   }
   li.append(
     el('div', { className: 'fondo', ariaHidden: 'true' },
@@ -56,19 +49,6 @@ export function crearFila(item, opciones = {}) {
     li.classList.add('con-cat');
   }
   return li;
-}
-
-// ▶ debajo del nombre (en iPhone la fila se aprieta).
-function botonPlay(item) {
-  if (item.corre) {
-    return el('span', { className: 'play corre', textContent: '● Corriendo' });
-  }
-  const texto = item.trabajado > 0
-    ? `▶ Seguir · ${reloj(item.trabajado)}` : '▶ Empezar';
-  return el('button', {
-    type: 'button', className: 'play', textContent: texto,
-    ariaLabel: `Empezar: ${item.nombre}`,
-  });
 }
 
 // ★ = hacerla esta semana (sube hasta arriba de su categoría).

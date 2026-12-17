@@ -220,7 +220,6 @@
      (si no, "Backlog" se sale de la vista). */
   .dias { overflow: visible; align-items: flex-start; }
   .dias-botones { flex: 1; flex-wrap: wrap; }
-  .rapidos { flex-wrap: wrap; overflow: visible; }
 }
 
 /* Backlog | día | horario: compu ≥ 1200 px o iPad horizontal

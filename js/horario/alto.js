@@ -2,7 +2,7 @@
 // de alto (🎯 objetivos, botones, días que se acomodan en 1 o 2
 // renglones…), así que se mide en vez de adivinarlo en el CSS: si no,
 // en la noche "ahora" quedaba debajo de la pantalla.
-import { $ } from '../util/dom.js?v=21';
+import { $ } from '../util/dom.js?v=22';
 
 const MINIMO = 320;
 const ABAJO = 12; // px libres al fondo
@@ -29,5 +29,5 @@ export function ajustarAlto() {
 export function prepararAlto() {
   addEventListener('resize', ajustarAlto);
   const ro = new ResizeObserver(() => ajustarAlto());
-  for (const id of ['objetivos', 'dias', 'horario-rapidos']) ro.observe($(id));
+  for (const id of ['objetivos', 'dias']) ro.observe($(id));
 }

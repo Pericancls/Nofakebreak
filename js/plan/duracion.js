@@ -1,7 +1,7 @@
 // Al soltar en el horario algo sin duración: "¿cuánto dura?".
 // preguntarDuracion(nombre) → min, null (sin duración) o undefined
 // (cerró sin elegir).
-import { $ } from '../util/dom.js?v=21';
+import { $ } from '../util/dom.js?v=22';
 
 let responder = null;
 

@@ -29,13 +29,8 @@ Todo lo que no ayude a una de estas dos cosas se queda fuera. Regla extra: la ap
 - **🔒 Candado:** solo hay aviso rojo si algo choca con un bloque con candado. Lo que no tiene candado puede ir en paralelo.
 - **🚗 Traslado:** agrega 30 min antes (bloque rojo) y le pone candado. Todo lo que tenga "traslado" en el nombre lleva candado por defecto.
 
-### Cronómetro
-- Cronómetro por actividad, por **bloques**: solo la pausa corta un bloque.
-- **Al acabarse el tiempo el reloj sigue contando en `+mm:ss`. Nunca pregunta "¿necesitas tiempo extra?".**
-- **Botones rápidos** editables: bañarme, comida, ejercicio, descanso (agregar, editar, borrar).
-- **2 actividades a la vez.**
-- **Voz y alarma** al acabarse el tiempo.
-- **Recuperar si se cierra:** sin botón visible. Si la app se cierra con algo corriendo, al abrir lo retoma sola. También en otro dispositivo (si el iPhone pausa, la compu se entera).
+### Cronómetro (se quitó el 17 dic 2026)
+- David ya no lo usaba: se quitaron ▶ Empezar, la barra de lo que corre, voz y alarma, los pasos antes de ▶ y los **botones rápidos**. Los bloques ya registrados se quedan (se ven en el Registro).
 
 ### Registro
 - Calendario de días y **línea de 24 h** con lo que sí se hizo.
@@ -60,7 +55,9 @@ Todo lo que no ayude a una de estas dos cosas se queda fuera. Regla extra: la ap
 - Cada gráfica lleva la línea del promedio (constancia).
 
 ### Se quitó (no volver a meter sin que David lo pida)
-"¿Necesitas tiempo extra?", notas por actividad, notas del día, vista semana/mes (Panorámica), cuadro de fin de semana, descanso automático al terminar, temporizador libre 5–60, pasar solas las pausadas a hoy, reset ↺, chips de freno, reportes viejos (Pareto, carta I-MR), contador de botones, tiempo extra automático.
+"¿Necesitas tiempo extra?", notas por actividad, notas del día, vista semana/mes (Panorámica), cuadro de fin de semana, descanso automático al terminar, temporizador libre 5–60, pasar solas las pausadas a hoy, reset ↺, chips de freno, reportes viejos (Pareto, carta I-MR), contador de botones, tiempo extra automático, cronómetro (▶, voz y alarma), botones rápidos (bañarme, comida, ejercicio, descanso).
+
+Nota: "reset ↺" de arriba era el de la v1; el ↺ Reacomodar a 30 min (v21) lo pidió David el 17 dic 2026.
 
 ---
 

@@ -57,11 +57,10 @@ js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")
   alto.js               mide el alto para llegar al fondo de la pantalla
-js/crono/             fase 4 Cronómetro:
-  tiempo.js             lógica pura (transcurrido, +mm:ss)
-  acciones.js           empezar / pausar / terminar (bloques)
-  rapidos.js            botones rápidos y su editor
-  aviso.js vista.js     voz y alarma; pantalla (barra, pasos)
+js/crono/             lo que queda del cronómetro (se quitó el 17 dic
+                      2026, con los botones rápidos):
+  tiempo.js             lógica pura (tiempo de los bloques)
+  acciones.js           cerrar lo abierto y mover bloques (Registro)
 js/registro/          fase 5 Registro:
   dia.js                lógica pura (tramos por día, calendario, horas)
   vista.js editor.js    pantalla y editor de bloque
@@ -104,11 +103,11 @@ la misma división: lógica pura / datos / pantalla.
   `dia` ({ hora, duracion }) en esa actividad = solo ese día (gana
   sobre la plantilla); lo pone acomodar desde la lista.
 
-- `bloques/{id}`: tramo del cronómetro: actividad, nombre, fecha,
-  inicio, fin (ms; `null` = corriendo). Solo la pausa cierra uno.
-  Lo que corre se deduce de aquí (no hay `estado/corriendo`): así se
-  recupera solo al reabrir y en otro dispositivo. Máximo 2 a la vez.
-- `rapidos/{id}`: botón rápido (nombre, duracion, orden).
+- `bloques/{id}`: tramo de tiempo (del cronómetro, ya quitado):
+  actividad, nombre, fecha, inicio, fin (ms; `null` = quedó abierto;
+  palomear la actividad lo cierra). Se ven y se mueven en el Registro.
+- `rapidos/{id}`: botones rápidos (ya no se usan ni se leen; los datos
+  se quedan).
 - `categorias/{slug}`: { nombre, color, creado }. Se crea sola (primer
   color libre de `PALETA` en `js/plan/categorias.js`) al usar una
   categoría; mientras exista, su sección se queda en el backlog

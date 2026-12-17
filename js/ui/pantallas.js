@@ -1,6 +1,6 @@
 // Pestañas de arriba: Planear · Registro · Semana. Siempre abre en
 // Planear (lo del día primero).
-import { $ } from '../util/dom.js?v=21';
+import { $ } from '../util/dom.js?v=22';
 
 const alAbrir = new Map(); // pantalla → fn
 
@@ -19,7 +19,6 @@ export function ir(pantalla) {
     b.ariaPressed = String(si);
     $(b.dataset.pantalla).hidden = !si;
   }
-  $('rapidos').hidden = pantalla !== 'planear';
   alAbrir.get(pantalla)?.();
   window.scrollTo(0, 0);
 }

@@ -1,6 +1,6 @@
 // Tira de arriba: Hoy, Mañana, los siguientes días, 📅 y Backlog.
-import { $, el } from '../util/dom.js?v=21';
-import { sumarDias, etiqueta } from '../util/fechas.js?v=21';
+import { $, el } from '../util/dom.js?v=22';
+import { sumarDias, etiqueta } from '../util/fechas.js?v=22';
 
 const DIAS_VISIBLES = 7;
 

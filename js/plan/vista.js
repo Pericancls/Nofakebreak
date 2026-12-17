@@ -1,37 +1,36 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=21';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=21';
-import { toast } from '../ui/toast.js?v=21';
-import { ponerNube } from '../ui/nube.js?v=21';
-import * as estado from './estado.js?v=21';
+import { $, el } from '../util/dom.js?v=22';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=22';
+import { toast } from '../ui/toast.js?v=22';
+import { ponerNube } from '../ui/nube.js?v=22';
+import * as estado from './estado.js?v=22';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=21';
-import { crearFila } from './fila.js?v=21';
-import { guardadas, colores } from './categorias.js?v=21';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=21';
-import { activarLevantar } from './levantar.js?v=21';
-import { comoElDia, nuevoOrden } from './orden.js?v=21';
-import { reacomodar, alSoltar, fija } from './acomodar.js?v=21';
+} from './listas.js?v=22';
+import { crearFila } from './fila.js?v=22';
+import { guardadas, colores } from './categorias.js?v=22';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=22';
+import { activarLevantar } from './levantar.js?v=22';
+import { comoElDia, nuevoOrden } from './orden.js?v=22';
+import { reacomodar, alSoltar, fija } from './acomodar.js?v=22';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
   ponerDescanso, ponerDelDia,
-} from './acciones.js?v=21';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=21';
-import { activarSoltar, soltando } from './soltar.js?v=21';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=21';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=21';
-import { prepararDias, pintarDias } from './dias.js?v=21';
-import { prepararEditor, abrirEditor } from './editor.js?v=21';
+} from './acciones.js?v=22';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=22';
+import { activarSoltar, soltando } from './soltar.js?v=22';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=22';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=22';
+import { prepararDias, pintarDias } from './dias.js?v=22';
+import { prepararEditor, abrirEditor } from './editor.js?v=22';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=21';
-import { conTiempo } from '../crono/tiempo.js?v=21';
-import { pedirEmpezar } from '../crono/vista.js?v=21';
-import { detener, moverRegistro } from '../crono/acciones.js?v=21';
+} from '../horario/vista.js?v=22';
+import { conTiempo } from '../crono/tiempo.js?v=22';
+import { detener, moverRegistro } from '../crono/acciones.js?v=22';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -215,7 +214,6 @@ function pintar() {
   }
 
   $('horario').hidden = !conHorario;
-  $('horario-rapidos').hidden = sel !== hoyT;
   $('lista').hidden = !conLista;
   $('ayuda').hidden = !conLista;
   if (conHorario) {
@@ -416,11 +414,10 @@ async function soltarEnHorario(item, fecha, hora) {
 
 function pintarLista(lista, enBacklog) {
   if (!enBacklog) {
-    const conPlay = sel === hoyT;
     const cs = colores(estado.leer().categorias);
     $('lista').replaceChildren(
       ...lista.map((i) => crearFila(i,
-        { hoyT, conPlay, colores: cs, conDescanso: true })));
+        { hoyT, colores: cs, conDescanso: true })));
     return;
   }
   $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));
@@ -524,10 +521,6 @@ function alClic(ev) {
   if (!item) return;
   if (ev.target.matches('.palomita')) {
     marcar(item);
-    return;
-  }
-  if (ev.target.matches('button.play')) {
-    pedirEmpezar(item);
     return;
   }
   if (ev.target.matches('button.caja-descanso')) {

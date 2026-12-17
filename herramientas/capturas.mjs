@@ -50,9 +50,6 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
     await page.click('#dias [data-valor="' + sumarDias(hoy(), 2) + '"]');
     await agregar(page, 'Entregar avance tesis');
     await page.click(`#dias [data-valor="${hoy()}"]`);
-    // Cronómetro: un botón rápido y una actividad corriendo.
-    await page.click('#rapidos [data-id="rapido-descanso"]');
-    await page.click('#lista li[data-nombre="Leer artículo maestría"] button.play');
   }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-plan.png` });
@@ -95,9 +92,6 @@ for (const [nombre, [width, height]] of Object.entries(tamanos)) {
   // En la compu ya se ven los dos (no hay botón Lista/Horario).
   const conBoton = await page.locator('#vistas').isVisible();
   if (conBoton) await page.click('#vistas [data-vista="horario"]');
-  if (primero === false && nombre === 'iphone') {
-    await page.click('#horario-rapidos [data-id="rapido-comida"]');
-  }
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SALIDA}/${nombre}-horario.png` });
   // En la compu ancha el backlog ya está a la izquierda.

@@ -144,22 +144,22 @@ test('precarga del 4 dic: una sola vez, sin duplicar', async ({ browser }) => {
   expect(errores).toEqual([]);
 });
 
-test('＋ registrar algo ya hecho y arrastrarlo en el horario', async ({
-  browser,
-}) => {
+test('lo ya hecho se arrastra en el horario; ya no hay botones rápidos',
+  async ({ browser }) => {
   const errores = [];
   const { page } = await abrir(browser, 'iPhone', 'hor4', errores, IPHONE);
+  await expect(page.locator('#rapidos, #corriendo, #horario-rapidos'))
+    .toHaveCount(0);
+  await agregar(page, 'Bañarme');
+  await expect(fila(page, 'Bañarme').locator('button')).toHaveCount(0);
+  await fila(page, 'Bañarme').locator('.palomita').check();
   await page.click('#vistas [data-vista="horario"]');
-  const boton = page.locator('#horario-rapidos [data-id="rapido-banarme"]');
-  await expect(boton).toHaveText('＋ Bañarme 30′');
-  await boton.click();
   const b = page.locator('#horario-bloques .bloque.hecha[data-nombre="Bañarme"]');
   await expect(b).toHaveCount(1);
   await expect(b).toHaveClass(/arrastrable/);
   const ini = Number(await b.getAttribute('data-ini'));
   const fin = Number(await b.getAttribute('data-fin'));
-  expect(fin - ini).toBe(30);
-  await expect(page.locator('#corriendo')).toBeHidden(); // no arranca nada
+  expect(fin - ini).toBe(40);
 
   // 1.2 px por min: 36 px = 30 min antes.
   await arrastrar(page, b, -36);

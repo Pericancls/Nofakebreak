@@ -32,6 +32,8 @@
   gap: 2px 8px; cursor: pointer; font-size: .9rem; line-height: 1.25;
 }
 .bloque.fijo { background: #263b52; border-left-color: #6aa7e8; }
+/* Algo que quedó abierto del cronómetro viejo. */
+.bloque.corriendo { background: #173a2d; border-left-color: var(--acento); }
 .bloque.traslado {
   background: #4a2626; border-left-color: var(--rojo);
   color: #f2c6c3;
@@ -75,7 +77,3 @@
   background: #4fb38a33; color: var(--texto); font-size: .8rem;
   font-weight: 600; padding: 2px 8px; pointer-events: none;
 }
-
-/* ＋ registrar algo ya hecho (js/crono/vista.js) */
-.horario-rapidos { margin-bottom: 8px; }
-.rapido.registrar { border-style: solid; }
