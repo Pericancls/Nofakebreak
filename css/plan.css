@@ -145,6 +145,12 @@
 }
 .grupo.vacio-grupo { opacity: .6; }
 .fila.con-cat .frente { border-left: 4px solid var(--cat); }
+/* Nombre de la categoría a la derecha (lista del día) */
+.f-cat {
+  flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: .75rem; font-weight: 600;
+  color: var(--cat, var(--tenue));
+}
 
 /* Fondo que se ve al deslizar */
 .fondo {

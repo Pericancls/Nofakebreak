@@ -1,34 +1,34 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=18';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=18';
-import { toast } from '../ui/toast.js?v=18';
-import { ponerNube } from '../ui/nube.js?v=18';
-import * as estado from './estado.js?v=18';
+import { $, el } from '../util/dom.js?v=19';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=19';
+import { toast } from '../ui/toast.js?v=19';
+import { ponerNube } from '../ui/nube.js?v=19';
+import * as estado from './estado.js?v=19';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA,
-} from './listas.js?v=18';
-import { crearFila } from './fila.js?v=18';
-import { guardadas, colores } from './categorias.js?v=18';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=18';
-import { activarLevantar } from './levantar.js?v=18';
-import { comoElDia, nuevoOrden, flotante } from './orden.js?v=18';
+} from './listas.js?v=19';
+import { crearFila } from './fila.js?v=19';
+import { guardadas, colores } from './categorias.js?v=19';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=19';
+import { activarLevantar } from './levantar.js?v=19';
+import { comoElDia, nuevoOrden, flotante } from './orden.js?v=19';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
-} from './acciones.js?v=18';
-import { activarSoltar, soltando } from './soltar.js?v=18';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=18';
-import { duracionDe } from '../horario/proyeccion.js?v=18';
-import { prepararDias, pintarDias } from './dias.js?v=18';
-import { prepararEditor, abrirEditor } from './editor.js?v=18';
+} from './acciones.js?v=19';
+import { activarSoltar, soltando } from './soltar.js?v=19';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=19';
+import { duracionDe } from '../horario/proyeccion.js?v=19';
+import { prepararDias, pintarDias } from './dias.js?v=19';
+import { prepararEditor, abrirEditor } from './editor.js?v=19';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=18';
-import { conTiempo } from '../crono/tiempo.js?v=18';
-import { pedirEmpezar } from '../crono/vista.js?v=18';
-import { detener, moverRegistro } from '../crono/acciones.js?v=18';
+} from '../horario/vista.js?v=19';
+import { conTiempo } from '../crono/tiempo.js?v=19';
+import { pedirEmpezar } from '../crono/vista.js?v=19';
+import { detener, moverRegistro } from '../crono/acciones.js?v=19';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -226,7 +226,8 @@ function pintar() {
   $('atrasadas').hidden = atr.length === 0;
   $('n-atrasadas').textContent = String(atr.length);
   $('lista-atrasadas').replaceChildren(
-    ...atr.map((i) => crearFila(i, { hoyT, conFecha: true })));
+    ...atr.map((i) => crearFila(i,
+      { hoyT, conFecha: true, colores: colores(datos.categorias) })));
   marcarArrastrables();
 }
 
@@ -367,8 +368,9 @@ async function soltarEnHorario(item, fecha, hora) {
 function pintarLista(lista, enBacklog) {
   if (!enBacklog) {
     const conPlay = sel === hoyT;
+    const cs = colores(estado.leer().categorias);
     $('lista').replaceChildren(
-      ...lista.map((i) => crearFila(i, { hoyT, conPlay })));
+      ...lista.map((i) => crearFila(i, { hoyT, conPlay, colores: cs })));
     return;
   }
   $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));

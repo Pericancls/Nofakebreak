@@ -1,18 +1,20 @@
 // Una fila de actividad. Botones y datos van DEBAJO del nombre
 // (en iPhone la fila se aprieta).
-import { el } from '../util/dom.js?v=18';
-import { etiqueta } from '../util/fechas.js?v=18';
-import { describir } from './reglas.js?v=18';
-import { conCandado } from '../horario/proyeccion.js?v=18';
-import { reloj } from '../crono/tiempo.js?v=18';
+import { el } from '../util/dom.js?v=19';
+import { etiqueta } from '../util/fechas.js?v=19';
+import { describir } from './reglas.js?v=19';
+import { conCandado } from '../horario/proyeccion.js?v=19';
+import { reloj } from '../crono/tiempo.js?v=19';
 
 // derecha: texto del fondo al deslizar a la derecha.
 // conPlay: lleva ▶ (cronómetro) si no es ⚡ ni está hecha.
 // conEstrella: ☆/★ "para esta semana" (en el backlog).
+// colores: Map categoría → color; si viene, la fila lleva su orilla
+// de color y el nombre de la categoría a la derecha (como el horario).
 export function crearFila(item, opciones = {}) {
   const {
     hoyT, conFecha = false, derecha = 'Mañana →', conPlay = false,
-    conEstrella = false,
+    conEstrella = false, colores = null,
   } = opciones;
   const li = el('li', {
     className: 'fila' + (item.hecha ? ' hecha' : ''),
@@ -22,6 +24,10 @@ export function crearFila(item, opciones = {}) {
     palomita(item),
     el('span', { className: 'nombre', textContent: item.nombre }));
   if (conEstrella) linea.append(estrella(item));
+  const cat = colores ? item.categoria?.trim() : '';
+  if (cat) {
+    linea.append(el('span', { className: 'f-cat', textContent: cat }));
+  }
   const frente = el('div', { className: 'frente' }, linea);
   const meta = textoMeta(item, hoyT, conFecha);
   const play = conPlay && !item.rapida && !item.hecha ? botonPlay(item) : null;
@@ -36,6 +42,11 @@ export function crearFila(item, opciones = {}) {
       el('span', { className: 'fondo-der', textContent: derecha }),
       el('span', { className: 'fondo-izq', textContent: '← Backlog' })),
     frente);
+  const c = cat && colores.get(cat);
+  if (c) {
+    li.style.setProperty('--cat', c);
+    li.classList.add('con-cat');
+  }
   return li;
 }
 

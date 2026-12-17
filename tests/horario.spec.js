@@ -281,3 +281,24 @@ test('horario: cada bloque del color de su categoría y su nombre a la derecha',
   await expect(bloque(page, 'Sin nada')).not.toHaveClass(/con-cat/);
   expect(errores).toEqual([]);
 });
+
+test('lista del día: orilla del color de su categoría y su nombre', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'lista-cat', errores, IPHONE);
+  await agregar(page, 'Cotizar baño');
+  await editar(page, 'Cotizar baño');
+  await page.fill('#ed-categoria', 'PICUM – Clientes');
+  await guardarEditor(page);
+  await agregar(page, 'Sin nada');
+  await verComo(page, 'lista');
+  const f = fila(page, 'Cotizar baño');
+  await expect(f.locator('.f-cat')).toHaveText('PICUM – Clientes');
+  await expect(f).toHaveClass(/con-cat/);
+  const c = await f.evaluate((x) => x.style.getPropertyValue('--cat'));
+  expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  await expect(fila(page, 'Sin nada').locator('.f-cat')).toHaveCount(0);
+  await expect(fila(page, 'Sin nada')).not.toHaveClass(/con-cat/);
+  expect(errores).toEqual([]);
+});
