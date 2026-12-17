@@ -4,8 +4,9 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, esperarNube, nombres,
-  IPHONE, COMPU, IPAD, VERSION,
+  elegirDia, IPHONE, COMPU, IPAD, VERSION,
 } from './ayuda.js';
+import { hoy, sumarDias } from '../js/util/fechas.js';
 
 async function conHora(page, nombre, hora) {
   await editar(page, nombre);
@@ -320,5 +321,42 @@ test('compu: filtro ★ Semana en el backlog de la izquierda', async ({
   await page.click('#lado .filtro-semana');
   await expect.poll(() => enLista(page, '#lista-lado')).toEqual(['Silla']);
   await expect(page.locator('#lado-titulo')).toHaveText('Backlog · 2');
+  expect(errores).toEqual([]);
+});
+
+test('iPhone: en otro día (tu plan) el lugar da la hora y recorre', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'ord-otro', errores, IPHONE);
+  const MANANA = sumarDias(hoy(), 1);
+  await elegirDia(page, MANANA);
+  for (const [n, h, d] of [['Entregar', '09:00', '60'],
+    ['Cuentas', '11:00', '60'], ['Finanzas', '16:00', '90']]) {
+    await agregar(page, n);
+    await editar(page, n);
+    await page.fill('#ed-hora', h);
+    await page.fill('#ed-duracion', d);
+    await guardarEditor(page);
+  }
+  await expect.poll(() => nombres(page))
+    .toEqual(['Entregar', 'Cuentas', 'Finanzas']);
+  await esperarNube(page, 'ok');
+  // Con el dedo: Finanzas arriba de Cuentas.
+  const de = await fila(page, 'Finanzas').locator('.frente').boundingBox();
+  const a = await fila(page, 'Cuentas').locator('.frente').boundingBox();
+  const x = de.x + de.width / 2;
+  const y0 = de.y + de.height / 2;
+  await page.mouse.move(x, y0);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  for (let i = 1; i <= 8; i++) {
+    await page.mouse.move(x, y0 + ((a.y + 5 - y0) * i) / 8);
+  }
+  await page.mouse.up();
+  await expect.poll(() => nombres(page))
+    .toEqual(['Entregar', 'Finanzas', 'Cuentas']);
+  await expect(fila(page, 'Finanzas').locator('.meta')).toContainText('10:00');
+  await expect(fila(page, 'Cuentas').locator('.meta')).toContainText('11:30');
   expect(errores).toEqual([]);
 });

@@ -1,8 +1,8 @@
 // Lo que cambia los bloques de tiempo ya registrados (Registro y lo
 // hecho en el horario). Todo pasa por nucleo/datos.js.
 // Un bloque: { actividad, nombre, fecha, inicio, fin }.
-import { guardar } from '../nucleo/datos.js?v=24';
-import { corriendo } from './tiempo.js?v=24';
+import { guardar } from '../nucleo/datos.js?v=25';
+import { corriendo } from './tiempo.js?v=25';
 
 const COL = 'bloques';
 

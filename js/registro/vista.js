@@ -2,21 +2,21 @@
 // de cada actividad y su tiempo, y la línea del día (de 5:00, o antes
 // si hubo algo, a 24:00) con lo que sí se hizo. Abajo, lo planeado que
 // no se hizo. Tocar un bloque abre su editor; arrastrarlo lo acomoda.
-import { $, el } from '../util/dom.js?v=24';
-import { hoy, aFecha, aTexto, etiqueta, titulo } from '../util/fechas.js?v=24';
-import * as estado from '../plan/estado.js?v=24';
-import { delDia } from '../plan/listas.js?v=24';
-import { aHora } from '../horario/proyeccion.js?v=24';
+import { $, el } from '../util/dom.js?v=25';
+import { hoy, aFecha, aTexto, etiqueta, titulo } from '../util/fechas.js?v=25';
+import * as estado from '../plan/estado.js?v=25';
+import { delDia } from '../plan/listas.js?v=25';
+import { aHora } from '../horario/proyeccion.js?v=25';
 import {
   tramos, minutos, porDia, semanas, duracionTexto, bloquesV1, porActividad,
   inicioVista,
-} from './dia.js?v=24';
-import { prepararEditorBloque, abrirEditorBloque } from './editor.js?v=24';
+} from './dia.js?v=25';
+import { prepararEditorBloque, abrirEditorBloque } from './editor.js?v=25';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=24';
-import { moverBloque } from '../crono/acciones.js?v=24';
-import { toast } from '../ui/toast.js?v=24';
+} from '../ui/arrastrar.js?v=25';
+import { moverBloque } from '../crono/acciones.js?v=25';
+import { toast } from '../ui/toast.js?v=25';
 
 const PX = 1; // px por minuto
 // Un color por actividad (en el orden en que aparecen en el día).

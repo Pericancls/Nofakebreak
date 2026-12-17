@@ -1,21 +1,22 @@
 // Acomodar las horas desde la lista (lógica pura, se prueba en Node).
-// - ↺ Reset: todas (menos 🔒, 🔁 y lo que corre) SIN hora y a 30 min,
+// - ↺ Reset: todas (menos 🔒 y 🔁) SIN hora y a 30 min,
 //   en el orden de la lista. Así se acomodan solas una tras otra desde
 //   "ahora" (lo que pasa de medianoche, en la madrugada) y David les
 //   vuelve a poner hora y estimado.
 // - Soltar en la lista: empieza donde termina la de arriba (hasta
-//   arriba: donde empezaba la primera). Las de abajo con hora que se
-//   enciman se recorren; las 🔒 no se mueven.
+//   arriba: donde empezaba la primera). Si justo abajo hay una 🔒,
+//   termina antes de ella. Las de abajo con hora que se enciman se
+//   recorren; las 🔒 no se mueven.
 // Las horas van en minutos del día; ≥ FIN = no cabe (sin hora).
 import {
   proyectar, conCandado, duracionDe, INICIO,
-} from '../horario/proyeccion.js?v=24';
-import { resuelta } from './listas.js?v=24';
+} from '../horario/proyeccion.js?v=25';
+import { resuelta } from './listas.js?v=25';
 
 export const RESET = 30; // min de cada una al hacer reset
 
-// No se mueve: 🔒 candado (o 🚗) y lo que está corriendo.
-export const fija = (i) => conCandado(i) || !!i.corre;
+// No se mueve: 🔒 candado (o 🚗).
+export const fija = (i) => conCandado(i);
 
 const desde = (ahora) =>
   Math.max(INICIO, ahora === null ? 0 : Math.ceil(ahora / 5) * 5);
@@ -58,6 +59,11 @@ export function alSoltar(item, resto, pos, { fecha, ahora = null }) {
   let ini = arriba ? lugar.get(arriba.id)?.fin : lugar.get(pend[0]?.id)?.ini;
   if (ini === undefined) ini = desde(ahora);
   if (ahora !== null) ini = Math.max(ini, desde(ahora));
+  // Justo arriba de una 🔒: que termine cuando ella empieza.
+  const abajo = pend[p] && lugar.get(pend[p].id);
+  if (abajo && fija(pend[p]) && ini + duracionDe(item) > abajo.ini) {
+    ini = Math.max(desde(ahora), abajo.ini - duracionDe(item));
+  }
   const r = [{ item, hora: ini }];
   let cursor = ini + duracionDe(item);
   for (const i of pend.slice(p)) {

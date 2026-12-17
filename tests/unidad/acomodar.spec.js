@@ -6,17 +6,17 @@ import { aMin, aHora } from '../../js/horario/proyeccion.js';
 const HOY = '2026-12-17';
 const res = (r) => r.map((c) => `${c.item.nombre}|${aHora(c.hora)}`);
 
-test('↺ reset: las pendientes sin 🔒, sin 🔁 y sin correr, en orden', () => {
+test('↺ reset: las pendientes sin 🔒 ni 🔁, en orden', () => {
   const items = [
     { id: 'a', nombre: 'A', hora: '15:00', duracion: 90 },
     { id: 'gym', nombre: 'CrossFit', hora: '10:00', candado: true },
     { id: 'b', nombre: 'B' },
     { id: 'r', nombre: 'Comodín', rec: 'plan-r2' },
-    { id: 'c', nombre: 'C', duracion: 10, corre: 5 },
+    { id: 'c', nombre: 'C', duracion: 10 },
     { id: 'd', nombre: 'D', duracion: 10 },
     { id: 'h', nombre: 'Hecha', hecha: true },
   ];
-  expect(paraReset(items).map((i) => i.nombre)).toEqual(['A', 'B', 'D']);
+  expect(paraReset(items).map((i) => i.nombre)).toEqual(['A', 'B', 'C', 'D']);
   expect(RESET).toBe(30);
 });
 
@@ -35,8 +35,8 @@ test('soltar: empieza donde termina la de arriba y recorre las de abajo', () => 
   // no se mueve); C ya no se encima y se queda.
   const r = alSoltar(x, lista, 1, { fecha: HOY });
   expect(res(r)).toEqual(['X|8:00', 'A|9:30', 'B|10:00']);
-  // Hasta arriba: donde empezaba la primera.
-  expect(res(alSoltar(x, lista, 0, { fecha: HOY }))[0]).toBe('X|7:00');
+  // Hasta arriba (arriba del CrossFit 🔒): termina cuando él empieza.
+  expect(res(alSoltar(x, lista, 0, { fecha: HOY }))).toEqual(['X|6:15']);
   // Hoy no empieza antes de ahora.
   expect(res(alSoltar(x, lista, 1, { fecha: HOY, ahora: aMin('10:02') })))
     .toEqual(['X|10:05', 'A|10:50', 'B|11:20']);
