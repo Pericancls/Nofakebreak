@@ -88,6 +88,17 @@ export async function editar(page, nombre) {
   await expect(page.locator('#editor')).toBeVisible();
 }
 
+// En el editor: toca su casilla o, si no existe, "+ Nueva" y la escribe.
+export async function ponerCategoria(page, cat) {
+  const chip = page.locator(`#ed-categorias [data-cat="${cat}"]`);
+  if (await chip.count()) {
+    if (await chip.getAttribute('aria-pressed') !== 'true') await chip.click();
+    return;
+  }
+  await page.click('#ed-cat-nueva');
+  await page.fill('#ed-categoria', cat);
+}
+
 export async function guardarEditor(page) {
   await page.click('#ed-form button[type=submit]');
   await expect(page.locator('#editor')).toBeHidden();

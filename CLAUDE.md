@@ -53,6 +53,8 @@ js/plan/              fase 2 Planear:
   acomodar.js           ↺ reset (sin hora y 30 min; no 🔒 ni 🔁) y
                         hora que toma al soltar en la lista (pura)
   categorias.js         color de cada categoría (pura)
+  chips-cat.js          casillas de categoría (bajo "Agregar" y
+                        en el editor; "+ Nueva" deja escribir)
 js/horario/           fase 3 Horario del día:
   proyeccion.js         lógica pura (dónde cae cada bloque)
   vista.js              pantalla (bloques, línea de "ahora")

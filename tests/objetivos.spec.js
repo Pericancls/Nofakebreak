@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, enServidor, IPHONE, COMPU,
-  IPAD,
+  IPAD, ponerCategoria,
 } from './ayuda.js';
 import { hoy } from '../js/util/fechas.js';
 import { semilla } from '../js/semillas/dic-10.js';
@@ -43,7 +43,7 @@ test('objetivos: se editan, se ven arriba y el ejercicio cuenta', async ({
   // Una actividad de la categoría "Ejercicio" palomeada cuenta el día.
   await agregar(page, 'Correr');
   await editar(page, 'Correr');
-  await page.fill('#ed-categoria', 'Ejercicio');
+  await ponerCategoria(page, 'Ejercicio');
   await guardarEditor(page);
   await fila(page, 'Correr').locator('.palomita').check();
   await expect(franja).toHaveAttribute('data-hechos', '1');

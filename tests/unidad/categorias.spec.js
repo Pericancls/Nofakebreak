@@ -1,6 +1,8 @@
 // Categorías con color y secciones que se quedan en el backlog.
 import { test, expect } from '@playwright/test';
-import { slug, nuevas, guardadas, colores, PALETA } from '../../js/plan/categorias.js';
+import {
+  slug, nuevas, guardadas, colores, paraElegir, PALETA,
+} from '../../js/plan/categorias.js';
 import { porCategoria, usadasEnOrden } from '../../js/plan/listas.js';
 
 const datos = (actividades, categorias = [], plantillas = []) => ({
@@ -35,4 +37,12 @@ test('las guardadas salen aunque estén vacías, en su orden', () => {
   const g = porCategoria([d.actividades[0]], d, ['Ejercicio', 'Casa']);
   expect(g.map((x) => [x.categoria, x.items.length]))
     .toEqual([['Boda', 1], ['Ejercicio', 0], ['Casa', 0]]);
+});
+
+test('paraElegir: guardadas y usadas, sin repetir y en orden', () => {
+  const docs = [{ id: 'trabajo', nombre: 'Trabajo' },
+    { id: 'casa', nombre: 'Casa', borrado: true }];
+  expect(paraElegir(['Boda', 'Trabajo', ' Casa '], docs))
+    .toEqual(['Boda', 'Casa', 'Trabajo']);
+  expect(paraElegir([], [])).toEqual([]);
 });

@@ -2,9 +2,9 @@
 // (v2/{uid}/calendario/feed { pedido: true }); el robot
 // (robot/calendario.mjs) arma el .ics y deja el enlace en `url`.
 // Con enlace: en iPhone/iPad abre "Suscribirse"; en la compu lo copia.
-import { $ } from '../util/dom.js?v=26';
-import { guardar, escuchar } from '../nucleo/datos.js?v=26';
-import { toast } from '../ui/toast.js?v=26';
+import { $ } from '../util/dom.js?v=27';
+import { guardar, escuchar } from '../nucleo/datos.js?v=27';
+import { toast } from '../ui/toast.js?v=27';
 
 const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

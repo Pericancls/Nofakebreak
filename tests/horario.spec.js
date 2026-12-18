@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, esperarNube, editar, guardarEditor, deslizar,
-  elegirDia, nombresEnServidor, arrastrar, IPHONE, COMPU,
+  elegirDia, nombresEnServidor, arrastrar, IPHONE, COMPU, ponerCategoria,
 } from './ayuda.js';
 import { hoy, sumarDias } from '../js/util/fechas.js';
 
@@ -97,7 +97,7 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
     await agregar(page, nombre);
     if (!cat) continue;
     await editar(page, nombre);
-    await page.fill('#ed-categoria', cat);
+    await ponerCategoria(page, cat);
     await guardarEditor(page);
   }
   await expect(page.locator('#lista .grupo')).toHaveText([
@@ -105,7 +105,7 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
   ]);
   // El editor sugiere las categorías que ya existen.
   await editar(page, 'Suelta');
-  await expect(page.locator('#ed-categorias option')).toHaveCount(2);
+  await expect(page.locator('#ed-categorias .chip-cat')).toHaveCount(2);
   await page.click('#ed-cancelar');
 
   // En el backlog, → la pasa a hoy (y se quita del backlog).
@@ -264,7 +264,7 @@ test('horario: cada bloque del color de su categoría y su nombre a la derecha',
   const { page } = await abrir(browser, 'iPhone', 'hor-cat', errores, IPHONE);
   await agregar(page, 'Cotizar cocina');
   await editar(page, 'Cotizar cocina');
-  await page.fill('#ed-categoria', 'PICUM – Clientes');
+  await ponerCategoria(page, 'PICUM – Clientes');
   await page.fill('#ed-hora', '09:00');
   await page.fill('#ed-duracion', '60');
   await guardarEditor(page);
@@ -289,7 +289,7 @@ test('lista del día: orilla del color de su categoría y su nombre', async ({
   const { page } = await abrir(browser, 'iPhone', 'lista-cat', errores, IPHONE);
   await agregar(page, 'Cotizar baño');
   await editar(page, 'Cotizar baño');
-  await page.fill('#ed-categoria', 'PICUM – Clientes');
+  await ponerCategoria(page, 'PICUM – Clientes');
   await guardarEditor(page);
   await agregar(page, 'Sin nada');
   await verComo(page, 'lista');

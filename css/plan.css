@@ -258,3 +258,19 @@
 }
 #planear.tres #dias [data-valor="backlog"] { display: none; }
 .lado .titulo-dia { margin: 8px 0 4px; }
+
+/* Casillas de categoría (js/plan/chips-cat.js): bajo "Agregar" y en
+   el editor. Una a la vez; la prendida toma el color de su categoría. */
+.chips-cat { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 10px; }
+.chips-cat[hidden] { display: none; }
+.chip-cat {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; font-size: .8rem;
+  background: var(--tarjeta); border: 1px solid var(--borde);
+  color: var(--tenue);
+}
+.chip-cat[aria-pressed="true"] {
+  color: var(--texto); font-weight: 600;
+  border-color: var(--cat, var(--acento));
+  background: color-mix(in srgb, var(--cat, var(--acento)) 22%, var(--tarjeta));
+}

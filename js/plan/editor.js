@@ -1,12 +1,13 @@
 // Editor de una actividad (hoja que sube desde abajo).
 // Los cambios se guardan solo al tocar "Guardar".
-import { $, el } from '../util/dom.js?v=26';
-import { sumarDias } from '../util/fechas.js?v=26';
-import { toast } from '../ui/toast.js?v=26';
-import { reglaDesde } from './reglas.js?v=26';
-import { conCandado } from '../horario/proyeccion.js?v=26';
-import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=26';
-import { agregarAlCalendario } from '../calendario/abrir.js?v=26';
+import { $, el } from '../util/dom.js?v=27';
+import { sumarDias } from '../util/fechas.js?v=27';
+import { toast } from '../ui/toast.js?v=27';
+import { reglaDesde } from './reglas.js?v=27';
+import { conCandado } from '../horario/proyeccion.js?v=27';
+import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=27';
+import { agregarAlCalendario } from '../calendario/abrir.js?v=27';
+import { pintarChips, elegidaEn, activarChips } from './chips-cat.js?v=27';
 
 let item = null; // lo que se está editando
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)
@@ -33,6 +34,11 @@ export function prepararEditor() {
     if (ev.target.checked) $('ed-candado').checked = true;
   });
   $('ed-calendario').addEventListener('click', alCalendario);
+  // Categoría: una casilla; "+ Nueva" la deja escribir.
+  activarChips($('ed-categorias'), () => nuevaCat(false));
+  $('ed-cat-nueva').addEventListener('click', () => {
+    nuevaCat($('ed-cat-nueva').ariaPressed !== 'true');
+  });
   $('editor').addEventListener('close', () => { item = null; });
 }
 
@@ -47,14 +53,17 @@ function alCalendario() {
   if (!listo) toast('Ponle fecha y hora primero.');
 }
 
-// categorias: las que ya existen, para sugerirlas.
-export function abrirEditor(it, hoyActual, categorias = []) {
+// categorias: las que ya existen (casillas); colores: nombre → color.
+export function abrirEditor(it, hoyActual, categorias = [],
+  colores = new Map()) {
   item = it;
   hoyT = hoyActual;
   $('ed-nombre').value = it.nombre ?? '';
-  $('ed-categoria').value = it.categoria ?? '';
-  $('ed-categorias').replaceChildren(
-    ...categorias.map((c) => el('option', { value: c })));
+  const cat = it.categoria?.trim() || null;
+  const nombres = cat && !categorias.includes(cat)
+    ? [...categorias, cat] : categorias;
+  pintarChips($('ed-categorias'), nombres, colores, cat);
+  nuevaCat(false);
   $('ed-candado').checked = conCandado(it);
   $('ed-traslado').checked = !!it.traslado;
   $('ed-rapida').checked = !!it.rapida;
@@ -79,6 +88,22 @@ function textoMovidas(n) {
 }
 
 const cerrar = () => $('editor').close();
+
+// "+ Nueva": apaga las casillas y deja escribir una categoría.
+function nuevaCat(prender) {
+  const txt = $('ed-categoria');
+  $('ed-cat-nueva').ariaPressed = String(prender);
+  txt.hidden = !prender;
+  txt.value = '';
+  if (!prender) return;
+  for (const b of $('ed-categorias').querySelectorAll('.chip-cat')) {
+    b.ariaPressed = 'false';
+  }
+  txt.focus();
+}
+
+const categoriaElegida = () => (!$('ed-categoria').hidden
+  ? $('ed-categoria').value.trim() : elegidaEn($('ed-categorias'))) || null;
 
 // --- Fecha ---
 function alElegirFecha(ev) {
@@ -174,7 +199,7 @@ function leerCambios() {
   const auto = conCandado({ nombre, traslado });
   return {
     nombre,
-    categoria: $('ed-categoria').value.trim() || null,
+    categoria: categoriaElegida(),
     candado: candado === auto ? null : candado,
     traslado,
     rapida: $('ed-rapida').checked,

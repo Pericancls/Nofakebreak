@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, esperarNube, nombres,
-  elegirDia, IPHONE, COMPU, IPAD, VERSION,
+  elegirDia, IPHONE, COMPU, IPAD, VERSION, ponerCategoria,
 } from './ayuda.js';
 import { hoy, sumarDias } from '../js/util/fechas.js';
 
@@ -142,7 +142,7 @@ const enLista = (page, lista) => page.locator(`${lista} li.fila`)
 
 async function categoria(page, lista, nombre, cat) {
   await page.click(`${lista} li[data-nombre="${nombre}"] .frente`);
-  await page.fill('#ed-categoria', cat);
+  await ponerCategoria(page, cat);
   await guardarEditor(page);
 }
 

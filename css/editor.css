@@ -22,7 +22,10 @@
   width: 20px; height: 20px; accent-color: var(--acento); padding: 0;
 }
 .ed-nombre { width: 100%; font-size: 1.1rem; }
+.ed-cats { margin: 10px 0 0; }
+.ed-cats > span { display: contents; }
 .ed-categoria { width: 100%; margin-top: 8px; font-size: .9rem; }
+.ed-categoria[hidden] { display: none; }
 .ed-switches {
   display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px;
 }

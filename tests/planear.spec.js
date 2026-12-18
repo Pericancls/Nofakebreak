@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import {
   abrir, agregar, fila, editar, guardarEditor, deslizar, elegirDia,
-  enServidor, IPHONE, COMPU,
+  enServidor, IPHONE, COMPU, ponerCategoria,
 } from './ayuda.js';
 import { hoy, sumarDias, aFecha } from '../js/util/fechas.js';
 
@@ -165,3 +165,40 @@ test('tira de días: semana fija L–D, 📅, › siguiente y Backlog abajo',
       .toHaveClass(/elegido/);
     expect(errores).toEqual([]);
   });
+
+test('casillas de categoría: al agregar y en el editor', async ({
+  browser,
+}) => {
+  const errores = [];
+  const { page } = await abrir(browser, 'iPhone', 'chips-cat', errores, IPHONE);
+  // Sin categorías todavía: no hay casillas.
+  await expect(page.locator('#cats-nueva')).toBeHidden();
+  await agregar(page, 'Probarse traje');
+  await editar(page, 'Probarse traje');
+  await ponerCategoria(page, 'Boda'); // "+ Nueva"
+  await guardarEditor(page);
+  await expect(fila(page, 'Probarse traje').locator('.f-cat'))
+    .toHaveText('Boda');
+
+  // Bajo "Agregar": se toca la casilla y lo nuevo ya lleva categoría.
+  const chip = page.locator('#cats-nueva [data-cat="Boda"]');
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await agregar(page, 'Comprar anillos');
+  await expect(fila(page, 'Comprar anillos').locator('.f-cat'))
+    .toHaveText('Boda');
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await agregar(page, 'Suelta');
+  await expect(fila(page, 'Suelta').locator('.f-cat')).toHaveCount(0);
+
+  // Editor: la suya prendida; tocarla otra vez la quita.
+  await editar(page, 'Comprar anillos');
+  const ed = page.locator('#ed-categorias [data-cat="Boda"]');
+  await expect(ed).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#ed-categoria')).toBeHidden();
+  await ed.click();
+  await guardarEditor(page);
+  await expect(fila(page, 'Comprar anillos').locator('.f-cat'))
+    .toHaveCount(0);
+  expect(errores).toEqual([]);
+});
