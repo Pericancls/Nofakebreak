@@ -93,6 +93,7 @@ test('iPad horizontal: tres columnas y arrastrar con el dedo', async ({
   await expect(page.locator('#lado')).toBeVisible();
   await expect(page.locator('#horario')).toBeVisible();
   await page.fill('#txt-lado', 'Pulir mesa');
+  await page.click('#cats-lado [data-cat="Otros"]');
   await page.press('#txt-lado', 'Enter');
   const lado = page.locator('#lista-lado li[data-nombre="Pulir mesa"]');
   await expect(lado).toHaveCount(1);
@@ -153,17 +154,19 @@ test('compu: arrastrar en el backlog a otra categoría', async ({
   const { page } = await abrir(browser, 'Compu', 'ord4', errores, COMPU);
   for (const n of ['Mesa', 'Silla']) {
     await page.fill('#txt-lado', n);
+    await page.click('#cats-lado [data-cat="Otros"]');
     await page.press('#txt-lado', 'Enter');
   }
   await categoria(page, '#lista-lado', 'Mesa', 'Taller');
   await expect.poll(() => grupos(page, '#lista-lado'))
-    .toEqual(['Taller · 1', 'Sin categoría · 1']);
+    .toEqual(['Taller · 1', 'Otros · 1']);
 
   // Silla sobre el título "Taller": queda primera de Taller.
   await esperarNube(page, 'ok');
   await page.locator('#lista-lado li[data-nombre="Silla"]')
     .dragTo(page.locator('#lista-lado .grupo').first());
-  await expect.poll(() => grupos(page, '#lista-lado')).toEqual(['Taller · 2']);
+  await expect.poll(() => grupos(page, '#lista-lado'))
+    .toEqual(['Taller · 2', 'Otros · 0']);
   await expect.poll(() => enLista(page, '#lista-lado'))
     .toEqual(['Silla', 'Mesa']);
   await expect(page.locator('#toast')).toContainText('Silla → Taller');
@@ -189,7 +192,7 @@ test('iPhone: en el backlog, presionar y llevar a otra categoría', async ({
   for (const n of ['Clavos', 'Lija']) await agregar(page, n);
   await categoria(page, '#lista', 'Clavos', 'Compras');
   await expect.poll(() => grupos(page, '#lista'))
-    .toEqual(['Compras · 1', 'Sin categoría · 1']);
+    .toEqual(['Compras · 1', 'Otros · 1']);
   await esperarNube(page, 'ok');
   const de = await fila(page, 'Lija').locator('.frente').boundingBox();
   const a = await page.locator('#lista .grupo').first().boundingBox();
@@ -203,7 +206,8 @@ test('iPhone: en el backlog, presionar y llevar a otra categoría', async ({
     await page.mouse.move(x, y0 + ((y1 - y0) * i) / 8);
   }
   await page.mouse.up();
-  await expect.poll(() => grupos(page, '#lista')).toEqual(['Compras · 2']);
+  await expect.poll(() => grupos(page, '#lista'))
+    .toEqual(['Compras · 2', 'Otros · 0']);
   await expect.poll(() => nombres(page)).toEqual(['Lija', 'Clavos']);
   expect(errores).toEqual([]);
 });
@@ -314,6 +318,7 @@ test('compu: filtro ★ Semana en el backlog de la izquierda', async ({
   const { page } = await abrir(browser, 'Compu', 'ord9', errores, COMPU);
   for (const n of ['Mesa', 'Silla']) {
     await page.fill('#txt-lado', n);
+    await page.click('#cats-lado [data-cat="Otros"]');
     await page.press('#txt-lado', 'Enter');
   }
   await page.locator('#lista-lado li[data-nombre="Silla"] button.estrella')

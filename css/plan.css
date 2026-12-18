@@ -274,3 +274,8 @@
   border-color: var(--cat, var(--acento));
   background: color-mix(in srgb, var(--cat, var(--acento)) 22%, var(--tarjeta));
 }
+/* Se intentó agregar sin categoría */
+.chips-cat.falta .chip-cat { animation: falta-cat 1.2s ease-out; }
+@keyframes falta-cat {
+  0%, 60% { border-color: var(--rojo); color: var(--texto); }
+}

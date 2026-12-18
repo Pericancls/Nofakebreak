@@ -114,6 +114,8 @@ la misma división: lógica pura / datos / pantalla.
   color libre de `PALETA` en `js/plan/categorias.js`) al usar una
   categoría; mientras exista, su sección se queda en el backlog
   aunque esté vacía.
+  Al agregar la categoría es obligatoria (casillas; "Otros" siempre
+  está, al final). En el editor sí se puede quitar.
 - `objetivos/{lunes}`: { lista: [3 textos], meta (días de ejercicio,
   5 por defecto) }. El domingo se editan los de la semana que viene.
   Cuenta como ejercicio lo hecho (o cronometrado) que se llame

@@ -80,13 +80,15 @@ test('backlog por categoría: orden fijo aunque se muevan', async () => {
   const { porCategoria } = await import('../../js/plan/listas.js');
   const d = datos([
     { id: 'a', nombre: 'Anillos', categoria: 'Boda', creado: 1, fecha: HOY },
+    { id: 'o', nombre: 'Varios', categoria: 'Otros', creado: 0 },
     { id: 'b', nombre: 'Iván', categoria: 'PICUM', creado: 2 },
     { id: 'c', nombre: 'Suelta', creado: 3 },
     { id: 'd', nombre: 'Confesarse', categoria: 'Boda', creado: 4 },
   ]);
   const enBacklog = d.actividades.filter((a) => !a.fecha);
+  // "Otros" y "Sin categoría" al final aunque sean más viejas.
   expect(porCategoria(enBacklog, d).map((g) => g.categoria))
-    .toEqual(['Boda', 'PICUM', 'Sin categoría']);
+    .toEqual(['Boda', 'PICUM', 'Otros', 'Sin categoría']);
 });
 
 test('💤 descanso: va al final y no queda atrasada', () => {

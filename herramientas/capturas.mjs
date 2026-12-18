@@ -29,6 +29,7 @@ async function entrar(page) {
 async function agregar(page, nombre, rapida = false) {
   if (rapida) await page.click('#btn-rapida');
   await page.fill('#txt-nueva', nombre);
+  await page.click('#cats-nueva [data-cat="Otros"]');
   await page.press('#txt-nueva', 'Enter');
 }
 

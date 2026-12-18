@@ -9,7 +9,8 @@
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla, menos lo de `dia` ({ hora, duracion } solo de ese día:
 //   lo pone acomodar desde la lista).
-import { cumple } from './reglas.js?v=27';
+import { cumple } from './reglas.js?v=28';
+import { OTROS } from './categorias.js?v=28';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',
@@ -94,8 +95,8 @@ export const pendientes = (items) => items.filter((i) => !resuelta(i)).length;
 export const SIN_CATEGORIA = 'Sin categoría';
 
 // Grupos [{ categoria, items }]. Orden fijo: cuándo se creó la primera
-// actividad de esa categoría (aunque ya no esté aquí); "Sin categoría"
-// al final. `fijas`: categorías que salen aunque no tengan nada.
+// actividad de esa categoría (aunque ya no esté aquí); "Otros" y
+// "Sin categoría" al final. `fijas`: categorías que salen aunque no tengan nada.
 const catDe = (i) => i.categoria?.trim() || SIN_CATEGORIA;
 
 function primeras(datos, items = []) {
@@ -131,10 +132,11 @@ export function porCategoria(items, datos, fijas = []) {
     if (!primera.has(c)) primera.set(c, Number.MAX_SAFE_INTEGER);
     if (!grupos.has(c)) grupos.set(c, []);
   }
-  const sin = (g) => g.categoria === SIN_CATEGORIA;
+  // "Otros" y "Sin categoría" al final.
+  const fin = (g) => [OTROS, SIN_CATEGORIA].indexOf(g.categoria) + 1;
   return [...grupos]
     .map(([categoria, lista]) => ({ categoria, items: lista }))
-    .sort((a, b) => sin(a) - sin(b)
+    .sort((a, b) => fin(a) - fin(b)
       || primera.get(a.categoria) - primera.get(b.categoria));
 }
 

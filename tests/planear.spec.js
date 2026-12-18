@@ -166,30 +166,36 @@ test('tira de días: semana fija L–D, 📅, › siguiente y Backlog abajo',
     expect(errores).toEqual([]);
   });
 
-test('casillas de categoría: al agregar y en el editor', async ({
+test('casillas de categoría: obligatoria al agregar y en el editor', async ({
   browser,
 }) => {
   const errores = [];
   const { page } = await abrir(browser, 'iPhone', 'chips-cat', errores, IPHONE);
-  // Sin categorías todavía: no hay casillas.
-  await expect(page.locator('#cats-nueva')).toBeHidden();
+  // Sin categorías todavía: solo "Otros".
+  await expect(page.locator('#cats-nueva .chip-cat')).toHaveText(['Otros']);
+  // Sin elegir categoría no se agrega.
+  await page.fill('#txt-nueva', 'Suelta');
+  await page.press('#txt-nueva', 'Enter');
+  await expect(page.locator('#toast')).toContainText('Elige una categoría');
+  await expect(fila(page, 'Suelta')).toHaveCount(0);
+  await expect(page.locator('#txt-nueva')).toHaveValue('Suelta');
+
   await agregar(page, 'Probarse traje');
   await editar(page, 'Probarse traje');
   await ponerCategoria(page, 'Boda'); // "+ Nueva"
   await guardarEditor(page);
   await expect(fila(page, 'Probarse traje').locator('.f-cat'))
     .toHaveText('Boda');
+  // Otros siempre al final.
+  await expect(page.locator('#cats-nueva .chip-cat'))
+    .toHaveText(['Boda', 'Otros']);
 
   // Bajo "Agregar": se toca la casilla y lo nuevo ya lleva categoría.
-  const chip = page.locator('#cats-nueva [data-cat="Boda"]');
-  await chip.click();
-  await expect(chip).toHaveAttribute('aria-pressed', 'true');
-  await agregar(page, 'Comprar anillos');
+  await agregar(page, 'Comprar anillos', 'Boda');
   await expect(fila(page, 'Comprar anillos').locator('.f-cat'))
     .toHaveText('Boda');
-  await expect(chip).toHaveAttribute('aria-pressed', 'false');
-  await agregar(page, 'Suelta');
-  await expect(fila(page, 'Suelta').locator('.f-cat')).toHaveCount(0);
+  await expect(page.locator('#cats-nueva [aria-pressed="true"]'))
+    .toHaveCount(0);
 
   // Editor: la suya prendida; tocarla otra vez la quita.
   await editar(page, 'Comprar anillos');

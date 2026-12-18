@@ -76,8 +76,10 @@ export const esperarNube = (page, estado) =>
 export const fila = (page, nombre) =>
   page.locator(`#lista li[data-nombre="${nombre}"]`);
 
-export async function agregar(page, nombre) {
+// Sin categoría no se puede: por defecto toca "Otros".
+export async function agregar(page, nombre, cat = 'Otros') {
   await page.fill('#txt-nueva', nombre);
+  await page.click(`#cats-nueva [data-cat="${cat}"]`);
   await page.press('#txt-nueva', 'Enter');
   await expect(fila(page, nombre)).toHaveCount(1);
 }

@@ -39,10 +39,10 @@ test('las guardadas salen aunque estén vacías, en su orden', () => {
     .toEqual([['Boda', 1], ['Ejercicio', 0], ['Casa', 0]]);
 });
 
-test('paraElegir: guardadas y usadas, sin repetir y en orden', () => {
+test('paraElegir: guardadas y usadas, en orden, y Otros al final', () => {
   const docs = [{ id: 'trabajo', nombre: 'Trabajo' },
     { id: 'casa', nombre: 'Casa', borrado: true }];
-  expect(paraElegir(['Boda', 'Trabajo', ' Casa '], docs))
-    .toEqual(['Boda', 'Casa', 'Trabajo']);
-  expect(paraElegir([], [])).toEqual([]);
+  expect(paraElegir(['Otros', 'Boda', 'Trabajo', ' Casa '], docs))
+    .toEqual(['Boda', 'Casa', 'Trabajo', 'Otros']);
+  expect(paraElegir([], [])).toEqual(['Otros']);
 });

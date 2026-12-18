@@ -101,11 +101,12 @@ test('palomita en la lista y backlog por categoría (→ pasa a hoy)', async ({
     await guardarEditor(page);
   }
   await expect(page.locator('#lista .grupo')).toHaveText([
-    'Boda · 2', 'PICUM – Clientes · 1', 'Sin categoría · 1',
+    'Boda · 2', 'PICUM – Clientes · 1', 'Otros · 1',
   ]);
   // El editor sugiere las categorías que ya existen.
   await editar(page, 'Suelta');
-  await expect(page.locator('#ed-categorias .chip-cat')).toHaveCount(2);
+  await expect(page.locator('#ed-categorias .chip-cat'))
+    .toHaveText(['Boda', 'PICUM – Clientes', 'Otros']);
   await page.click('#ed-cancelar');
 
   // En el backlog, → la pasa a hoy (y se quita del backlog).
@@ -192,6 +193,7 @@ test('compu: arrastrar entre backlog, día y horario', async ({ browser }) => {
   await expect(page.locator('#lado')).toBeVisible();
   await expect(page.locator('#dias [data-valor="backlog"]')).toBeHidden();
   await page.fill('#txt-lado', 'Pulir mesa');
+  await page.click('#cats-lado [data-cat="Otros"]');
   await page.press('#txt-lado', 'Enter');
   const lado = page.locator('#lista-lado li[data-nombre="Pulir mesa"]');
   await expect(lado).toHaveCount(1);
@@ -269,6 +271,10 @@ test('horario: cada bloque del color de su categoría y su nombre a la derecha',
   await page.fill('#ed-duracion', '60');
   await guardarEditor(page);
   await agregar(page, 'Sin nada');
+  // Se le quita "Otros" en el editor: queda sin categoría.
+  await editar(page, 'Sin nada');
+  await page.click('#ed-categorias [data-cat="Otros"]');
+  await guardarEditor(page);
   await ponerHora(page, 'Sin nada', '11:00', 60);
   await verComo(page, 'horario');
   const b = bloque(page, 'Cotizar cocina');
@@ -292,6 +298,10 @@ test('lista del día: orilla del color de su categoría y su nombre', async ({
   await ponerCategoria(page, 'PICUM – Clientes');
   await guardarEditor(page);
   await agregar(page, 'Sin nada');
+  // Se le quita "Otros" en el editor: queda sin categoría.
+  await editar(page, 'Sin nada');
+  await page.click('#ed-categorias [data-cat="Otros"]');
+  await guardarEditor(page);
   await verComo(page, 'lista');
   const f = fila(page, 'Cotizar baño');
   await expect(f.locator('.f-cat')).toHaveText('PICUM – Clientes');

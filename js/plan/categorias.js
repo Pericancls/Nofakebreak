@@ -30,12 +30,16 @@ const vivas = (docs) => (docs ?? []).filter((c) => !c.borrado);
 // Nombres de las categorías guardadas (las que se quedan en el backlog).
 export const guardadas = (docs) => vivas(docs).map((c) => c.nombre);
 
+// Siempre se puede elegir (lo que no cae en ninguna otra).
+export const OTROS = 'Otros';
+
 // Para elegir (casillas): las guardadas y las que se usan, sin
-// repetir, en orden alfabético.
+// repetir, en orden alfabético; "Otros" siempre, al final.
 export function paraElegir(usadas, docs) {
   const todas = [...guardadas(docs), ...usadas]
-    .map((n) => n?.trim()).filter(Boolean);
-  return [...new Set(todas)].sort((a, b) => a.localeCompare(b, 'es'));
+    .map((n) => n?.trim()).filter((n) => n && n !== OTROS);
+  return [...new Set(todas)].sort((a, b) => a.localeCompare(b, 'es'))
+    .concat(OTROS);
 }
 
 // nombre → color (las guardadas).
