@@ -1,10 +1,10 @@
 // Editor de un bloque del registro: hora de inicio y fin. Borrar es
 // suave y se puede deshacer.
-import { $ } from '../util/dom.js?v=28';
-import { titulo, aTexto } from '../util/fechas.js?v=28';
-import { guardar } from '../nucleo/datos.js?v=28';
-import { toast } from '../ui/toast.js?v=28';
-import { horaDe, nuevasHoras } from './dia.js?v=28';
+import { $ } from '../util/dom.js?v=29';
+import { titulo, aTexto } from '../util/fechas.js?v=29';
+import { guardar } from '../nucleo/datos.js?v=29';
+import { toast } from '../ui/toast.js?v=29';
+import { horaDe, nuevasHoras } from './dia.js?v=29';
 
 let actual = null;
 

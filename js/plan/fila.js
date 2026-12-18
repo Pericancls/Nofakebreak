@@ -1,10 +1,10 @@
 // Una fila de actividad. Botones y datos van DEBAJO del nombre
 // (en iPhone la fila se aprieta).
-import { el } from '../util/dom.js?v=28';
-import { etiqueta } from '../util/fechas.js?v=28';
-import { describir } from './reglas.js?v=28';
-import { conCandado } from '../horario/proyeccion.js?v=28';
-import { esEjercicio } from '../medir/calculo.js?v=28';
+import { el } from '../util/dom.js?v=29';
+import { etiqueta } from '../util/fechas.js?v=29';
+import { describir } from './reglas.js?v=29';
+import { conCandado } from '../horario/proyeccion.js?v=29';
+import { esEjercicio } from '../medir/calculo.js?v=29';
 
 // derecha: texto del fondo al deslizar a la derecha.
 // conEstrella: ☆/★ "para esta semana" (en el backlog).

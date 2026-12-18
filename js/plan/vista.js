@@ -1,38 +1,38 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=28';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=28';
-import { toast } from '../ui/toast.js?v=28';
-import { ponerNube } from '../ui/nube.js?v=28';
-import * as estado from './estado.js?v=28';
+import { $, el } from '../util/dom.js?v=29';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=29';
+import { toast } from '../ui/toast.js?v=29';
+import { ponerNube } from '../ui/nube.js?v=29';
+import * as estado from './estado.js?v=29';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=28';
-import { crearFila } from './fila.js?v=28';
-import { guardadas, colores, paraElegir } from './categorias.js?v=28';
+} from './listas.js?v=29';
+import { crearFila } from './fila.js?v=29';
+import { guardadas, colores, paraElegir } from './categorias.js?v=29';
 import {
   pintarChips, elegidaEn, activarChips, apagarChips,
-} from './chips-cat.js?v=28';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=28';
-import { activarLevantar } from './levantar.js?v=28';
-import { comoElDia, nuevoOrden } from './orden.js?v=28';
-import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=28';
+} from './chips-cat.js?v=29';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=29';
+import { activarLevantar } from './levantar.js?v=29';
+import { comoElDia, nuevoOrden } from './orden.js?v=29';
+import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=29';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
   ponerDescanso, ponerDelDia,
-} from './acciones.js?v=28';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=28';
-import { activarSoltar, soltando } from './soltar.js?v=28';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=28';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=28';
-import { prepararDias, pintarDias } from './dias.js?v=28';
-import { prepararEditor, abrirEditor } from './editor.js?v=28';
+} from './acciones.js?v=29';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=29';
+import { activarSoltar, soltando } from './soltar.js?v=29';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=29';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=29';
+import { prepararDias, pintarDias } from './dias.js?v=29';
+import { prepararEditor, abrirEditor } from './editor.js?v=29';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=28';
-import { detener, moverRegistro } from '../crono/acciones.js?v=28';
+} from '../horario/vista.js?v=29';
+import { detener, moverRegistro } from '../crono/acciones.js?v=29';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.

@@ -19,6 +19,13 @@ body {
   color: var(--texto);
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* No seleccionar texto al tocar o arrastrar */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable] {
+  -webkit-user-select: text; user-select: text;
+  -webkit-touch-callout: default;
 }
 main { max-width: 640px; margin: 0 auto; padding: 0 16px 80px; }
 h2 { font-size: 1rem; }

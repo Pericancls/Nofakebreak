@@ -1,9 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar, quitar } from '../nucleo/datos.js?v=28';
-import { hoy, sumarDias } from '../util/fechas.js?v=28';
-import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=28';
-import { nuevas } from './categorias.js?v=28';
+import { guardar, nuevoId, sumar, quitar } from '../nucleo/datos.js?v=29';
+import { hoy, sumarDias } from '../util/fechas.js?v=29';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=29';
+import { nuevas } from './categorias.js?v=29';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
