@@ -1,14 +1,14 @@
 // Franja fija arriba: 🎯 los 3 objetivos de la semana y 🏃 cuántos
 // días de ejercicio van (puntos llenos = días hechos). Al tocarla se
 // editan (el domingo, los de la semana que viene).
-import { $, el } from '../util/dom.js?v=30';
-import { hoy, titulo } from '../util/fechas.js?v=30';
-import { guardar } from '../nucleo/datos.js?v=30';
-import { alCambiar, leer } from '../plan/estado.js?v=30';
-import { toast } from '../ui/toast.js?v=30';
+import { $, el } from '../util/dom.js?v=31';
+import { hoy, titulo } from '../util/fechas.js?v=31';
+import { guardar } from '../nucleo/datos.js?v=31';
+import { alCambiar, leer } from '../plan/estado.js?v=31';
+import { toast } from '../ui/toast.js?v=31';
 import {
   CUANTOS, META, DESCANSOS, franja, deLaSemana, semanaAEditar,
-} from './semana.js?v=30';
+} from './semana.js?v=31';
 
 let editando = null; // lunes de la semana que se edita
 

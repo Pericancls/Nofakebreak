@@ -86,3 +86,43 @@ test('iPhone: agendadas en Backlog; palomear la quita', async ({ browser }) => {
   await expect(page.locator('#agendadas-dia')).toBeHidden();
   expect(errores).toEqual([]);
 });
+
+for (const [nombre, tam] of [['compu', COMPU], ['iPhone', IPHONE]]) {
+  test(`${nombre}: clic en la categoría la minimiza`, async ({ browser }) => {
+    const errores = [];
+    const { page } = await abrir(
+      browser, nombre, `min-${nombre}`, errores, tam);
+    await llenar(page);
+    const enCompu = nombre === 'compu';
+    const lista = enCompu ? '#lista-lado' : '#lista';
+    if (!enCompu) await elegirDia(page, 'backlog');
+    await page.click(enCompu ? '#lado .ver-agendadas' : '#agendadas-dia');
+    await expect.poll(() => verLista(page, lista)).toEqual(ESPERADO);
+    const taller = page.locator(`${lista} [data-categoria="Taller"] button`);
+    await taller.click();
+    const cerrada = ['Taller · 2', 'Otros · 1', 'Dentista'];
+    await expect.poll(() => verLista(page, lista)).toEqual(cerrada);
+    await expect(taller).toHaveAttribute('aria-expanded', 'false');
+    await page.screenshot({ path: `test-results/capturas/min-${nombre}.png` });
+    // Se recuerda al volver a abrir.
+    await esperarNube(page, 'ok');
+    await page.reload();
+    if (!enCompu) await elegirDia(page, 'backlog');
+    await expect.poll(() => verLista(page, lista)).toEqual(cerrada);
+    // Agregar al backlog en una minimizada la abre.
+    await page.click(enCompu ? '#lado .ver-agendadas' : '#agendadas-dia');
+    const [txt, cats] = enCompu
+      ? ['#txt-lado', '#cats-lado'] : ['#txt-nueva', '#cats-nueva'];
+    await page.fill(txt, 'Pulir');
+    await page.click(`${cats} [data-cat="Taller"]`);
+    await page.press(txt, 'Enter');
+    await expect.poll(() => verLista(page, lista))
+      .toEqual(['Taller · 1', 'Pulir', 'Otros · 0']);
+    await taller.click();
+    await expect.poll(() => verLista(page, lista))
+      .toEqual(['Taller · 1', 'Otros · 0']);
+    await taller.click();
+    await expect(page.locator(`${lista} [data-nombre="Pulir"]`)).toHaveCount(1);
+    expect(errores).toEqual([]);
+  });
+}

@@ -1,10 +1,10 @@
 // 📅 Agendadas: lo pendiente de hoy en adelante, en orden de tiempo
 // (lógica pura, se prueba en Node). La pantalla lo agrupa por
 // categoría en el lugar del backlog.
-import { delDia, resuelta } from './listas.js?v=30';
-import { comoElDia } from './orden.js?v=30';
-import { cumple } from './reglas.js?v=30';
-import { sumarDias } from '../util/fechas.js?v=30';
+import { delDia, resuelta } from './listas.js?v=31';
+import { comoElDia } from './orden.js?v=31';
+import { cumple } from './reglas.js?v=31';
+import { sumarDias } from '../util/fechas.js?v=31';
 
 const LEJOS = 366; // días que se busca la siguiente de una 🔁
 

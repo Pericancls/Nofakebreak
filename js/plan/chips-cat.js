@@ -1,6 +1,6 @@
 // Casillas de categoría (chips): una a la vez, tocarla otra vez la
 // quita. Se usan bajo "Agregar" y en el editor.
-import { el } from '../util/dom.js?v=30';
+import { el } from '../util/dom.js?v=31';
 
 // nombres: las categorías; colores: nombre → color; elegida: nombre.
 export function pintarChips(caja, nombres, colores, elegida = null) {

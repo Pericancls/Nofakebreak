@@ -195,6 +195,17 @@
   width: 10px; height: 10px; border-radius: 50%; flex: none;
   background: var(--cat, transparent); border: 1px solid var(--cat, var(--borde));
 }
+/* Clic en el título: minimiza o abre (js/plan/minimizar.js) */
+.grupo-boton {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; padding: 6px 0; margin: -6px 0;
+  text-align: left; text-transform: inherit; letter-spacing: inherit;
+}
+.grupo-boton::after {
+  content: "▾"; margin-left: auto; padding: 0 6px; font-size: 1.1rem;
+  line-height: 1;
+}
+.grupo-boton[aria-expanded="false"]::after { content: "▸"; }
 .grupo.vacio-grupo { opacity: .6; }
 .fila.con-cat .frente { border-left: 4px solid var(--cat); }
 /* Nombre de la categoría a la derecha (lista del día) */

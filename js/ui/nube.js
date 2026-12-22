@@ -1,5 +1,5 @@
 // Indicador de sincronización en la barra de arriba.
-import { $ } from '../util/dom.js?v=30';
+import { $ } from '../util/dom.js?v=31';
 
 const TEXTOS = {
   cargando: '…',

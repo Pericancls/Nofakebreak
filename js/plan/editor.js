@@ -1,13 +1,13 @@
 // Editor de una actividad (hoja que sube desde abajo).
 // Los cambios se guardan solo al tocar "Guardar".
-import { $, el } from '../util/dom.js?v=30';
-import { sumarDias } from '../util/fechas.js?v=30';
-import { toast } from '../ui/toast.js?v=30';
-import { reglaDesde } from './reglas.js?v=30';
-import { conCandado } from '../horario/proyeccion.js?v=30';
-import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=30';
-import { agregarAlCalendario } from '../calendario/abrir.js?v=30';
-import { pintarChips, elegidaEn, activarChips } from './chips-cat.js?v=30';
+import { $, el } from '../util/dom.js?v=31';
+import { sumarDias } from '../util/fechas.js?v=31';
+import { toast } from '../ui/toast.js?v=31';
+import { reglaDesde } from './reglas.js?v=31';
+import { conCandado } from '../horario/proyeccion.js?v=31';
+import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=31';
+import { agregarAlCalendario } from '../calendario/abrir.js?v=31';
+import { pintarChips, elegidaEn, activarChips } from './chips-cat.js?v=31';
 
 let item = null; // lo que se está editando
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)

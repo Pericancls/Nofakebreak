@@ -2,10 +2,10 @@
 // lugar de la lista), en un día de la tira o en el horario (a una
 // hora). Con mouse en la compu: HTML5 drag & drop (aquí). Con el dedo:
 // js/plan/levantar.js usa levantar / sobre / soltarEn.
-import { $, el } from '../util/dom.js?v=30';
-import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=30';
-import { PX } from '../horario/vista.js?v=30';
-import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=30';
+import { $, el } from '../util/dom.js?v=31';
+import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=31';
+import { PX } from '../horario/vista.js?v=31';
+import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=31';
 
 const TIPO = 'application/x-nofakebreak';
 const PASO = 5; // min

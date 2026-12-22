@@ -1,39 +1,40 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=30';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=30';
-import { toast } from '../ui/toast.js?v=30';
-import { ponerNube } from '../ui/nube.js?v=30';
-import * as estado from './estado.js?v=30';
+import { $, el } from '../util/dom.js?v=31';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=31';
+import { toast } from '../ui/toast.js?v=31';
+import { ponerNube } from '../ui/nube.js?v=31';
+import * as estado from './estado.js?v=31';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=30';
-import { agendadas } from './agendadas.js?v=30';
-import { crearFila } from './fila.js?v=30';
-import { guardadas, colores, paraElegir } from './categorias.js?v=30';
+} from './listas.js?v=31';
+import { agendadas } from './agendadas.js?v=31';
+import { minimizada, alternar, abrirCategoria } from './minimizar.js?v=31';
+import { crearFila } from './fila.js?v=31';
+import { guardadas, colores, paraElegir } from './categorias.js?v=31';
 import {
   pintarChips, elegidaEn, activarChips, apagarChips,
-} from './chips-cat.js?v=30';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=30';
-import { activarLevantar } from './levantar.js?v=30';
-import { comoElDia, nuevoOrden } from './orden.js?v=30';
-import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=30';
+} from './chips-cat.js?v=31';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=31';
+import { activarLevantar } from './levantar.js?v=31';
+import { comoElDia, nuevoOrden } from './orden.js?v=31';
+import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=31';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
   ponerDescanso, ponerDelDia,
-} from './acciones.js?v=30';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=30';
-import { activarSoltar, soltando } from './soltar.js?v=30';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=30';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=30';
-import { prepararDias, pintarDias } from './dias.js?v=30';
-import { prepararEditor, abrirEditor } from './editor.js?v=30';
+} from './acciones.js?v=31';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=31';
+import { activarSoltar, soltando } from './soltar.js?v=31';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=31';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=31';
+import { prepararDias, pintarDias } from './dias.js?v=31';
+import { prepararEditor, abrirEditor } from './editor.js?v=31';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=30';
-import { detener, moverRegistro } from '../crono/acciones.js?v=30';
+} from '../horario/vista.js?v=31';
+import { detener, moverRegistro } from '../crono/acciones.js?v=31';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -473,13 +474,18 @@ function filasPorCategoria(lista, fijas, opciones) {
   const hijos = [];
   for (const g of porCategoria(lista, datos, fijas)) {
     const c = color.get(g.categoria);
+    const cerrada = minimizada(g.categoria);
     const titulo = el('li', {
       className: 'grupo' + (g.items.length ? '' : ' vacio-grupo'),
       dataset: { categoria: g.categoria },
+    }, el('button', {
+      type: 'button', className: 'grupo-boton',
+      ariaExpanded: String(!cerrada), title: 'Minimizar o abrir',
     }, el('span', { className: 'cat-punto', ariaHidden: 'true' }),
-    `${g.categoria} · ${g.items.length}`);
+    `${g.categoria} · ${g.items.length}`));
     if (c) titulo.style.setProperty('--cat', c);
     hijos.push(titulo);
+    if (cerrada) continue; // solo el título con su cuenta
     for (const i of g.items) {
       const f = crearFila(i, { hoyT, ...opciones });
       if (c) {
@@ -548,6 +554,7 @@ function agregarAlLado(ev) {
     sinCategoria($('cats-lado'));
     return;
   }
+  abrirCategoria(categoria); // que se vea lo que agregó
   // Con el filtro ★ prendido, lo nuevo ya lleva ★ (si no, se escondería).
   crear({
     nombre, fecha: null, categoria,
@@ -585,6 +592,7 @@ function agregar(ev) {
     sinCategoria($('cats-nueva'));
     return;
   }
+  if (enBl) abrirCategoria(categoria); // que se vea lo que agregó
   crear({
     nombre, rapida, fecha: enBl ? null : sel, categoria,
     ...(enBl && soloSemana ? { estrella: true } : {}),
@@ -595,6 +603,12 @@ function agregar(ev) {
 }
 
 function alClic(ev) {
+  const grupo = ev.target.closest('.grupo');
+  if (grupo) {
+    alternar(grupo.dataset.categoria);
+    pintar();
+    return;
+  }
   const li = ev.target.closest('.fila');
   const item = li && items.get(li.dataset.id);
   if (!item) return;

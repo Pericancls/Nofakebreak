@@ -47,6 +47,8 @@ js/plan/              fase 2 Planear:
   agendadas.js          📅 lo pendiente de hoy en adelante, en orden
                         (pura); con el botón se ve en vez del backlog,
                         por categoría. De una 🔁 solo la siguiente
+  minimizar.js          categorías cerradas con clic en su título
+                        (localStorage, por dispositivo)
   vista.js dias.js fila.js deslizar.js editor.js   pantalla
   soltar.js duracion.js  arrastrar (backlog/día/horario) con mouse
                         y "¿cuánto dura?" al soltar en el horario

@@ -5,7 +5,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { auth } from './firebase.js?v=30';
+import { auth } from './firebase.js?v=31';
 
 const BLOQUEADA = `
   <b>Safari bloqueó la ventana de Google.</b>
