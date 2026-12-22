@@ -16,6 +16,7 @@ Todo lo que no ayude a una de estas dos cosas se queda fuera. Regla extra: la ap
 ### Planear
 - **Actividades con fecha:** hoy y fechas futuras.
 - **Backlog:** lo que está en espera, sin fecha.
+- **📅 Agendadas (22 dic 2026):** botón en el backlog que lo cambia por todo lo que ya tiene fecha (hoy en adelante), por categoría y en orden de tiempo. De una 🔁 solo sale la siguiente; ahí no se suelta nada.
 - **Deslizar para mover:** a la derecha → mañana; a la izquierda → backlog.
 - **Tareas rápidas ⚡:** solo se palomean, sin cronómetro.
 - **Recurrentes 🔁:** días de la semana, día del mes, "1er/2º/último lunes…".

@@ -2,13 +2,13 @@
 // si el documento ya existe (aunque esté borrado) no se toca, así no
 // se duplica en otro dispositivo ni revive lo que David borró.
 // Espera a tener los datos del servidor (nube 'ok') antes de decidir.
-import { guardar } from '../nucleo/datos.js?v=29';
-import { EMULADOR } from '../nucleo/firebase.js?v=29';
-import { hoy } from '../util/fechas.js?v=29';
-import { alCambiar } from '../plan/estado.js?v=29';
-import { faltan } from './faltan.js?v=29';
-import * as dic4 from './dic-4.js?v=29';
-import * as dic10 from './dic-10.js?v=29';
+import { guardar } from '../nucleo/datos.js?v=30';
+import { EMULADOR } from '../nucleo/firebase.js?v=30';
+import { hoy } from '../util/fechas.js?v=30';
+import { alCambiar } from '../plan/estado.js?v=30';
+import { faltan } from './faltan.js?v=30';
+import * as dic4 from './dic-4.js?v=30';
+import * as dic10 from './dic-10.js?v=30';
 
 const SEMILLAS = { 'dic-4': dic4, 'dic-10': dic10 };
 

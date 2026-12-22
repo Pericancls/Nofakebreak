@@ -44,6 +44,9 @@ js/ui/                piezas comunes: nube (sync), toast
 js/plan/              fase 2 Planear:
   reglas.js listas.js   lógica pura (se prueba en Node)
   acciones.js estado.js datos del plan (escriben/leen vía nucleo)
+  agendadas.js          📅 lo pendiente de hoy en adelante, en orden
+                        (pura); con el botón se ve en vez del backlog,
+                        por categoría. De una 🔁 solo la siguiente
   vista.js dias.js fila.js deslizar.js editor.js   pantalla
   soltar.js duracion.js  arrastrar (backlog/día/horario) con mouse
                         y "¿cuánto dura?" al soltar en el horario

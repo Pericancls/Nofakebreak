@@ -1,38 +1,39 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=29';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=29';
-import { toast } from '../ui/toast.js?v=29';
-import { ponerNube } from '../ui/nube.js?v=29';
-import * as estado from './estado.js?v=29';
+import { $, el } from '../util/dom.js?v=30';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=30';
+import { toast } from '../ui/toast.js?v=30';
+import { ponerNube } from '../ui/nube.js?v=30';
+import * as estado from './estado.js?v=30';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=29';
-import { crearFila } from './fila.js?v=29';
-import { guardadas, colores, paraElegir } from './categorias.js?v=29';
+} from './listas.js?v=30';
+import { agendadas } from './agendadas.js?v=30';
+import { crearFila } from './fila.js?v=30';
+import { guardadas, colores, paraElegir } from './categorias.js?v=30';
 import {
   pintarChips, elegidaEn, activarChips, apagarChips,
-} from './chips-cat.js?v=29';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=29';
-import { activarLevantar } from './levantar.js?v=29';
-import { comoElDia, nuevoOrden } from './orden.js?v=29';
-import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=29';
+} from './chips-cat.js?v=30';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=30';
+import { activarLevantar } from './levantar.js?v=30';
+import { comoElDia, nuevoOrden } from './orden.js?v=30';
+import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=30';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
   ponerDescanso, ponerDelDia,
-} from './acciones.js?v=29';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=29';
-import { activarSoltar, soltando } from './soltar.js?v=29';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=29';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=29';
-import { prepararDias, pintarDias } from './dias.js?v=29';
-import { prepararEditor, abrirEditor } from './editor.js?v=29';
+} from './acciones.js?v=30';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=30';
+import { activarSoltar, soltando } from './soltar.js?v=30';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=30';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=30';
+import { prepararDias, pintarDias } from './dias.js?v=30';
+import { prepararEditor, abrirEditor } from './editor.js?v=30';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=29';
-import { detener, moverRegistro } from '../crono/acciones.js?v=29';
+} from '../horario/vista.js?v=30';
+import { detener, moverRegistro } from '../crono/acciones.js?v=30';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -44,6 +45,7 @@ const TRES = matchMedia(
 const MOUSE = matchMedia('(pointer: fine)');
 const OCULTAR = 'nofakebreak.ocultarHechas'; // '1' = ocultas
 const SEMANA = 'nofakebreak.soloSemana'; // '1' = backlog solo con ★
+const AGENDADAS = 'nofakebreak.verAgendadas'; // '1' = en vez del backlog
 
 let hoyT = hoy();
 let sel = hoyT; // 'AAAA-MM-DD' o 'backlog'
@@ -54,6 +56,7 @@ let rapida = false; // ⚡ prendido en "agregar"
 let vista = localStorage.getItem(GUARDADA) === 'horario' ? 'horario' : 'lista';
 let ocultas = localStorage.getItem(OCULTAR) === '1';
 let soloSemana = localStorage.getItem(SEMANA) === '1';
+let verAgendadas = localStorage.getItem(AGENDADAS) === '1';
 
 export function prepararPlan() {
   $('form-nueva').addEventListener('submit', agregar);
@@ -76,6 +79,13 @@ export function prepararPlan() {
     b.addEventListener('click', () => {
       soloSemana = !soloSemana;
       localStorage.setItem(SEMANA, soloSemana ? '1' : '0');
+      pintar();
+    });
+  }
+  for (const b of document.querySelectorAll('.ver-agendadas')) {
+    b.addEventListener('click', () => {
+      verAgendadas = !verAgendadas;
+      localStorage.setItem(AGENDADAS, verAgendadas ? '1' : '0');
       pintar();
     });
   }
@@ -181,25 +191,29 @@ function pintar() {
   const lado = TRES.matches; // backlog fijo a la izquierda
   if (lado && sel === 'backlog') sel = hoyT;
   const enBacklog = sel === 'backlog';
-  const lista = enBacklog ? backlog(datos) : delDia(sel, datos, hoyT);
+  // El backlog o, con el botón, lo 📅 agendado.
+  const enEspera = lado || enBacklog ? (verAgendadas
+    ? agendadas(datos, hoyT, minutoAhora()) : backlog(datos)) : [];
+  const lista = enBacklog ? enEspera : delDia(sel, datos, hoyT);
   const dos = !enBacklog && ANCHA.matches; // lista + horario
   const conHorario = dos || (!enBacklog && vista === 'horario');
   const conLista = dos || !conHorario;
   const atr = sel === hoyT && conLista ? atrasadas(datos, hoyT) : [];
-  const bl = lado ? backlog(datos) : [];
-  items = new Map([...lista, ...atr, ...bl].map((i) => [i.id, i]));
+  const bl = lado ? enEspera : [];
+  items = new Map([...bl, ...lista, ...atr].map((i) => [i.id, i]));
   $('lado').hidden = !lado;
   $('planear').classList.toggle('tres', lado);
   if (lado) pintarLado(bl);
-  pintarFiltroSemana(enBacklog ? lista : bl);
-  $('semana-dia').hidden = !enBacklog;
+  pintarFiltroSemana(enEspera);
+  pintarBotonAgendadas(enBacklog);
 
   pintarDias({
     sel, hoyT,
     conteo: (v) => (v === 'backlog' ? backlog(datos).length
       : pendientes(delDia(v, datos, hoyT))),
   });
-  $('titulo-dia').textContent = enBacklog ? 'Backlog · sin fecha'
+  $('titulo-dia').textContent = enBacklog
+    ? (verAgendadas ? `Agendadas · ${lista.length}` : 'Backlog · sin fecha')
     : `${etiqueta(sel, hoyT)} · ${titulo(sel)}`;
   $('txt-nueva').placeholder = enBacklog
     ? 'Agregar al backlog' : `Agregar a ${etiqueta(sel, hoyT).toLowerCase()}`;
@@ -228,7 +242,8 @@ function pintar() {
   pintarCatsNueva(datos);
   $('btn-reset').hidden = enBacklog || paraReset(lista).length === 0;
   $('vacio').hidden = visibles.length > 0;
-  $('vacio').textContent = !lista.length ? 'Nada aquí todavía.'
+  $('vacio').textContent = !lista.length
+    ? (enBacklog && verAgendadas ? NADA_AGENDADO : 'Nada aquí todavía.')
     : enBacklog ? 'Ninguna con ★ para esta semana.' : 'Todo hecho ✓';
   $('ayuda').textContent = conMouse()
     ? 'Arrastra al backlog, a otro día o al horario · clic para editar'
@@ -432,16 +447,29 @@ function pintarLista(lista, enBacklog) {
         { hoyT, colores: cs, conDescanso: true })));
     return;
   }
-  $('lista').replaceChildren(...filasBacklog(lista, 'Hoy →'));
+  $('lista').replaceChildren(...filasEnEspera(lista, 'Hoy →'));
+}
+
+const NADA_AGENDADO = 'Nada agendado todavía.';
+
+// 📅 Agendadas: por categoría, cada una en orden de tiempo.
+function filasEnEspera(lista, derecha) {
+  return verAgendadas
+    ? filasPorCategoria(lista, [], { derecha: '+1 día →', conFecha: true })
+    : filasBacklog(lista, derecha);
 }
 
 // Backlog agrupado por categoría; → lo pasa al día (hoy). Cada
 // categoría con su color; las guardadas se ven aunque estén vacías
 // (menos con el filtro ★ Semana).
 function filasBacklog(lista, derecha) {
+  const fijas = soloSemana ? [] : guardadas(estado.leer().categorias);
+  return filasPorCategoria(lista, fijas, { derecha, conEstrella: true });
+}
+
+function filasPorCategoria(lista, fijas, opciones) {
   const datos = estado.leer();
   const color = colores(datos.categorias);
-  const fijas = soloSemana ? [] : guardadas(datos.categorias);
   const hijos = [];
   for (const g of porCategoria(lista, datos, fijas)) {
     const c = color.get(g.categoria);
@@ -453,7 +481,7 @@ function filasBacklog(lista, derecha) {
     if (c) titulo.style.setProperty('--cat', c);
     hijos.push(titulo);
     for (const i of g.items) {
-      const f = crearFila(i, { hoyT, derecha, conEstrella: true });
+      const f = crearFila(i, { hoyT, ...opciones });
       if (c) {
         f.style.setProperty('--cat', c);
         f.classList.add('con-cat');
@@ -464,22 +492,43 @@ function filasBacklog(lista, derecha) {
   return hijos;
 }
 
-// Compu: backlog a la izquierda; → lo manda al día que se ve.
+// Compu: backlog (o 📅 agendadas) a la izquierda; → lo manda al día que se ve.
 function pintarLado(bl) {
-  $('lado-titulo').textContent = `Backlog · ${bl.length}`;
+  $('lado-titulo').textContent = `${
+    verAgendadas ? 'Agendadas' : 'Backlog'} · ${bl.length}`;
   const visibles = deLaSemana(bl);
   $('lista-lado').replaceChildren(
-    ...filasBacklog(visibles, `${etiqueta(sel, hoyT)} →`));
-  if (!visibles.length && bl.length) {
+    ...filasEnEspera(visibles, `${etiqueta(sel, hoyT)} →`));
+  if (!visibles.length && (bl.length || verAgendadas)) {
     $('lista-lado').append(el('li', {
       className: 'tenue vacio',
-      textContent: 'Ninguna con ★ para esta semana.',
+      textContent: verAgendadas ? NADA_AGENDADO
+        : 'Ninguna con ★ para esta semana.',
     }));
   }
 }
 
 // Filtro ★ Semana: el backlog solo con las de esta semana.
-const deLaSemana = (bl) => (soloSemana ? bl.filter((i) => i.estrella) : bl);
+const deLaSemana = (bl) => (soloSemana && !verAgendadas
+  ? bl.filter((i) => i.estrella) : bl);
+
+// Viendo las agendadas no se agrega al backlog ni aplica el ★; y
+// soltar ahí no hace nada (soltar.js lee `data-agendadas`).
+function pintarBotonAgendadas(enBacklog) {
+  for (const b of document.querySelectorAll('.ver-agendadas')) {
+    b.ariaPressed = String(verAgendadas);
+    b.textContent = verAgendadas ? '← Backlog' : '📅 Agendadas';
+  }
+  $('planear').toggleAttribute('data-agendadas', verAgendadas);
+  $('agendadas-dia').hidden = !enBacklog;
+  $('semana-dia').hidden = !enBacklog || verAgendadas;
+  for (const id of ['semana-lado', 'form-lado', 'cats-lado']) {
+    $(id).hidden = verAgendadas;
+  }
+  for (const id of ['form-nueva', 'cats-nueva']) {
+    $(id).hidden = enBacklog && verAgendadas;
+  }
+}
 
 function pintarFiltroSemana(bl) {
   const n = bl.filter((i) => i.estrella).length;

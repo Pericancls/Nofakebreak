@@ -122,14 +122,19 @@
 }
 .fila.descanso .frente { opacity: .75; }
 
-/* Filtro ★ Semana del backlog */
+/* Filtro ★ Semana y botón 📅 Agendadas del backlog */
 .lado-cabeza {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px;
 }
-.filtro-semana {
+.filtro-semana, .ver-agendadas {
   flex: none; background: var(--tarjeta); border: 1px solid var(--borde);
   border-radius: 999px; padding: 5px 12px; font-size: .85rem;
+}
+/* El título toma lo que sobra; los botones, juntos a la derecha. */
+.lado-cabeza .titulo-dia, .cabeza-dia .titulo-dia { flex: 1; min-width: 0; }
+.ver-agendadas[aria-pressed="true"] {
+  border-color: var(--acento); color: var(--acento); font-weight: 600;
 }
 .filtro-semana[aria-pressed="true"] {
   border-color: var(--amarillo); color: var(--amarillo); font-weight: 600;

@@ -13,7 +13,7 @@ import {
   increment,
   deleteField,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import { auth, db } from './firebase.js?v=29';
+import { auth, db } from './firebase.js?v=30';
 
 const avisos = new Set();
 

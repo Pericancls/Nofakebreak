@@ -2,10 +2,10 @@
 // lugar de la lista), en un día de la tira o en el horario (a una
 // hora). Con mouse en la compu: HTML5 drag & drop (aquí). Con el dedo:
 // js/plan/levantar.js usa levantar / sobre / soltarEn.
-import { $, el } from '../util/dom.js?v=29';
-import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=29';
-import { PX } from '../horario/vista.js?v=29';
-import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=29';
+import { $, el } from '../util/dom.js?v=30';
+import { aHora, INICIO, FIN } from '../horario/proyeccion.js?v=30';
+import { PX } from '../horario/vista.js?v=30';
+import { lugarEnLista, lugarEnBacklog, marcarLugar } from './lugar.js?v=30';
 
 const TIPO = 'application/x-nofakebreak';
 const PASO = 5; // min
@@ -129,6 +129,9 @@ function destino(t, y, fecha) {
     return v === 'backlog' ? { a: 'backlog', zona: chip }
       : { a: 'dia', fecha: v, zona: chip };
   }
+  // Viendo las 📅 agendadas ahí no se suelta (no es el backlog).
+  const agendadas = $('planear').hasAttribute('data-agendadas');
+  if (agendadas && (fecha === 'backlog' || t.closest?.('#lado'))) return null;
   // Al backlog: en la categoría y el lugar donde cae.
   if (t.closest?.('#lado')) {
     const lugar = lugarEnBacklog($('lista-lado'), y, arrastre.id);
