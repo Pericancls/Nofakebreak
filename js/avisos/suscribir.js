@@ -2,10 +2,10 @@
 // en v2/{uid}/suscripciones/{id}. El robot (robot/avisos.mjs) manda
 // los avisos. En iPhone solo funciona con la app en la pantalla de
 // inicio (iOS 16.4+).
-import { $ } from '../util/dom.js?v=32';
-import { guardar } from '../nucleo/datos.js?v=32';
-import { toast } from '../ui/toast.js?v=32';
-import { LLAVE_PUBLICA } from './llave.js?v=32';
+import { $ } from '../util/dom.js?v=33';
+import { guardar } from '../nucleo/datos.js?v=33';
+import { toast } from '../ui/toast.js?v=33';
+import { LLAVE_PUBLICA } from './llave.js?v=33';
 
 const soporta = () => 'serviceWorker' in navigator && 'PushManager' in window
   && 'Notification' in window;

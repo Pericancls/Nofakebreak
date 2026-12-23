@@ -9,8 +9,8 @@
 //   { rec, instancia }. Los CAMPOS_PLANTILLA salen siempre de la
 //   plantilla, menos lo de `dia` ({ hora, duracion } solo de ese día:
 //   lo pone acomodar desde la lista).
-import { cumple } from './reglas.js?v=32';
-import { OTROS } from './categorias.js?v=32';
+import { cumple } from './reglas.js?v=33';
+import { OTROS } from './categorias.js?v=33';
 
 export const CAMPOS_PLANTILLA = [
   'nombre', 'rapida', 'hora', 'duracion', 'pasos',

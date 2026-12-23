@@ -1,15 +1,15 @@
 // Pantalla del horario: bloques sobre una línea de 6:00 a 24:00,
 // con la hora actual que avanza sola y se mantiene a la vista. Si algo
 // se pasa de medianoche, sigue en la madrugada con otro fondo.
-import { $, el } from '../util/dom.js?v=32';
+import { $, el } from '../util/dom.js?v=33';
 import {
   proyectar, aHora, reloj, INICIO, FIN, MADRUGADA,
-} from './proyeccion.js?v=32';
-import { palomita } from '../plan/fila.js?v=32';
-import { prepararAlto, ajustarAlto } from './alto.js?v=32';
+} from './proyeccion.js?v=33';
+import { palomita } from '../plan/fila.js?v=33';
+import { prepararAlto, ajustarAlto } from './alto.js?v=33';
 import {
   activarArrastrar, arrastrando, recienArrastrado,
-} from '../ui/arrastrar.js?v=32';
+} from '../ui/arrastrar.js?v=33';
 
 export const PX = 1.2; // px por minuto (72 px por hora)
 const QUIETO = 60_000; // si David movió el horario, no se recorre solo

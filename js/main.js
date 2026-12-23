@@ -1,20 +1,20 @@
 // Arranque de la app.
-import { $ } from './util/dom.js?v=32';
-import { VERSION } from './version.js?v=32';
-import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=32';
-import { alProblema } from './nucleo/datos.js?v=32';
-import { registrarServiceWorker } from './nucleo/sw-registro.js?v=32';
-import { ponerNube } from './ui/nube.js?v=32';
-import { toast, prepararToast } from './ui/toast.js?v=32';
-import { prepararPlan, abrirPlan } from './plan/vista.js?v=32';
-import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=32';
-import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=32';
-import { prepararPantallas, ir } from './ui/pantallas.js?v=32';
-import { prepararSemana, abrirSemana } from './medir/vista.js?v=32';
-import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=32';
-import { prepararImportar, olvidarImportar } from './historial/importar.js?v=32';
-import { prepararCalendario, abrirCalendario } from './calendario/suscribir.js?v=32';
-import { prepararObjetivos } from './objetivos/vista.js?v=32';
+import { $ } from './util/dom.js?v=33';
+import { VERSION } from './version.js?v=33';
+import { entrar, salir, alCambiarUsuario } from './nucleo/sesion.js?v=33';
+import { alProblema } from './nucleo/datos.js?v=33';
+import { registrarServiceWorker } from './nucleo/sw-registro.js?v=33';
+import { ponerNube } from './ui/nube.js?v=33';
+import { toast, prepararToast } from './ui/toast.js?v=33';
+import { prepararPlan, abrirPlan } from './plan/vista.js?v=33';
+import { prepararSemillas, olvidarSemillas } from './semillas/cargar.js?v=33';
+import { prepararRegistro, abrirRegistro } from './registro/vista.js?v=33';
+import { prepararPantallas, ir } from './ui/pantallas.js?v=33';
+import { prepararSemana, abrirSemana } from './medir/vista.js?v=33';
+import { prepararAvisos, revisarAvisos } from './avisos/suscribir.js?v=33';
+import { prepararImportar, olvidarImportar } from './historial/importar.js?v=33';
+import { prepararCalendario, abrirCalendario } from './calendario/suscribir.js?v=33';
+import { prepararObjetivos } from './objetivos/vista.js?v=33';
 
 $('version').textContent = `v${VERSION}`;
 registrarServiceWorker();

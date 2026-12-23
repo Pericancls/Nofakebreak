@@ -1,7 +1,7 @@
 // Dejar picado un botón: si se aguanta ESPERA ms hace otra cosa y el
 // toque normal no cuenta. Mientras, el botón se va llenando (css
 // `.picado`). Si se suelta antes, es un toque normal.
-export const ESPERA = 5000;
+export const ESPERA = 1000;
 
 export function alDejarPicado(boton, hacer) {
   let espera = 0;

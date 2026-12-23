@@ -1,4 +1,4 @@
-// Dejar picado "Agregar" 5 s: abre el editor antes de crearla.
+// Dejar picado "Agregar" 1 s: abre el editor antes de crearla.
 import { test, expect } from '@playwright/test';
 import {
   abrir, fila, guardarEditor, elegirDia, enServidor, IPHONE, COMPU, IPAD,
@@ -14,13 +14,13 @@ async function picar(page, form, ms) {
   await page.waitForTimeout(ms);
 }
 
-test('Agregar picado 5 s abre el editor y guarda el detalle', async ({
+test('Agregar picado 1 s abre el editor y guarda el detalle', async ({
   browser,
 }) => {
   const errores = [];
   const { page, uid } = await abrir(browser, 'iPhone', 'pic1', errores, IPHONE);
   await page.fill('#txt-nueva', 'Cotizar cocina');
-  await picar(page, '#form-nueva', 5300);
+  await picar(page, '#form-nueva', 1300);
   await expect(editor(page)).toBeVisible();
   await page.mouse.up();
   await page.waitForTimeout(500);
@@ -34,7 +34,7 @@ test('Agregar picado 5 s abre el editor y guarda el detalle', async ({
   await expect(fila(page, 'Cotizar cocina')).toHaveCount(0);
   await expect(page.locator('#txt-nueva')).toHaveValue('Cotizar cocina');
 
-  await picar(page, '#form-nueva', 5300);
+  await picar(page, '#form-nueva', 1300);
   await page.mouse.up();
   await page.waitForTimeout(500);
   // Sin categoría no se guarda.
@@ -58,7 +58,7 @@ test('Agregar picado 5 s abre el editor y guarda el detalle', async ({
 
   // En Backlog: sin fecha, y con repetir se crea una sola.
   await elegirDia(page, 'backlog');
-  await picar(page, '#form-nueva', 5300);
+  await picar(page, '#form-nueva', 1300);
   await page.mouse.up();
   await page.waitForTimeout(500);
   await expect(page.locator('#ed-fecha')).toHaveValue('');
@@ -71,21 +71,21 @@ test('Agregar picado 5 s abre el editor y guarda el detalle', async ({
   expect(errores).toEqual([]);
 });
 
-test('soltar antes de 5 s agrega normal; + del backlog en compu', async ({
+test('soltar antes de 1 s agrega normal; + del backlog en compu', async ({
   browser,
 }) => {
   const errores = [];
   const { page, uid } = await abrir(browser, 'compu', 'pic2', errores, COMPU);
   await page.fill('#txt-nueva', 'Normal');
   await page.click('#cats-nueva [data-cat="Otros"]');
-  await picar(page, '#form-nueva', 1500);
+  await picar(page, '#form-nueva', 400);
   await page.mouse.up();
   await expect(fila(page, 'Normal')).toHaveCount(1);
   await expect(editor(page)).toBeHidden();
 
   await page.fill('#txt-lado', 'Idea');
   await page.click('#cats-lado [data-cat="Otros"]');
-  await picar(page, '#form-lado', 5300);
+  await picar(page, '#form-lado', 1300);
   await page.mouse.up();
   await page.waitForTimeout(500);
   await expect(page.locator('#ed-nombre')).toHaveValue('Idea');
@@ -109,9 +109,9 @@ test('con el dedo (iPad) también abre y no agrega al soltar', async ({
   const p = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
   await cdp.send('Input.dispatchTouchEvent',
     { type: 'touchStart', touchPoints: [p] });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(600);
   await page.screenshot({ path: 'test-results/picado.png' });
-  await page.waitForTimeout(2900);
+  await page.waitForTimeout(700);
   await cdp.send('Input.dispatchTouchEvent',
     { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(500);

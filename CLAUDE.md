@@ -41,7 +41,7 @@ js/main.js            arranque: sesión → abre las pantallas
 js/nucleo/            Firebase, login, datos (sync), service worker
 js/util/              DOM y fechas (sin pantalla)
 js/ui/                piezas comunes: nube (sync), toast,
-                      picado.js (dejar picado "Agregar" 5 s →
+                      picado.js (dejar picado "Agregar" 1 s →
                       editor de una nueva, aún sin crear)
 js/plan/              fase 2 Planear:
   reglas.js listas.js   lógica pura (se prueba en Node)

@@ -1,41 +1,41 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=32';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=32';
-import { toast } from '../ui/toast.js?v=32';
-import { alDejarPicado } from '../ui/picado.js?v=32';
-import { ponerNube } from '../ui/nube.js?v=32';
-import * as estado from './estado.js?v=32';
+import { $, el } from '../util/dom.js?v=33';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=33';
+import { toast } from '../ui/toast.js?v=33';
+import { alDejarPicado } from '../ui/picado.js?v=33';
+import { ponerNube } from '../ui/nube.js?v=33';
+import * as estado from './estado.js?v=33';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=32';
-import { agendadas } from './agendadas.js?v=32';
-import { minimizada, alternar, abrirCategoria } from './minimizar.js?v=32';
-import { crearFila } from './fila.js?v=32';
-import { guardadas, colores, paraElegir } from './categorias.js?v=32';
+} from './listas.js?v=33';
+import { agendadas } from './agendadas.js?v=33';
+import { minimizada, alternar, abrirCategoria } from './minimizar.js?v=33';
+import { crearFila } from './fila.js?v=33';
+import { guardadas, colores, paraElegir } from './categorias.js?v=33';
 import {
   pintarChips, elegidaEn, activarChips, apagarChips, parpadear,
-} from './chips-cat.js?v=32';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=32';
-import { activarLevantar } from './levantar.js?v=32';
-import { comoElDia, nuevoOrden } from './orden.js?v=32';
-import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=32';
+} from './chips-cat.js?v=33';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=33';
+import { activarLevantar } from './levantar.js?v=33';
+import { comoElDia, nuevoOrden } from './orden.js?v=33';
+import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=33';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
   ponerDescanso, ponerDelDia, crearConDetalle,
-} from './acciones.js?v=32';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=32';
-import { activarSoltar, soltando } from './soltar.js?v=32';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=32';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=32';
-import { prepararDias, pintarDias } from './dias.js?v=32';
-import { prepararEditor, abrirEditor } from './editor.js?v=32';
+} from './acciones.js?v=33';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=33';
+import { activarSoltar, soltando } from './soltar.js?v=33';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=33';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=33';
+import { prepararDias, pintarDias } from './dias.js?v=33';
+import { prepararEditor, abrirEditor } from './editor.js?v=33';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=32';
-import { detener, moverRegistro } from '../crono/acciones.js?v=32';
+} from '../horario/vista.js?v=33';
+import { detener, moverRegistro } from '../crono/acciones.js?v=33';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.

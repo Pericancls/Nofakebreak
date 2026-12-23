@@ -1,6 +1,6 @@
 // Pestañas de arriba: Planear · Registro · Semana. Siempre abre en
 // Planear (lo del día primero).
-import { $ } from '../util/dom.js?v=32';
+import { $ } from '../util/dom.js?v=33';
 
 const alAbrir = new Map(); // pantalla → fn
 
