@@ -1,6 +1,6 @@
 // Casillas de categoría (chips): una a la vez, tocarla otra vez la
 // quita. Se usan bajo "Agregar" y en el editor.
-import { el } from '../util/dom.js?v=31';
+import { el } from '../util/dom.js?v=32';
 
 // nombres: las categorías; colores: nombre → color; elegida: nombre.
 export function pintarChips(caja, nombres, colores, elegida = null) {
@@ -23,6 +23,13 @@ export function elegidaEn(caja) {
 
 export function apagarChips(caja) {
   for (const b of caja.querySelectorAll('.chip-cat')) b.ariaPressed = 'false';
+}
+
+// Falta elegir: las casillas parpadean.
+export function parpadear(caja) {
+  caja.classList.remove('falta');
+  void caja.offsetWidth; // reinicia la animación
+  caja.classList.add('falta');
 }
 
 // Al tocar una: se prende (y se apagan las demás) o se apaga.

@@ -1,15 +1,18 @@
 // Editor de una actividad (hoja que sube desde abajo).
 // Los cambios se guardan solo al tocar "Guardar".
-import { $, el } from '../util/dom.js?v=31';
-import { sumarDias } from '../util/fechas.js?v=31';
-import { toast } from '../ui/toast.js?v=31';
-import { reglaDesde } from './reglas.js?v=31';
-import { conCandado } from '../horario/proyeccion.js?v=31';
-import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=31';
-import { agregarAlCalendario } from '../calendario/abrir.js?v=31';
-import { pintarChips, elegidaEn, activarChips } from './chips-cat.js?v=31';
+import { $, el } from '../util/dom.js?v=32';
+import { sumarDias } from '../util/fechas.js?v=32';
+import { toast } from '../ui/toast.js?v=32';
+import { reglaDesde } from './reglas.js?v=32';
+import { conCandado } from '../horario/proyeccion.js?v=32';
+import { guardarEdicion, borrarItem, borrarSerie } from './acciones.js?v=32';
+import { agregarAlCalendario } from '../calendario/abrir.js?v=32';
+import {
+  pintarChips, elegidaEn, activarChips, parpadear,
+} from './chips-cat.js?v=32';
 
 let item = null; // lo que se está editando
+let alCrear = null; // si es nueva: recibe lo que se llenó
 let fecha = null; // fecha elegida: 'AAAA-MM-DD' o null (backlog)
 let hoyT = '';
 
@@ -54,9 +57,11 @@ function alCalendario() {
 }
 
 // categorias: las que ya existen (casillas); colores: nombre → color.
+// crearla(cambios): es nueva y aún no existe; se crea hasta "Guardar".
 export function abrirEditor(it, hoyActual, categorias = [],
-  colores = new Map()) {
+  colores = new Map(), crearla = null) {
   item = it;
+  alCrear = crearla;
   hoyT = hoyActual;
   $('ed-nombre').value = it.nombre ?? '';
   const cat = it.categoria?.trim() || null;
@@ -76,6 +81,8 @@ export function abrirEditor(it, hoyActual, categorias = [],
   (it.pasos || []).forEach((p) => agregarPaso(p));
   $('ed-nota-rec').hidden = !it.rec;
   $('ed-borrar-serie').hidden = !it.rec;
+  $('ed-borrar').hidden = !!crearla;
+  $('ed-calendario').hidden = !!crearla;
   $('ed-borrar').textContent = it.rec ? 'Borrar solo esta' : 'Borrar';
   $('ed-movidas').textContent = textoMovidas(it.movidas || 0);
   $('editor').showModal();
@@ -221,7 +228,19 @@ function guardar(ev) {
     toast('Elige cuándo se repite.');
     return;
   }
-  guardarEdicion(item, c, hoyT);
+  if (alCrear) {
+    // Igual que en "Agregar": sin categoría no se agrega.
+    if (!c.categoria) {
+      const caja = $('ed-categorias').parentElement;
+      caja.scrollIntoView({ block: 'center' });
+      parpadear(caja);
+      toast('Elige una categoría (o Otros).');
+      return;
+    }
+    alCrear(c);
+  } else {
+    guardarEdicion(item, c, hoyT);
+  }
   cerrar();
 }
 

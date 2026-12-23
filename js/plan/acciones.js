@@ -1,9 +1,9 @@
 // Lo que cambia datos del plan. Todo pasa por nucleo/datos.js.
 // Cada función que se puede deshacer regresa la función para deshacer.
-import { guardar, nuevoId, sumar, quitar } from '../nucleo/datos.js?v=31';
-import { hoy, sumarDias } from '../util/fechas.js?v=31';
-import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=31';
-import { nuevas } from './categorias.js?v=31';
+import { guardar, nuevoId, sumar, quitar } from '../nucleo/datos.js?v=32';
+import { hoy, sumarDias } from '../util/fechas.js?v=32';
+import { CAMPOS_PLANTILLA, usadasEnOrden } from './listas.js?v=32';
+import { nuevas } from './categorias.js?v=32';
 
 const COL = 'actividades';
 const REC = 'recurrentes';
@@ -242,6 +242,18 @@ export function guardarEdicion(item, c, hoyT = hoy()) {
     const cambios = { ...distintos(item, plantilla), ...propio };
     if (!vacio(cambios)) guardar(COL, item.id, cambios);
   }
+}
+
+// Nueva desde el editor (dejar picado "Agregar"): se crea ya con su
+// fecha (no cuenta como movida) y luego toma lo demás.
+export function crearConDetalle(c, hoyT, extra = {}) {
+  const base = {
+    nombre: c.nombre, rapida: c.rapida, fecha: c.fecha,
+    categoria: c.categoria, ...extra,
+  };
+  const orden = Date.now();
+  const id = crear({ ...base, orden });
+  guardarEdicion({ id, ...base, orden }, c, hoyT);
 }
 
 // Las categorías que se usan y aún no tienen su documento (color y

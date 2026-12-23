@@ -1,40 +1,41 @@
 // Pantalla Planear: une datos, listas, filas, deslizar y editor.
 // Un día se ve como Lista o como Horario (js/horario/).
-import { $, el } from '../util/dom.js?v=31';
-import { hoy, etiqueta, titulo } from '../util/fechas.js?v=31';
-import { toast } from '../ui/toast.js?v=31';
-import { ponerNube } from '../ui/nube.js?v=31';
-import * as estado from './estado.js?v=31';
+import { $, el } from '../util/dom.js?v=32';
+import { hoy, etiqueta, titulo } from '../util/fechas.js?v=32';
+import { toast } from '../ui/toast.js?v=32';
+import { alDejarPicado } from '../ui/picado.js?v=32';
+import { ponerNube } from '../ui/nube.js?v=32';
+import * as estado from './estado.js?v=32';
 import {
   delDia, backlog, atrasadas, pendientes, porCategoria, categorias,
   SIN_CATEGORIA, resuelta,
-} from './listas.js?v=31';
-import { agendadas } from './agendadas.js?v=31';
-import { minimizada, alternar, abrirCategoria } from './minimizar.js?v=31';
-import { crearFila } from './fila.js?v=31';
-import { guardadas, colores, paraElegir } from './categorias.js?v=31';
+} from './listas.js?v=32';
+import { agendadas } from './agendadas.js?v=32';
+import { minimizada, alternar, abrirCategoria } from './minimizar.js?v=32';
+import { crearFila } from './fila.js?v=32';
+import { guardadas, colores, paraElegir } from './categorias.js?v=32';
 import {
-  pintarChips, elegidaEn, activarChips, apagarChips,
-} from './chips-cat.js?v=31';
-import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=31';
-import { activarLevantar } from './levantar.js?v=31';
-import { comoElDia, nuevoOrden } from './orden.js?v=31';
-import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=31';
+  pintarChips, elegidaEn, activarChips, apagarChips, parpadear,
+} from './chips-cat.js?v=32';
+import { activarDeslizar, deslizando, recienDeslizado } from './deslizar.js?v=32';
+import { activarLevantar } from './levantar.js?v=32';
+import { comoElDia, nuevoOrden } from './orden.js?v=32';
+import { paraReset, alSoltar, fija, RESET } from './acomodar.js?v=32';
 import {
   crear, mover, palomear, destinoDerecha, ponerHora, ponerDuracion,
   reordenar, ponerCategoria, ponerEstrella, asegurarCategorias,
-  ponerDescanso, ponerDelDia,
-} from './acciones.js?v=31';
-import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=31';
-import { activarSoltar, soltando } from './soltar.js?v=31';
-import { prepararDuracion, preguntarDuracion } from './duracion.js?v=31';
-import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=31';
-import { prepararDias, pintarDias } from './dias.js?v=31';
-import { prepararEditor, abrirEditor } from './editor.js?v=31';
+  ponerDescanso, ponerDelDia, crearConDetalle,
+} from './acciones.js?v=32';
+import { puedeDescansar, DESCANSOS } from '../objetivos/semana.js?v=32';
+import { activarSoltar, soltando } from './soltar.js?v=32';
+import { prepararDuracion, preguntarDuracion } from './duracion.js?v=32';
+import { duracionDe, aHora, FIN } from '../horario/proyeccion.js?v=32';
+import { prepararDias, pintarDias } from './dias.js?v=32';
+import { prepararEditor, abrirEditor } from './editor.js?v=32';
 import {
   prepararHorario, pintarHorario, enfocarAhora, alAvanzar,
-} from '../horario/vista.js?v=31';
-import { detener, moverRegistro } from '../crono/acciones.js?v=31';
+} from '../horario/vista.js?v=32';
+import { detener, moverRegistro } from '../crono/acciones.js?v=32';
 
 const GUARDADA = 'nofakebreak.vista'; // 'lista' | 'horario'
 // En la compu (pantalla ancha) se ven lista y horario a la vez.
@@ -65,6 +66,11 @@ export function prepararPlan() {
   activarChips($('cats-nueva'));
   activarChips($('cats-lado'));
   $('form-lado').addEventListener('submit', agregarAlLado);
+  // Dejar picado "Agregar" (o el + del backlog): con más detalle.
+  alDejarPicado($('form-nueva').querySelector('.primario'),
+    () => detallar('nueva', sel === 'backlog' ? null : sel));
+  alDejarPicado($('form-lado').querySelector('.primario'),
+    () => detallar('lado', null));
   for (const ul of [$('lista'), $('lista-atrasadas'), $('lista-lado')]) {
     activarDeslizar(ul, { alDeslizar, puede, alSoltar: pintarSiFalta });
     ul.addEventListener('click', alClic);
@@ -270,9 +276,7 @@ function pintarCatsNueva(datos) {
 // Sin categoría no se agrega: aviso y las casillas parpadean.
 function sinCategoria(caja) {
   toast('Elige una categoría (o Otros).');
-  caja.classList.remove('falta');
-  void caja.offsetWidth; // reinicia la animación
-  caja.classList.add('falta');
+  parpadear(caja);
 }
 
 const opcionesCat = (datos) => paraElegir(categorias(datos), datos.categorias);
@@ -575,6 +579,27 @@ const abrir = (item) => {
   const datos = estado.leer();
   abrirEditor(item, hoyT, opcionesCat(datos), colores(datos.categorias));
 };
+
+// Abre el editor con lo que ya se escribió. Se crea hasta "Guardar";
+// con "Cancelar" lo escrito se queda como estaba. cual: 'nueva' | 'lado'.
+function detallar(cual, fecha) {
+  const datos = estado.leer();
+  const txt = $(`txt-${cual}`);
+  const cats = $(`cats-${cual}`);
+  const nueva = {
+    nombre: txt.value.trim(), fecha, categoria: elegidaEn(cats),
+    rapida: cual === 'nueva' && rapida,
+  };
+  abrirEditor(nueva, hoyT, opcionesCat(datos), colores(datos.categorias),
+    (c) => {
+      const alBl = !c.fecha && !c.regla;
+      if (alBl) abrirCategoria(c.categoria); // que se vea
+      crearConDetalle(c, hoyT, alBl && soloSemana ? { estrella: true } : {});
+      txt.value = '';
+      apagarChips(cats);
+      if (cual === 'nueva') ponerRapida(false);
+    });
+}
 
 function ponerRapida(valor) {
   rapida = valor;
